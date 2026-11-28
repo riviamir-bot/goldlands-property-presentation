@@ -111,7 +111,7 @@ export function parseContactRequest(
   let pageUrl = "";
   try {
     const url = new URL(field(input, "pageUrl", 500));
-    if (url.protocol === "https:") pageUrl = `${url.origin}${url.pathname}`;
+    if (url.protocol === "https:") pageUrl = `${url.origin}${url.pathname.replace(/^\/s\/[^/]+.*$/, "/s")}`;
   } catch {
     // optional
   }
