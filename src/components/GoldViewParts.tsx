@@ -199,6 +199,8 @@ export function LegalFooter() {
   return (
     <div className="gv-legal">
       <p dir="auto">{t("legal.disclaimer")}</p>
+      <p>{t("legal.tracking")}</p>
+      <p><a href="https://www.goldlands.co.il/מדיניות-הפרטיות/" target="_blank" rel="noopener noreferrer">{t("legal.privacy")}</a>{" | "}<a href="https://www.goldlands.co.il/contact-us/" target="_blank" rel="noopener noreferrer">{t("legal.contact")}</a></p>
     </div>
   );
 }
