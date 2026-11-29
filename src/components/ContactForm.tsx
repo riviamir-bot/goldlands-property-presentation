@@ -75,7 +75,7 @@ export function ContactForm({ initialProjectIds, fallbackProjects, medium = "cli
           consent: form.get("consent") === "on",
           projectIds: [...selected],
           elapsedMs: Math.round(performance.now() - startedAt.current),
-          pageUrl: window.location.href,
+          pageUrl: window.location.origin + window.location.pathname.replace(/^\/s\/[^/]+.*$/, "/s"),
           medium,
         }),
       });
@@ -166,6 +166,7 @@ export function ContactForm({ initialProjectIds, fallbackProjects, medium = "cli
         </label>
       </div>
 
+      <p className="gv-disclaimer">{t("legal.formNotice")}{" "}<a href="https://www.goldlands.co.il/מדיניות-הפרטיות/" target="_blank" rel="noopener noreferrer">{t("legal.privacy")}</a></p>
       <label className="gv-consent">
         <input type="checkbox" name="consent" required aria-invalid={invalid("consent")} />
         <span>{t("gv.contact.consent")}</span>
