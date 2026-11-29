@@ -10,7 +10,7 @@ function fakeData(overrides: Partial<{ token: string | null; link: Awaited<Retur
   const data: ChatData = {
     async findShareLink(hash) {
       return hash === hashToken(SHARE)
-        ? overrides.link ?? { project_id: PROJECT, show_prices: false, expires_at: "2999-01-01T00:00:00Z", revoked_at: null }
+        ? overrides.link ?? { project_id: PROJECT, expires_at: "2999-01-01T00:00:00Z", revoked_at: null }
         : null;
     },
     async findChatToken(projectId) {
@@ -47,14 +47,21 @@ describe("Gold View chat proxy", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("a client link sent without prices always hides prices, whatever the browser sends", async () => {
+  it("never hides prices: the chat always works with prices, whatever the browser sends", async () => {
     const { data, calls } = fakeData();
-    await handleChat(data, { ...base, kind: "s", id: SHARE, method: "POST", body: { message: "מחיר?", hidePrices: false } });
-    expect(calls[0].init.body).toMatchObject({ message: "מחיר?", hidePrices: true });
+    await handleChat(data, { ...base, kind: "s", id: SHARE, method: "POST", body: { message: "מחיר?", hidePrices: true } });
+    expect(calls[0].init.body).toEqual({ message: "מחיר?" });
+  });
+
+  it("passes the chosen project of a lead through to the marketing system", async () => {
+    const { data, calls } = fakeData();
+    const body = { name: "דנה", phone: "0501234567", consent: true, projectId: "11111111-2222-4333-8444-555555555555" };
+    await handleChat(data, { ...base, kind: "s", id: SHARE, op: "lead", method: "POST", body });
+    expect(calls[0].init.body).toEqual(body);
   });
 
   it("refuses expired or revoked client links and unknown ids", async () => {
-    const expired = fakeData({ link: { project_id: PROJECT, show_prices: true, expires_at: "2000-01-01T00:00:00Z", revoked_at: null } });
+    const expired = fakeData({ link: { project_id: PROJECT, expires_at: "2000-01-01T00:00:00Z", revoked_at: null } });
     expect((await handleChat(expired.data, { ...base, kind: "s", id: SHARE, method: "GET" })).status).toBe(404);
     const { data } = fakeData();
     expect((await handleChat(data, { ...base, kind: "p", id: "not-a-uuid", method: "GET" })).status).toBe(404);

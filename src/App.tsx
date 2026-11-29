@@ -111,15 +111,30 @@ export default function App() {
     recordProjectOpened(projectId);
   };
 
+  // One chat for every screen: it answers about all shown projects. With no project on screen it
+  // talks through the first project's proxy. Kept first in each screen's fragment so it is not recreated.
+  const chatProject = selectedProject ?? projects[0];
+  const chat = chatProject ? (
+    <GoldViewChat
+      apiPath={`/api/chat/p/${chatProject.id}`}
+      projectId={selectedProject?.id ?? ""}
+      projectName={selectedProject?.name ?? ""}
+      sessionKey="gold-view-app"
+    />
+  ) : null;
+
   if (!selectedProject) {
     return (
-      <AllProjectsScreen
+      <>
+        {chat}
+        <AllProjectsScreen
         projects={projects}
         userName={state.payload.user.name}
         notice={notice}
         onSelect={selectProject}
         onSignOut={() => void handleSignOut()}
       />
+      </>
     );
   }
 
@@ -169,10 +184,10 @@ export default function App() {
 
   return (
     <>
+      {chat}
       <div className="gv gv--framed gv--meeting" dir={dir}>
         <GlassBackdrop image={selectedProject.heroImage} dim={Boolean(current)} />
         <GvHeader project={selectedProject} onBrandClick={() => go("", "")} />
-        <GoldViewChat apiPath={`/api/chat/p/${selectedProject.id}`} hidePrices={!meeting.showPrices} projectName={selectedProject.name} />
         {notice}
         {!current ? (
           <main className="gv-home">
@@ -228,7 +243,6 @@ export default function App() {
         <ShareDialog
           project={selectedProject}
           apartments={openApartments.filter((apartment) => meeting.selection.has(apartment.id))}
-          defaultShowPrices={meeting.showPrices}
           withToken={withToken}
           onClose={() => setIsShareOpen(false)}
         />
@@ -238,7 +252,6 @@ export default function App() {
         <ShareDialog
           project={selectedProject}
           apartments={[]}
-          defaultShowPrices={meeting.showPrices}
           withToken={withToken}
           onClose={() => setIsProjectShareOpen(false)}
         />

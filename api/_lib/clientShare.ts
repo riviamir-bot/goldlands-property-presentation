@@ -45,9 +45,10 @@ function parseShareRequest(value: unknown): ShareRequest | null {
   if (typeof projectId !== "string" || !UUID.test(projectId)) return null;
   if (!Array.isArray(apartmentIds) || apartmentIds.length > MAX_APARTMENTS) return null;
   if (!apartmentIds.every((id) => typeof id === "string" && UUID.test(id))) return null;
-  if (typeof showPrices !== "boolean") return null;
+  // Prices are always shown to clients; an older app may still send the flag.
+  if (showPrices !== undefined && typeof showPrices !== "boolean") return null;
   if (!LANGUAGES.includes(language as ShareLanguage)) return null;
-  return { projectId, apartmentIds: Array.from(new Set(apartmentIds as string[])), showPrices, language: language as ShareLanguage };
+  return { projectId, apartmentIds: Array.from(new Set(apartmentIds as string[])), showPrices: true, language: language as ShareLanguage };
 }
 
 /** Creates a client summary link. Only the SHA-256 of the token is stored; the token itself appears once, in the URL. */
@@ -100,7 +101,7 @@ export interface SharedPresentationPayload {
   expiresAt: string;
 }
 
-/** A valid share token grants discovery of active projects, without granting their prices. */
+/** A valid share token grants discovery of the shown projects. */
 export async function loadClientDiscovery(data: MarketingData, token: string, projectId?: string, now = new Date()) {
   if (!TOKEN.test(token)) return fail(404, "הקישור אינו זמין.");
   const link = await data.findShareLink(hashToken(token));
@@ -122,7 +123,7 @@ export async function loadClientDiscovery(data: MarketingData, token: string, pr
     ) } };
   }
   if (!UUID.test(projectId) || !projects.some((row) => row.id === projectId)) return fail(404, "הפרויקט אינו זמין.");
-  const discoveryLink = { ...link, project_id: projectId, apartment_ids: [], show_prices: false };
+  const discoveryLink = { ...link, project_id: projectId, apartment_ids: [] };
   const scopedData = {
     ...data,
     findShareLink: async () => discoveryLink,
@@ -215,8 +216,7 @@ export async function loadSharedPresentation(
   // An apartment taken off the market after the link was sent is no longer shown. The storage file name stays internal.
   const apartments = selectedRows
     .map((row) => ({ ...mapApartment(row, urlFor), planFileName: undefined }))
-    .filter((apartment) => apartment.status !== "notMarketing")
-    .map((apartment) => (link.show_prices ? apartment : { ...apartment, price: 0, specialPrice: 0 }));
+    .filter((apartment) => apartment.status !== "notMarketing");
 
   const viewedAt = now.toISOString();
   const lastViewed = link.last_viewed_at ? Date.parse(link.last_viewed_at) : 0;
@@ -242,7 +242,8 @@ export async function loadSharedPresentation(
         buildSharedDetails(project, shown, documentLinks(documentRows, urlFor)),
       ),
       apartments,
-      showPrices: link.show_prices,
+      // There are no client links without prices; show_prices stays in the table but is not read.
+      showPrices: true,
       language: LANGUAGES.includes(link.language as ShareLanguage) ? (link.language as ShareLanguage) : "he",
       agent,
       expiresAt: link.expires_at,

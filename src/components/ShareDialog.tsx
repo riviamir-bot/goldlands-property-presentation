@@ -10,15 +10,13 @@ import { whatsappUrl } from "../utils/handoff";
 interface ShareDialogProps {
   project: Project;
   apartments: Apartment[];
-  defaultShowPrices: boolean;
   withToken: <T>(run: (token: string) => Promise<T>) => Promise<T | null>;
   onClose: () => void;
 }
 
-export function ShareDialog({ project, apartments, defaultShowPrices, withToken, onClose }: ShareDialogProps) {
+export function ShareDialog({ project, apartments, withToken, onClose }: ShareDialogProps) {
   const { t, language } = useI18n();
   const projectOnly = apartments.length === 0;
-  const [showPrices, setShowPrices] = useState(defaultShowPrices);
   const [shareLanguage, setShareLanguage] = useState<Language>(language);
   const [phone, setPhone] = useState("");
   const [state, setState] = useState<{ kind: "idle" | "creating" } | { kind: "ready"; url: string } | { kind: "error"; message: string }>({ kind: "idle" });
@@ -35,7 +33,7 @@ export function ShareDialog({ project, apartments, defaultShowPrices, withToken,
   const create = async () => {
     setState({ kind: "creating" });
     const result = await withToken((token) =>
-      createShareLink(token, { projectId: project.id, apartmentIds: apartments.map((a) => a.id), showPrices, language: shareLanguage }),
+      createShareLink(token, { projectId: project.id, apartmentIds: apartments.map((a) => a.id), showPrices: true, language: shareLanguage }),
     );
     if (result?.kind === "ok") setState({ kind: "ready", url: result.url });
     else setState({ kind: "error", message: (result?.kind === "error" && result.message) || t("share.error") });
@@ -79,11 +77,6 @@ export function ShareDialog({ project, apartments, defaultShowPrices, withToken,
 
           {state.kind !== "ready" ? (
             <>
-              <label className="share-dialog__check">
-                <input type="checkbox" checked={showPrices} onChange={(event) => setShowPrices(event.currentTarget.checked)} />
-                {t("share.includePrices")}
-              </label>
-
               <label className="share-dialog__field">
                 <span>{t("share.language")}</span>
                 <select value={shareLanguage} onChange={(event) => setShareLanguage(event.currentTarget.value as Language)}>

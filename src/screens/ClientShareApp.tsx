@@ -171,13 +171,33 @@ export function ClientShareApp({ token }: { token: string }) {
     }
   }
 
+  // One chat on every screen of the link (the link's own project, "discover more" and its projects),
+  // always through the link's proxy. It is kept first in each screen's fragment so it is not recreated.
+  const onAllProjects = Boolean(discovery && !discovery.selected);
+  const screenProject = !onAllProjects && state.kind === "ready" ? localizeProject(state.payload.project, language) : null;
+  const chat = (
+    <GoldViewChat
+      apiPath={`/api/chat/s/${token}`}
+      projectId={screenProject?.id ?? ""}
+      projectName={screenProject?.name ?? ""}
+      sessionKey="gold-view-share"
+    />
+  );
+
   if (discovery && !discovery.selected) {
-    return <AllProjectsScreen projects={discovery.projects.map((project) => localizeProject(project, language))}
-      onSelect={(selected) => setDiscovery({ ...discovery, selected })} />;
+    return (
+      <>
+        {chat}
+        <AllProjectsScreen projects={discovery.projects.map((project) => localizeProject(project, language))}
+          onSelect={(selected) => setDiscovery({ ...discovery, selected })} />
+      </>
+    );
   }
 
   if (state.kind !== "ready") {
     return (
+      <>
+      {chat}
       <main className="gv gv-status" dir={dir}>
         <BrandLogo surface="gold" />
         <p>{state.kind === "loading" ? t("client.loading") : state.kind === "error" ? t("client.error") : t("client.expired")}</p>
@@ -187,6 +207,7 @@ export function ClientShareApp({ token }: { token: string }) {
           </button>
         )}
       </main>
+      </>
     );
   }
 
@@ -202,10 +223,11 @@ export function ClientShareApp({ token }: { token: string }) {
   const titleOf = (id: string) => (id === "contact" ? t("gv.contact.title") : (tiles.find((tile) => tile.id === id)?.title ?? ""));
 
   return (
+    <>
+    {chat}
     <div className="gv gv--framed" dir={dir}>
       <GlassBackdrop image={project.heroImage} dim={Boolean(current)} />
       <GvHeader project={project} />
-      {!discovery?.selected && <GoldViewChat apiPath={`/api/chat/s/${token}`} hidePrices={!showPrices} projectName={project.name} />}
 
       {!current ? (
         <main className="gv-home">
@@ -275,5 +297,6 @@ export function ClientShareApp({ token }: { token: string }) {
         </main>
       )}
     </div>
+    </>
   );
 }

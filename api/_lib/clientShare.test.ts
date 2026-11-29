@@ -71,14 +71,13 @@ function fake(options: { role?: string; scope?: string[]; recentOpen?: boolean; 
 const body = (extra: Record<string, unknown> = {}) => ({ projectId: PROJECT, apartmentIds: [A1, A2], showPrices: true, language: "en", ...extra });
 
 describe("client project discovery", () => {
-  it("requires a live link and hides prices for discovered projects", async () => {
+  it("requires a live link; discovered projects show prices like every client link", async () => {
     const data = fake({ link: { token: "t".repeat(43) } });
     expect((await loadClientDiscovery(data, "bad", undefined, now)).status).toBe(404);
     const result = await loadClientDiscovery(data, "t".repeat(43), PROJECT, now);
     expect(result.status).toBe(200);
     if (result.status !== 200 || !("showPrices" in result.body)) return;
-    expect(result.body.showPrices).toBe(false);
-    expect(result.body.apartments.every((apartment) => apartment.price === 0)).toBe(true);
+    expect(result.body.showPrices).toBe(true);
     expect((await loadClientDiscovery(data, "t".repeat(43), OTHER, now)).status).toBe(404);
     expect((await loadClientDiscovery(data, "t".repeat(43), undefined, new Date("2027-01-01"))).status).toBe(410);
   });
@@ -170,11 +169,18 @@ describe("loadSharedPresentation", () => {
     expect(res.body.apartments.every((a) => a.planFileName === undefined)).toBe(true);
   });
 
-  it("hides every price when the link was created without prices", async () => {
+  it("shows prices even on an old link created without prices (there are no links without prices)", async () => {
     const res = await loadSharedPresentation(fake({ link: { token, show_prices: false, apartment_ids: [A1, A2] } }), token, now);
     if (res.status !== 200) throw new Error("expected 200");
-    expect(res.body.showPrices).toBe(false);
-    expect(res.body.apartments.every((a) => a.price === 0 && a.specialPrice === 0)).toBe(true);
+    expect(res.body.showPrices).toBe(true);
+    expect(res.body.apartments.some((a) => a.price > 0)).toBe(true);
+  });
+
+  it("stores every new link with prices, whatever the app sends", async () => {
+    const data = fake();
+    const result = await createShareLink(data, "Bearer good", body({ showPrices: false }), "https://app.example", now);
+    expect(result.status).toBe(201);
+    expect(data.links[0].show_prices).toBe(true);
   });
 
   it("refuses expired, revoked, unknown and malformed tokens", async () => {
