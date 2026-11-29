@@ -25,6 +25,8 @@ export interface MarketingProjectRow {
   additional_links: unknown;
   /** Topics hidden from the client view; missing before the column exists. */
   presentation_hidden_topics?: unknown;
+  /** false = hidden from the client presentation; missing before the column exists (then shown). */
+  presentation_enabled?: boolean | null;
   /** Topics shown although hidden by default; missing before the column exists. */
   presentation_shown_topics?: unknown;
   company_number?: string | null;

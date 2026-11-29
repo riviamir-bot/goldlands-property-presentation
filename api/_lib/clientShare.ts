@@ -7,6 +7,11 @@ import { applyVisibility, buildSharedDetails, documentLinks, hiddenTopics, needs
 import { EXCLUDED_PROJECT_IDS } from "./mapping.js";
 
 export const SHARE_TTL_DAYS = 30;
+
+/** A project the client presentation may show: not deleted, not archived, and switched on by a manager. */
+export function isPresentable(row: { id: string; deleted_at?: string | null; lifecycle_status?: string | null; presentation_enabled?: boolean | null }) {
+  return !row.deleted_at && row.lifecycle_status !== "archived" && row.presentation_enabled !== false && !EXCLUDED_PROJECT_IDS.includes(row.id);
+}
 const EVENT_THROTTLE_MS = 30 * 60 * 1000;
 const MAX_APARTMENTS = 50;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -103,7 +108,7 @@ export async function loadClientDiscovery(data: MarketingData, token: string, pr
   if (link.revoked_at || Date.parse(link.expires_at) <= now.getTime()) return fail(410, "תוקף הקישור פג.");
 
   const projects = (await data.listProjects(null)).filter((row) =>
-    !row.deleted_at && row.lifecycle_status !== "archived" && !EXCLUDED_PROJECT_IDS.includes(row.id),
+    isPresentable(row),
   );
   if (!projects.some((row) => row.id === link.project_id)) return fail(410, "הקישור אינו זמין.");
   if (!projectId) {
@@ -164,7 +169,7 @@ export async function loadSharedPresentation(
   if (!link) return fail(404, "הקישור לא נמצא.");
   if (link.revoked_at || Date.parse(link.expires_at) <= now.getTime()) return fail(410, "הקישור אינו בתוקף.");
 
-  const project = (await data.listProjects([link.project_id])).find((row) => row.id === link.project_id && !row.deleted_at && row.lifecycle_status !== "archived");
+  const project = (await data.listProjects([link.project_id])).find((row) => row.id === link.project_id && isPresentable(row));
   if (!project) return fail(410, "הקישור אינו בתוקף.");
 
   // Internal details (who sent the link, marketer contact) never reach the client; leads come back through the contact form.
