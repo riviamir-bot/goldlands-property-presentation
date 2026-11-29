@@ -1371,8 +1371,21 @@ button.gv-tile {
 
 .gv-legal nav {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 18px;
+  gap: 8px 18px;
+}
+.gv-legal summary {
+  cursor: pointer;
+  color: var(--gv-gold);
+  text-decoration: underline;
+  padding: 4px;
+}
+.gv-legal details p { padding: 6px 0; }
+.gv-legal a:focus-visible,
+.gv-legal summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 
 .gv-legal a,
