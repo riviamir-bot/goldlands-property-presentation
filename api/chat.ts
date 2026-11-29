@@ -19,6 +19,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
       op: query("op"),
       method: request.method ?? "GET",
       lang: query("lang"),
+      name: query("name"),
       body: request.body,
     });
     response.status(result.status).json(result.body);

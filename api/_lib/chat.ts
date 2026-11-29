@@ -24,6 +24,8 @@ export interface ChatRequest {
   op: string;
   method: string;
   lang: string;
+  /** The project's name in the visitor's language, for the chat's greeting. */
+  name?: string;
   body: unknown;
 }
 
@@ -57,7 +59,8 @@ export async function handleChat(data: ChatData, request: ChatRequest, now = Dat
   }
   if (request.method === "GET") {
     const lang = LANGS.has(request.lang) ? request.lang : "he";
-    return data.forward(`${base}?lang=${lang}`, { method: "GET" });
+    const name = (request.name ?? "").trim().slice(0, 80);
+    return data.forward(`${base}?lang=${lang}${name ? `&name=${encodeURIComponent(name)}` : ""}`, { method: "GET" });
   }
   if (request.method === "POST") {
     const body = asObject(request.body);
