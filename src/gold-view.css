@@ -824,18 +824,19 @@ button.gv-tile {
 
 .gv-projects__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 10px;
+  grid-template-columns: 1fr;
+  gap: 14px;
 }
 
-/* One glass tile per project: a small render, the name and the address. */
+/* One glass card per project: a large render on top, then the name and the address. */
 .gv-project-card {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 10px 10px 16px;
   border: 1px solid var(--gv-glass-line);
-  border-radius: 18px;
+  border-radius: 22px;
   background: var(--gv-sheen), var(--gv-glass);
   box-shadow: var(--gv-edge);
   -webkit-backdrop-filter: blur(14px);
@@ -844,11 +845,12 @@ button.gv-tile {
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: background-color 150ms;
+  transition: background-color 150ms, transform 150ms;
 }
 
 .gv-project-card:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
 }
 
 .gv-project-card:focus-visible {
@@ -857,12 +859,12 @@ button.gv-tile {
 }
 
 .gv-project-card__thumb {
-  flex: none;
-  width: 92px;
-  height: 72px;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 11;
   overflow: hidden;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .gv-project-card__thumb img {
@@ -880,19 +882,21 @@ button.gv-tile {
 .gv-project-card__thumb--cutout img {
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.4));
 }
 
 .gv-project-card__label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  padding-inline: 6px;
   min-width: 0;
 }
 
 .gv-project-card__label strong {
-  font-size: 1.05rem;
+  font-size: clamp(1.15rem, 2vw, 1.35rem);
   font-weight: 700;
+  line-height: 1.25;
 }
 
 .gv-project-card__label > span {
@@ -900,7 +904,46 @@ button.gv-tile {
   align-items: center;
   gap: 4px;
   color: var(--gv-muted);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
+}
+
+/* The entry point on the home screen: a glass button in the same look as the other Gold View controls. */
+.gv-discover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 1px solid rgba(232, 201, 127, 0.55);
+  border-radius: 16px;
+  background: var(--gv-sheen), var(--gv-glass);
+  box-shadow: var(--gv-edge);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--gv-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms;
+}
+
+.gv-discover:hover {
+  border-color: var(--gv-gold);
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.gv-discover:focus-visible {
+  outline: 2px solid var(--gv-gold);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  .gv-projects__grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+  }
 }
 
 /* ---------------------------------------------------------------------------

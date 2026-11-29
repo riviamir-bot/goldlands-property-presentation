@@ -220,8 +220,8 @@ export function ClientShareApp({ token }: { token: string }) {
               <strong>{t("gv.cta.title")}</strong>
               <span>{t("gv.cta.hint")}</span>
             </a>
-            <button type="button" className="gv-cta gv-cta--compact" onClick={() => void openDiscovery()}>
-              <strong>{t("client.discover")}</strong>
+            <button type="button" className="gv-discover" onClick={() => void openDiscovery()}>
+              <span>{t("client.discover")}</span>
             </button>
             {discovery && <button type="button" className="gv-meeting-bar__button" onClick={() => setDiscovery({ ...discovery, selected: "" })}>{t("nav.allProjects")}</button>}
             <div className="gv-home__lang">
