@@ -1,3 +1,4 @@
+import { BrandLogo } from "./components/BrandLogo";
 import { GoldViewChat } from "./components/GoldViewChat";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Columns3, FileText, Link2, ListOrdered, Send } from "lucide-react";
@@ -75,7 +76,7 @@ export default function App() {
   if (state.phase === "loading") {
     return (
       <main className="app-loading-screen">
-        <strong>GOLDLANDS</strong>
+        <BrandLogo surface="gold" />
         <span>{t("app.loading")}</span>
       </main>
     );
