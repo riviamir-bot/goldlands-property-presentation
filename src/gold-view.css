@@ -1424,3 +1424,8 @@ button.gv-tile {
 .gv .gv-plan-layout .plan-layout__viewer {
   width: 100%;
 }
+
+/* Room under the content for the "יועץ דירה" chat button, so it never covers the last links. */
+body.gv-has-chat .gv--framed > main {
+  padding-bottom: 96px;
+}

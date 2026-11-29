@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { MarketingData, StorageObjectRef } from "./loadPresentation.js";
 import type { ContactData, ContactInboxRow, ContactProjectRow } from "./contact.js";
+import type { ChatData } from "./chat.js";
 import { cleanSecret } from "./safety.js";
 import type {
   MarketingProjectContentRow,
@@ -307,6 +308,50 @@ export function createContactData(): ContactData {
       });
       if (!response.ok) console.warn("[contact] intake rejected the lead", response.status);
       return response.ok;
+    },
+  };
+}
+
+const CHAT_FORWARD_TIMEOUT_MS = 45_000;
+
+/** Gold View chat: share-link lookup, the project's gold_view inbox token, and forwarding to the marketing system. */
+export function createChatData(): ChatData {
+  const client = getClient();
+  return {
+    async findShareLink(tokenHash) {
+      const result = await client
+        .from("presentation_share_links")
+        .select("project_id, show_prices, expires_at, revoked_at")
+        .eq("token_hash", tokenHash)
+        .maybeSingle();
+      return unwrap(result, null) as Awaited<ReturnType<ChatData["findShareLink"]>>;
+    },
+
+    async findChatToken(projectId) {
+      const result = await client
+        .from("project_lead_inboxes")
+        .select("token")
+        .eq("project_id", projectId)
+        .eq("source", "gold_view")
+        .eq("active", true)
+        .maybeSingle();
+      const row = unwrap(result, null) as { token: string } | null;
+      return row && /^[A-Za-z0-9_-]{16,200}$/.test(row.token) ? row.token : null;
+    },
+
+    async forward(path, init) {
+      const base = cleanSecret(process.env.MARKETING_APP_URL);
+      if (!base) throw new Error("MARKETING_APP_URL is not configured");
+      const url = new URL(path, base);
+      if (url.protocol !== "https:") throw new Error("MARKETING_APP_URL must be https");
+      const response = await fetch(url, {
+        method: init.method,
+        headers: init.body === undefined ? undefined : { "content-type": "application/json" },
+        body: init.body === undefined ? undefined : JSON.stringify(init.body),
+        signal: AbortSignal.timeout(CHAT_FORWARD_TIMEOUT_MS),
+      });
+      const body = await response.json().catch(() => ({ ok: false, error: "invalid_response" }));
+      return { status: response.status, body };
     },
   };
 }

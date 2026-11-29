@@ -1,6 +1,18 @@
 {
   "rewrites": [
     {
+      "source": "/api/chat/:kind(p|s)/:id/lead",
+      "destination": "/api/chat?kind=:kind&id=:id&op=lead"
+    },
+    {
+      "source": "/api/chat/:kind(p|s)/:id",
+      "destination": "/api/chat?kind=:kind&id=:id"
+    },
+    {
+      "source": "/chat-widget.js",
+      "destination": "/api/chat-widget"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

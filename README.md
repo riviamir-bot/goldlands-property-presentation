@@ -24,7 +24,7 @@ npm run build
 | `MARKETING_SUPABASE_URL` | server | same URL |
 | `MARKETING_SUPABASE_SERVICE_ROLE_KEY` | server only | secret; never prefix with `VITE_`, never commit |
 | `PUBLIC_APP_URL` | server (production) | public address used in client summary links |
-| `MARKETING_APP_URL` | server | https origin of the marketing system; the contact form posts leads to its `/api/inbox/{token}` |
+| `MARKETING_APP_URL` | server | https origin of the marketing system; the contact form posts leads to its `/api/inbox/{token}`, and the "יועץ דירה" chat is proxied to its `/api/landing-chat/{token}` |
 
 ## Rules the server layer enforces
 
@@ -45,3 +45,12 @@ Design and plans: `docs/superpowers/`.
 ## Brand logo
 
 The official GOLDLANDS logo (from the brand design "GOLDLANDS.CO.IL" in Canva) is in `public/brand/`: `goldlands-logo-horizontal.png` (navy, for light pages) and `goldlands-logo-light-horizontal.png` (white, for the dark marketer app), plus the full stacked versions.
+
+## "יועץ דירה" chat
+
+Both the presentation (`App.tsx`) and client links (`ClientShareApp.tsx`) show the marketing system's chat bubble (`src/components/GoldViewChat.tsx`), in the language currently selected in Gold View.
+
+- The script is served from this origin (`/chat-widget.js` → `api/chat-widget.ts`, fetched from `MARKETING_APP_URL/landing-chat.js`).
+- Messages go through `api/chat.ts` (`/api/chat/p/{projectId}` or `/api/chat/s/{shareToken}`, see `vercel.json`). The proxy looks up the project's active `gold_view` lead inbox, so the token never reaches the browser, and leads are marked "תצוגה ללקוחות".
+- A project without a `gold_view` inbox, or with the chat turned off in the marketing system, shows no chat.
+- A client link sent without prices always hides prices in the chat (enforced on the server).
