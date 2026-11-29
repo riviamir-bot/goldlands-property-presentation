@@ -48,9 +48,9 @@ The official GOLDLANDS logo (from the brand design "GOLDLANDS.CO.IL" in Canva) i
 
 ## "יועץ דירה" chat
 
-Both the presentation (`App.tsx`) and client links (`ClientShareApp.tsx`) show the marketing system's chat bubble (`src/components/GoldViewChat.tsx`), in the language currently selected in Gold View.
+The marketing system's chat bubble (`src/components/GoldViewChat.tsx`) appears on **every screen**: the all-projects list, a project, "discover more" and client links, in the language currently selected in Gold View. It answers questions across every project Gold View shows (for example "is there an apartment up to 2.5 million?"), always with prices, and keeps one conversation across screens (`data-session-key`; screen changes go through `GoldlandsChat.setProject`). The chat's details form lets the client pick the project; the default is the project the conversation is about, then the one on screen, and the lead goes to that project's `gold_view` inbox.
 
 - The script is served from this origin (`/chat-widget.js` → `api/chat-widget.ts`, fetched from `MARKETING_APP_URL/landing-chat.js`).
-- Messages go through `api/chat.ts` (`/api/chat/p/{projectId}` or `/api/chat/s/{shareToken}`, see `vercel.json`). The proxy looks up the project's active `gold_view` lead inbox, so the token never reaches the browser, and leads are marked "תצוגה ללקוחות".
+- Messages go through `api/chat.ts` (`/api/chat/p/{projectId}` or `/api/chat/s/{shareToken}`, see `vercel.json`). Client links always use the link's address; the presentation uses the project on screen, or the first project on the all-projects screen. The proxy looks up the project's active `gold_view` lead inbox, so the token never reaches the browser, and leads are marked "תצוגה ללקוחות".
 - A project without a `gold_view` inbox, or with the chat turned off in the marketing system, shows no chat.
-- A client link sent without prices always hides prices in the chat (enforced on the server).
+- There are no client links without prices: `show_prices` stays in the table but is not read, and the share dialog has no prices option.

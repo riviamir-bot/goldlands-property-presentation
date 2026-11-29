@@ -3,11 +3,11 @@ import { hashToken } from "./clientShare.js";
 /**
  * Proxy between the Gold View chat bubble and the marketing system's chat
  * (POST /api/landing-chat/{token}). The project's "gold_view" inbox token
- * stays on the server, and a client link sent without prices always hides them.
+ * stays on the server. The chat answers about every shown project and always uses prices.
  */
 
 export interface ChatData {
-  findShareLink(tokenHash: string): Promise<{ project_id: string; show_prices: boolean; expires_at: string; revoked_at: string | null } | null>;
+  findShareLink(tokenHash: string): Promise<{ project_id: string; expires_at: string; revoked_at: string | null } | null>;
   /** The project's active "gold_view" intake token, or null. */
   findChatToken(projectId: string): Promise<string | null>;
   /** Forwards to the marketing system; returns its status and JSON body. */
@@ -33,11 +33,11 @@ type Result = { status: number; body: unknown };
 const notFound: Result = { status: 404, body: { ok: false, error: "not_found" } };
 
 async function resolveTarget(data: ChatData, kind: string, id: string, now: number) {
-  if (kind === "p" && UUID.test(id)) return { projectId: id, forceHidePrices: false };
+  if (kind === "p" && UUID.test(id)) return { projectId: id };
   if (kind === "s" && SHARE_TOKEN.test(id)) {
     const link = await data.findShareLink(hashToken(id));
     if (!link || link.revoked_at || Date.parse(link.expires_at) <= now) return null;
-    return { projectId: link.project_id, forceHidePrices: !link.show_prices };
+    return { projectId: link.project_id };
   }
   return null;
 }
@@ -64,7 +64,7 @@ export async function handleChat(data: ChatData, request: ChatRequest, now = Dat
   }
   if (request.method === "POST") {
     const body = asObject(request.body);
-    if (target.forceHidePrices) body.hidePrices = true;
+    delete body.hidePrices;
     return data.forward(base, { method: "POST", body });
   }
   return { status: 405, body: { ok: false, error: "method_not_allowed" } };
