@@ -4,6 +4,7 @@ import { authenticate, renderObject, SIGNED_URL_TTL_SECONDS, type MarketingData 
 import { mapApartment, mapProject, PLAN_BUCKET } from "./mapping.js";
 import { applyProjectContent } from "./projectContent.js";
 import { applyVisibility, buildSharedDetails, documentLinks, hiddenTopics, needsDocuments } from "./visibility.js";
+import { EXCLUDED_PROJECT_IDS } from "./mapping.js";
 
 export const SHARE_TTL_DAYS = 30;
 const EVENT_THROTTLE_MS = 30 * 60 * 1000;
@@ -94,6 +95,46 @@ export interface SharedPresentationPayload {
   expiresAt: string;
 }
 
+/** A valid share token grants discovery of active projects, without granting their prices. */
+export async function loadClientDiscovery(data: MarketingData, token: string, projectId?: string, now = new Date()) {
+  if (!TOKEN.test(token)) return fail(404, "הקישור אינו זמין.");
+  const link = await data.findShareLink(hashToken(token));
+  if (!link) return fail(404, "הקישור אינו זמין.");
+  if (link.revoked_at || Date.parse(link.expires_at) <= now.getTime()) return fail(410, "תוקף הקישור פג.");
+
+  const projects = (await data.listProjects(null)).filter((row) =>
+    !row.deleted_at && row.lifecycle_status !== "archived" && !EXCLUDED_PROJECT_IDS.includes(row.id),
+  );
+  if (!projects.some((row) => row.id === link.project_id)) return fail(410, "הקישור אינו זמין.");
+  if (!projectId) {
+    return { status: 200 as const, body: { projects: projects.map((row) =>
+      forClient(applyVisibility(mapProject(row, [], [], [], () => undefined), hiddenTopics(row.presentation_hidden_topics))),
+    ) } };
+  }
+  if (!UUID.test(projectId) || !projects.some((row) => row.id === projectId)) return fail(404, "הפרויקט אינו זמין.");
+  const discoveryLink = { ...link, project_id: projectId, apartment_ids: [], show_prices: false };
+  const scopedData = {
+    ...data,
+    findShareLink: async () => discoveryLink,
+    markShareLinkViewed: async () => undefined,
+    insertUsageEvent: async () => undefined,
+  };
+  const result = await loadSharedPresentation(scopedData, token, now);
+  if (result.status !== 200) return result;
+  const { sharedDetails } = result.body.project;
+  const { priceList: _priceList, ...links } = sharedDetails?.links ?? {};
+  return {
+    status: 200 as const,
+    body: {
+      ...result.body,
+      project: {
+        ...result.body.project,
+        sharedDetails: sharedDetails ? { ...sharedDetails, links } : undefined,
+      },
+    },
+  };
+}
+
 /** Details kept for the meeting with a marketer: financing bank, block and parcel. */
 const MEETING_ONLY_FACT = /גוש|חלקה|בנק|ליווי|מימון|מלווה/;
 
@@ -123,7 +164,7 @@ export async function loadSharedPresentation(
   if (!link) return fail(404, "הקישור לא נמצא.");
   if (link.revoked_at || Date.parse(link.expires_at) <= now.getTime()) return fail(410, "הקישור אינו בתוקף.");
 
-  const project = (await data.listProjects([link.project_id])).find((row) => row.id === link.project_id && !row.deleted_at);
+  const project = (await data.listProjects([link.project_id])).find((row) => row.id === link.project_id && !row.deleted_at && row.lifecycle_status !== "archived");
   if (!project) return fail(410, "הקישור אינו בתוקף.");
 
   // Internal details (who sent the link, marketer contact) never reach the client; leads come back through the contact form.

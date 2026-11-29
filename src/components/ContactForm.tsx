@@ -14,12 +14,13 @@ interface ContactFormProps {
   /** Fallback options when the list cannot be loaded. */
   fallbackProjects: ContactProjectOption[];
   medium?: "client_link" | "public_link";
+  shareToken?: string;
 }
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string; field?: string };
 
 /** Lead form: the visitor ticks one or more projects; each becomes a lead in the marketing system. */
-export function ContactForm({ initialProjectIds, fallbackProjects, medium = "client_link" }: ContactFormProps) {
+export function ContactForm({ initialProjectIds, fallbackProjects, medium = "client_link", shareToken }: ContactFormProps) {
   const { t } = useI18n();
   const [projects, setProjects] = useState<ContactProjectOption[]>(fallbackProjects);
   const [selected, setSelected] = useState<Set<string>>(() => new Set(initialProjectIds));
@@ -77,6 +78,7 @@ export function ContactForm({ initialProjectIds, fallbackProjects, medium = "cli
           elapsedMs: Math.round(performance.now() - startedAt.current),
           pageUrl: window.location.origin + window.location.pathname.replace(/^\/s\/[^/]+.*$/, "/s"),
           medium,
+          shareToken,
         }),
       });
       const body = (await response.json().catch(() => ({}))) as { error?: string; field?: string };

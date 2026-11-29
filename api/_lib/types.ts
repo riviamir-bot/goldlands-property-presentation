@@ -16,6 +16,7 @@ export interface MarketingProjectRow {
   parcel: string | null;
   sort_order: number | null;
   deleted_at: string | null;
+  lifecycle_status?: string | null;
   developer_company: string | null;
   financing_bank: string | null;
   construction_start_date: string | null;
