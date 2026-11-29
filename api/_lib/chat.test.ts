@@ -34,6 +34,12 @@ describe("Gold View chat proxy", () => {
     expect(calls[0].path).toBe("/api/landing-chat/inboxtoken_1234567890?lang=fr");
   });
 
+  it("passes the translated project name for the greeting", async () => {
+    const { data, calls } = fakeData();
+    await handleChat(data, { ...base, kind: "p", id: PROJECT, method: "GET", lang: "fr", name: "Arvei Nahal" });
+    expect(calls[0].path).toBe("/api/landing-chat/inboxtoken_1234567890?lang=fr&name=Arvei%20Nahal");
+  });
+
   it("hides the chat when the project has no Gold View lead address", async () => {
     const { data, calls } = fakeData({ token: null });
     const result = await handleChat(data, { ...base, kind: "p", id: PROJECT, method: "GET" });
