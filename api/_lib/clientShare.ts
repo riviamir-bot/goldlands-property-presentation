@@ -112,8 +112,13 @@ export async function loadClientDiscovery(data: MarketingData, token: string, pr
   );
   if (!projects.some((row) => row.id === link.project_id)) return fail(410, "הקישור אינו זמין.");
   if (!projectId) {
+    // Cards need each project's main render, so the list signs those images too (same as the single-project view).
+    const renderRows = await data.listRenders(projects.map((row) => row.id));
+    const listObjects = renderRows.map((row) => renderObject(row.storage_bucket, row.storage_path));
+    const listSigned = listObjects.length ? await data.signUrls(listObjects, SIGNED_URL_TTL_SECONDS) : new Map<string, string>();
+    const listUrlFor = (bucket: string, path: string) => listSigned.get(`${bucket}/${path}`);
     return { status: 200 as const, body: { projects: projects.map((row) =>
-      forClient(applyVisibility(mapProject(row, [], [], [], () => undefined), hiddenTopics(row.presentation_hidden_topics))),
+      forClient(applyVisibility(mapProject(row, renderRows.filter((render) => render.project_id === row.id), [], [], listUrlFor), hiddenTopics(row.presentation_hidden_topics))),
     ) } };
   }
   if (!UUID.test(projectId) || !projects.some((row) => row.id === projectId)) return fail(404, "הפרויקט אינו זמין.");
