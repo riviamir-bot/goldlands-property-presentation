@@ -136,7 +136,8 @@ export async function loadPresentation(data: MarketingData, bearer: string | und
   }
 
   const projectRows = (await data.listProjects(scope))
-    .filter((row) => !row.deleted_at && !EXCLUDED_PROJECT_IDS.includes(row.id))
+    // A project hidden in the marketing system ("מוסתר מהתצוגה ללקוחות") is not shown here either.
+    .filter((row) => !row.deleted_at && row.presentation_enabled !== false && !EXCLUDED_PROJECT_IDS.includes(row.id))
     .filter((row) => scope === null || scope.includes(row.id))
     .sort(compareProjects);
   const projectIds = projectRows.map((row) => row.id);
