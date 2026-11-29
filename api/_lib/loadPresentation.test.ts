@@ -31,6 +31,7 @@ const allProjects = [
   project("p4", "אלנבי", null),
   project("gone", "נמחק", 0, { deleted_at: "2026-01-01" }),
   project(EXCLUDED_PROJECT_IDS[0], "פרויקט טסט שמירה", 0),
+  project("hidden", "מוסתר מהתצוגה", 0, { presentation_enabled: false }),
 ];
 const allApartments = [
   apartment("a3", "p1", 2, "10"),
@@ -121,6 +122,12 @@ describe("loadPresentation", () => {
     expect(ids).not.toContain("gone");
     expect(ids).not.toContain(EXCLUDED_PROJECT_IDS[0]);
     expect(res.body.apartments.map((a) => a.id)).not.toContain("a-del");
+  });
+
+  it("drops projects hidden from the client presentation in the marketing system", async () => {
+    const res = await loadPresentation(fake(), "Bearer x");
+    if (res.status !== 200) throw new Error("expected 200");
+    expect(res.body.projects.map((p) => p.id)).not.toContain("hidden");
   });
 
   it("orders projects by sort_order then name, apartments by floor then number", async () => {
