@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createShareLink,
   hashToken,
+  loadClientDiscovery,
   loadSharedPresentation,
   recordProjectOpened,
   SHARE_TTL_DAYS,
@@ -68,6 +69,20 @@ function fake(options: { role?: string; scope?: string[]; recentOpen?: boolean; 
 }
 
 const body = (extra: Record<string, unknown> = {}) => ({ projectId: PROJECT, apartmentIds: [A1, A2], showPrices: true, language: "en", ...extra });
+
+describe("client project discovery", () => {
+  it("requires a live link and hides prices for discovered projects", async () => {
+    const data = fake({ link: { token: "t".repeat(43) } });
+    expect((await loadClientDiscovery(data, "bad", undefined, now)).status).toBe(404);
+    const result = await loadClientDiscovery(data, "t".repeat(43), PROJECT, now);
+    expect(result.status).toBe(200);
+    if (result.status !== 200 || !("showPrices" in result.body)) return;
+    expect(result.body.showPrices).toBe(false);
+    expect(result.body.apartments.every((apartment) => apartment.price === 0)).toBe(true);
+    expect((await loadClientDiscovery(data, "t".repeat(43), OTHER, now)).status).toBe(404);
+    expect((await loadClientDiscovery(data, "t".repeat(43), undefined, new Date("2027-01-01"))).status).toBe(410);
+  });
+});
 
 describe("createShareLink", () => {
   it("requires a signed-in user with the project in scope", async () => {

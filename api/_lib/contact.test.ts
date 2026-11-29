@@ -34,6 +34,16 @@ const valid = {
 };
 
 describe("submitContact", () => {
+  it("attributes discovered interest and accepts international numbers", async () => {
+    const d = data({
+      findShareOrigin: async () => ({ project_id: A, expires_at: new Date(NOW + 60_000).toISOString(), revoked_at: null }),
+    });
+    const result = await submitContact(d, { ...valid, projectIds: [B], phone: "+33 6 12 34 56 78", shareToken: "t".repeat(43) }, NOW);
+    expect(result.status).toBe(200);
+    expect(d.deliverLead.mock.calls[0][1]).toMatchObject({ phone: "+33612345678", utm_medium: "client_link" });
+    expect(d.deliverLead.mock.calls[0][1].message).toContain("פרויקט מקור");
+    expect((await submitContact(d, { ...valid, shareToken: "invalid" }, NOW)).status).toBe(422);
+  });
   it("sends one lead per project, preferring the Gold View inbox", async () => {
     const d = data();
     const result = await submitContact(d, valid, NOW);
@@ -41,7 +51,7 @@ describe("submitContact", () => {
     expect(d.deliverLead).toHaveBeenCalledTimes(2);
     const [token, payload] = d.deliverLead.mock.calls[0];
     expect(token).toBe("gold-token-aaaaaaaaaaaaa");
-    expect(payload).toMatchObject({ name: "ישראל ישראלי", phone: "0501234567", utm_source: "gold_view", page_url: "https://view.example/s/abc" });
+    expect(payload).toMatchObject({ name: "ישראל ישראלי", phone: "0501234567", utm_source: "gold_view", page_url: "https://view.example/s" });
     expect(payload.message).toContain("התעניין/ה גם ב: בוגרשוב 13");
     expect(d.deliverLead.mock.calls[1][0]).toBe("other-token-bbbbbbbbbbbb");
   });

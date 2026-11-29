@@ -1,4 +1,5 @@
 import { EXCLUDED_PROJECT_IDS } from "./mapping.js";
+import { hashToken } from "./clientShare.js";
 
 /** Public contact form: projects a visitor can ask about, and lead delivery to the marketing system. */
 
@@ -21,6 +22,7 @@ export interface ContactData {
   listContactInboxes(projectIds: string[]): Promise<ContactInboxRow[]>;
   /** Posts one lead to the marketing system's public intake (POST /api/inbox/{token}). */
   deliverLead(token: string, payload: Record<string, string>): Promise<boolean>;
+  findShareOrigin?(tokenHash: string): Promise<{ project_id: string; expires_at: string; revoked_at: string | null } | null>;
 }
 
 export interface ContactProject {
@@ -59,6 +61,7 @@ export interface ContactRequest {
   projectIds: string[];
   pageUrl: string;
   medium: "client_link" | "public_link";
+  shareToken: string;
 }
 
 function field(input: Record<string, unknown>, key: string, max: number) {
@@ -126,6 +129,7 @@ export function parseContactRequest(
       projectIds,
       pageUrl,
       medium: input.medium === "public_link" ? "public_link" : "client_link",
+      shareToken: field(input, "shareToken", 100),
     },
   };
 }
@@ -148,6 +152,15 @@ export async function submitContact(
     return parsed.error === "invalid" ? fail(400, "הבקשה אינה תקינה.") : fail(422, parsed.error, parsed.field);
   }
   const request = parsed.request;
+  let originName = "";
+  if (request.shareToken && data.findShareOrigin) {
+    if (!/^(?:[A-Za-z0-9_-]{12}|[A-Za-z0-9_-]{43})$/.test(request.shareToken)) return fail(422, "הקישור אינו זמין.");
+    const origin = await data.findShareOrigin(hashToken(request.shareToken));
+    if (!origin || origin.revoked_at || Date.parse(origin.expires_at) <= now) return fail(422, "הקישור אינו זמין.");
+    const originProject = (await data.listContactProjects()).find((row) => row.id === origin.project_id && !EXCLUDED_PROJECT_IDS.includes(row.id));
+    if (!originProject) return fail(422, "הקישור אינו זמין.");
+    originName = originProject.name.trim();
+  }
 
   const projects = (await data.listContactProjects()).filter(
     (row) => request.projectIds.includes(row.id) && !EXCLUDED_PROJECT_IDS.includes(row.id),
@@ -174,6 +187,7 @@ export async function submitContact(
     const others = names.filter((name) => name !== project.name.trim());
     const message = [
       request.message,
+      originName ? `פרויקט מקור: ${originName}; פרויקט התעניינות: ${project.name.trim()}` : "",
       others.length ? `התעניין/ה גם ב: ${others.join(", ")}` : "",
       "נשלח מטופס Gold View",
     ]
@@ -185,6 +199,7 @@ export async function submitContact(
       message,
       utm_source: "gold_view",
       utm_medium: request.medium,
+      ...(originName ? { utm_content: `origin_project:${originName}` } : {}),
     };
     if (request.email) payload.email = request.email;
     if (request.pageUrl) payload.page_url = request.pageUrl;

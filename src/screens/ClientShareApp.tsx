@@ -27,6 +27,7 @@ import { fetchSharedPresentation, type SharedPresentationPayload } from "../serv
 import type { Project } from "../types";
 import { formatNumber, formatPrice } from "../utils/format";
 import { GalleryScreen } from "./GalleryScreen";
+import { AllProjectsScreen } from "./AllProjectsScreen";
 import { LocationScreen } from "./LocationScreen";
 import { Model3dScreen } from "./Model3dScreen";
 import "../gold-view.css";
@@ -125,6 +126,7 @@ export function ClientShareApp({ token }: { token: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const { section, close } = useSection();
   const [attempt, setAttempt] = useState(0);
+  const [discovery, setDiscovery] = useState<{ projects: Project[]; selected: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -140,6 +142,39 @@ export function ClientShareApp({ token }: { token: string }) {
       cancelled = true;
     };
   }, [setLanguage, token, attempt]);
+
+  useEffect(() => {
+    if (!discovery?.selected) return;
+    let cancelled = false;
+    setState({ kind: "loading" });
+    void fetch(`/api/discovery?token=${encodeURIComponent(token)}&projectId=${encodeURIComponent(discovery.selected)}`, { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("discovery unavailable");
+        return response.json() as Promise<SharedPresentationPayload>;
+      })
+      .then((payload) => {
+        if (!cancelled) setState({ kind: "ready", payload });
+      })
+      .catch(() => { if (!cancelled) setState({ kind: "error" }); });
+    return () => { cancelled = true; };
+  }, [discovery?.selected, token]);
+
+  async function openDiscovery() {
+    try {
+      const response = await fetch(`/api/discovery?token=${encodeURIComponent(token)}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("discovery unavailable");
+      const body = await response.json() as { projects: Project[] };
+      setDiscovery({ projects: body.projects, selected: "" });
+      window.location.hash = "";
+    } catch {
+      setState({ kind: "error" });
+    }
+  }
+
+  if (discovery && !discovery.selected) {
+    return <AllProjectsScreen projects={discovery.projects.map((project) => localizeProject(project, language))}
+      onSelect={(selected) => setDiscovery({ ...discovery, selected })} />;
+  }
 
   if (state.kind !== "ready") {
     return (
@@ -185,6 +220,10 @@ export function ClientShareApp({ token }: { token: string }) {
               <strong>{t("gv.cta.title")}</strong>
               <span>{t("gv.cta.hint")}</span>
             </a>
+            <button type="button" className="gv-cta gv-cta--compact" onClick={() => void openDiscovery()}>
+              <strong>{t("client.discover")}</strong>
+            </button>
+            {discovery && <button type="button" className="gv-meeting-bar__button" onClick={() => setDiscovery({ ...discovery, selected: "" })}>{t("nav.allProjects")}</button>}
             <div className="gv-home__lang">
               <LanguageSwitcher />
             </div>
@@ -219,7 +258,7 @@ export function ClientShareApp({ token }: { token: string }) {
             ) : current === "contact" ? (
               <Panel>
                 <p className="gv-lead">{t("gv.contact.lead")}</p>
-                <ContactForm initialProjectIds={[project.id]} fallbackProjects={[{ id: project.id, name: project.name, city: project.city }]} />
+                <ContactForm initialProjectIds={[project.id]} fallbackProjects={[{ id: project.id, name: project.name, city: project.city }]} shareToken={token} />
               </Panel>
             ) : (
               <SharedSection id={current} project={project} />
