@@ -170,7 +170,7 @@ export function ClientShareApp({ token }: { token: string }) {
     <div className="gv gv--framed" dir={dir}>
       <GlassBackdrop image={project.heroImage} dim={Boolean(current)} />
       <GvHeader project={project} />
-      <GoldViewChat apiPath={`/api/chat/s/${token}`} hidePrices={!showPrices} />
+      <GoldViewChat apiPath={`/api/chat/s/${token}`} hidePrices={!showPrices} projectName={project.name} />
 
       {!current ? (
         <main className="gv-home">

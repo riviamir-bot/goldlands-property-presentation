@@ -171,7 +171,7 @@ export default function App() {
       <div className="gv gv--framed gv--meeting" dir={dir}>
         <GlassBackdrop image={selectedProject.heroImage} dim={Boolean(current)} />
         <GvHeader project={selectedProject} onBrandClick={() => go("", "")} />
-        <GoldViewChat apiPath={`/api/chat/p/${selectedProject.id}`} hidePrices={!meeting.showPrices} />
+        <GoldViewChat apiPath={`/api/chat/p/${selectedProject.id}`} hidePrices={!meeting.showPrices} projectName={selectedProject.name} />
         {notice}
         {!current ? (
           <main className="gv-home">

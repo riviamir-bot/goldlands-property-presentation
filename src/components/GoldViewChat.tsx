@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useI18n } from "../i18n/LanguageContext";
 
-type ChatControls = { setLang(code: string): void; destroy(): void };
+type ChatControls = { setLang(code: string, projectName?: string): void; destroy(): void };
 
 declare global {
   interface Window {
@@ -15,7 +15,7 @@ declare global {
  * so the lead-inbox secret never reaches the browser. The chat hides itself when the
  * project has no chat or no Gold View lead address. Leads are marked "תצוגה ללקוחות".
  */
-export function GoldViewChat({ apiPath, hidePrices }: { apiPath: string; hidePrices: boolean }) {
+export function GoldViewChat({ apiPath, hidePrices, projectName }: { apiPath: string; hidePrices: boolean; projectName: string }) {
   const { language } = useI18n();
 
   // A new project or price setting starts a fresh chat.
@@ -26,6 +26,7 @@ export function GoldViewChat({ apiPath, hidePrices }: { apiPath: string; hidePri
     script.async = true;
     script.dataset.api = apiPath;
     script.dataset.lang = language;
+    script.dataset.projectName = projectName;
     script.dataset.color = "#232327";
     if (hidePrices) script.dataset.hidePrices = "1";
     document.body.appendChild(script);
@@ -38,9 +39,10 @@ export function GoldViewChat({ apiPath, hidePrices }: { apiPath: string; hidePri
     // The language is followed below without restarting the conversation.
   }, [apiPath, hidePrices]);
 
+  // The project's name is translated with the rest of Gold View.
   useEffect(() => {
-    window.GoldlandsChat?.setLang(language);
-  }, [language]);
+    window.GoldlandsChat?.setLang(language, projectName);
+  }, [language, projectName]);
 
   return null;
 }
