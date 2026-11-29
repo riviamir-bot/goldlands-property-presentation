@@ -197,10 +197,20 @@ export function AboutSection({ project }: { project: Project }) {
 export function LegalFooter() {
   const { t } = useI18n();
   return (
-    <div className="gv-legal">
-      <p dir="auto">{t("legal.disclaimer")}</p>
-      <p>{t("legal.tracking")}</p>
-      <p><a href="https://www.goldlands.co.il/מדיניות-הפרטיות/" target="_blank" rel="noopener noreferrer">{t("legal.privacy")}</a>{" | "}<a href="https://www.goldlands.co.il/contact-us/" target="_blank" rel="noopener noreferrer">{t("legal.contact")}</a></p>
-    </div>
+    <footer className="gv-legal" aria-label={t("legal.heading")}>
+      <nav aria-label={t("legal.heading")}>
+        <a href="https://www.goldlands.co.il/מדיניות-הפרטיות/" target="_blank" rel="noopener noreferrer">{t("legal.privacy")}</a>
+        <a href="https://www.goldlands.co.il/הצהרת-נגישות/" target="_blank" rel="noopener noreferrer">{t("legal.accessibility")}</a>
+        <a href="#contact">{t("legal.contact")}</a>
+      </nav>
+      <details>
+        <summary>{t("legal.transparency")}</summary>
+        <p>{t("legal.tracking")}</p>
+      </details>
+      <details>
+        <summary>{t("legal.terms")}</summary>
+        <p dir="auto">{t("legal.disclaimer")}</p>
+      </details>
+    </footer>
   );
 }
