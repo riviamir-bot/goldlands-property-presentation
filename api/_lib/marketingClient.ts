@@ -15,7 +15,7 @@ import type {
 } from "./types";
 
 const PROJECT_COLUMNS =
-  "id, slug, name, address, city, status, units, new_units, existing_units, building_count, description, project_type, construction_stage, block, parcel, sort_order, deleted_at, archived_at, developer_company, financing_bank, construction_start_date, construction_completion_date, project_website_url, additional_links, company_number, price_list_url, presentation_url, registration_form_url";
+  "id, slug, name, address, city, status, lifecycle_status, units, new_units, existing_units, building_count, description, project_type, construction_stage, block, parcel, sort_order, deleted_at, developer_company, financing_bank, construction_start_date, construction_completion_date, project_website_url, additional_links, company_number, price_list_url, presentation_url, registration_form_url";
 const APARTMENT_COLUMNS =
   "id, project_id, apartment_number, building, floor, rooms, area, balcony_area, price, status, deleted_at, plan_storage_path, plan_filename, plan_content_type";
 const RENDER_COLUMNS = "id, project_id, filename, storage_bucket, storage_path, sort_order, is_featured, modified_at, group_id";
@@ -281,7 +281,7 @@ export function createContactData(): ContactData {
         .from("projects")
         .select("id, name, city, sort_order")
         .is("deleted_at", null)
-        .is("archived_at", null);
+        .neq("lifecycle_status", "archived");
       return unwrap(result, []) as ContactProjectRow[];
     },
 

@@ -34,7 +34,7 @@ type Fake = MarketingData & {
   events: Array<{ projectId: string; userId: string | null; eventType: string; shareLinkId?: string | null }>;
 };
 
-function fake(options: { role?: string; scope?: string[]; recentOpen?: boolean; link?: Partial<ShareLinkRow> & { token?: string } } = {}): Fake {
+function fake(options: { role?: string; scope?: string[]; recentOpen?: boolean; archived?: boolean; link?: Partial<ShareLinkRow> & { token?: string } } = {}): Fake {
   const links: Fake["links"] = [];
   if (options.link) {
     const { token = "t".repeat(43), ...row } = options.link;
@@ -51,7 +51,7 @@ function fake(options: { role?: string; scope?: string[]; recentOpen?: boolean; 
     getUserByAuthId: async () => ({ id: "u1", email: "x@example.com", full_name: "דנה לוי", role: options.role ?? "marketer", active: true, deleted_at: null }),
     getActiveMarketerId: async () => "m1",
     getMarketerProjectIds: async () => options.scope ?? [PROJECT],
-    listProjects: async (scope) => [project].filter((row) => scope === null || scope.includes(row.id)),
+    listProjects: async (scope) => [{ ...project, lifecycle_status: options.archived ? "archived" : "active" }].filter((row) => scope === null || scope.includes(row.id)),
     listApartments: async (ids) => [apt(A1), apt(A2), apt(SOLD, "sold"), apt(OFF, "not_for_sale")].filter((row) => ids.includes(row.project_id)),
     listRenders: async () => [],
     listDocuments: async () => [{ id: "d", project_id: PROJECT, document_type: "price_list", filename: "internal.xlsx", storage_bucket: "b", storage_path: "p/d.xlsx", created_at: "2026-01-01" }],
@@ -81,6 +81,11 @@ describe("client project discovery", () => {
     expect(result.body.apartments.every((apartment) => apartment.price === 0)).toBe(true);
     expect((await loadClientDiscovery(data, "t".repeat(43), OTHER, now)).status).toBe(404);
     expect((await loadClientDiscovery(data, "t".repeat(43), undefined, new Date("2027-01-01"))).status).toBe(410);
+  });
+  it("does not expose archived projects through old links or discovery", async () => {
+    const data = fake({ archived: true, link: { token: "t".repeat(43) } });
+    expect((await loadSharedPresentation(data, "t".repeat(43), now)).status).toBe(410);
+    expect((await loadClientDiscovery(data, "t".repeat(43), undefined, now)).status).toBe(410);
   });
 });
 

@@ -103,7 +103,7 @@ export async function loadClientDiscovery(data: MarketingData, token: string, pr
   if (link.revoked_at || Date.parse(link.expires_at) <= now.getTime()) return fail(410, "תוקף הקישור פג.");
 
   const projects = (await data.listProjects(null)).filter((row) =>
-    !row.deleted_at && !row.archived_at && !EXCLUDED_PROJECT_IDS.includes(row.id),
+    !row.deleted_at && row.lifecycle_status !== "archived" && !EXCLUDED_PROJECT_IDS.includes(row.id),
   );
   if (!projects.some((row) => row.id === link.project_id)) return fail(410, "הקישור אינו זמין.");
   if (!projectId) {
@@ -164,7 +164,7 @@ export async function loadSharedPresentation(
   if (!link) return fail(404, "הקישור לא נמצא.");
   if (link.revoked_at || Date.parse(link.expires_at) <= now.getTime()) return fail(410, "הקישור אינו בתוקף.");
 
-  const project = (await data.listProjects([link.project_id])).find((row) => row.id === link.project_id && !row.deleted_at && !row.archived_at);
+  const project = (await data.listProjects([link.project_id])).find((row) => row.id === link.project_id && !row.deleted_at && row.lifecycle_status !== "archived");
   if (!project) return fail(410, "הקישור אינו בתוקף.");
 
   // Internal details (who sent the link, marketer contact) never reach the client; leads come back through the contact form.
