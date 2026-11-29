@@ -25,7 +25,12 @@ const CONTENT_COLUMNS =
 /** Postgres "undefined table" and PostgREST "table not in schema cache". */
 const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
 const UNDEFINED_COLUMN_CODE = "42703";
-const VISIBILITY_COLUMN_SETS = ["presentation_hidden_topics, presentation_shown_topics", "presentation_hidden_topics", ""];
+const VISIBILITY_COLUMN_SETS = [
+  "presentation_hidden_topics, presentation_shown_topics, presentation_enabled",
+  "presentation_hidden_topics, presentation_shown_topics",
+  "presentation_hidden_topics",
+  "",
+];
 const DOCUMENT_COLUMNS = "id, project_id, document_type, filename, storage_bucket, storage_path, created_at";
 
 export class MarketingConfigurationError extends Error {

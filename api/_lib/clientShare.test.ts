@@ -209,3 +209,20 @@ describe("recordProjectOpened", () => {
     expect((await recordProjectOpened(fake(), "Bearer bad", { projectId: PROJECT }, now)).status).toBe(401);
   });
 });
+
+import { isPresentable } from "./clientShare";
+
+describe("isPresentable", () => {
+  const base = { id: "p1", deleted_at: null, lifecycle_status: "active" };
+  it("shows an active project that is switched on, and one from before the column existed", () => {
+    expect(isPresentable({ ...base, presentation_enabled: true })).toBe(true);
+    expect(isPresentable({ ...base, presentation_enabled: undefined })).toBe(true);
+  });
+  it("hides a project that a manager switched off", () => {
+    expect(isPresentable({ ...base, presentation_enabled: false })).toBe(false);
+  });
+  it("still hides deleted and archived projects", () => {
+    expect(isPresentable({ ...base, deleted_at: "2026-11-01T00:00:00Z" })).toBe(false);
+    expect(isPresentable({ ...base, lifecycle_status: "archived" })).toBe(false);
+  });
+});
