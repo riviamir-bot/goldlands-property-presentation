@@ -29,9 +29,11 @@ export function GoldViewChat({ apiPath, hidePrices }: { apiPath: string; hidePri
     script.dataset.color = "#232327";
     if (hidePrices) script.dataset.hidePrices = "1";
     document.body.appendChild(script);
+    document.body.classList.add("gv-has-chat");
     return () => {
       window.GoldlandsChat?.destroy();
       script.remove();
+      document.body.classList.remove("gv-has-chat");
     };
     // The language is followed below without restarting the conversation.
   }, [apiPath, hidePrices]);
