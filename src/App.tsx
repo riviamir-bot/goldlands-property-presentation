@@ -1,3 +1,4 @@
+import { GoldViewChat } from "./components/GoldViewChat";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Columns3, FileText, Link2, ListOrdered, Send } from "lucide-react";
 import { ApartmentDrawer } from "./components/ApartmentDrawer";
@@ -170,6 +171,7 @@ export default function App() {
       <div className="gv gv--framed gv--meeting" dir={dir}>
         <GlassBackdrop image={selectedProject.heroImage} dim={Boolean(current)} />
         <GvHeader project={selectedProject} onBrandClick={() => go("", "")} />
+        <GoldViewChat apiPath={`/api/chat/p/${selectedProject.id}`} hidePrices={!meeting.showPrices} />
         {notice}
         {!current ? (
           <main className="gv-home">
