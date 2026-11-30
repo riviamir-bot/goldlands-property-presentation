@@ -84,6 +84,9 @@ export function LocationScreen({ project }: { project: Project }) {
     const map = L.map(mapElement.current, { zoomControl: true, scrollWheelZoom: true }).setView([point.value.lat, point.value.lon], 16);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
+      // The site sends no referrer by default; OpenStreetMap blocks tile requests without one.
+      // "origin" shares only the site address, never the client link path.
+      referrerPolicy: "origin",
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
     }).addTo(map);
     L.marker([point.value.lat, point.value.lon], { icon: projectIcon, zIndexOffset: 1000 })
