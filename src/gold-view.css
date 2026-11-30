@@ -1551,3 +1551,12 @@ body.gv-has-chat .gv--framed > main {
   .gv .gv-plan-layout .plan-layout__viewer { flex: 1 1 auto; min-width: 0; }
   .gv .gv-plan-details dl { grid-template-columns: 1fr; }
 }
+
+/* Desktop apartment card: centered window matching the content column; details on the right like the plans screen */
+@media (min-width: 1100px) {
+  .gv .drawer-backdrop:has(.apartment-drawer) { justify-content: center; align-items: center; }
+  .gv .apartment-drawer { width: min(1400px, 92vw); max-width: 92vw; height: auto; max-height: 94vh; }
+  .gv .apartment-drawer__body { grid-template-columns: 340px minmax(0, 1fr); overflow: auto; }
+  .gv .apartment-drawer__facts { order: -1; }
+  .gv .apartment-drawer__body .plan-viewer { height: clamp(460px, 70vh, 860px); }
+}
