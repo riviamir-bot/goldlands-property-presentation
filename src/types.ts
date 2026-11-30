@@ -112,6 +112,8 @@ export interface ProjectFeatureBlock {
 export interface ProjectDetails {
   developerCompany: string;
   financingBank: string;
+  /** Free-text payment terms; shown to clients unless hidden in the marketing system. */
+  paymentTerms?: string;
   constructionStage: string;
   /** ISO date (YYYY-MM-DD) or empty. */
   constructionStartDate: string;

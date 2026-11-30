@@ -13,6 +13,7 @@ export const VISIBILITY_TOPICS = [
   "completion_date",
   "units",
   "description",
+  "payment_terms",
   "apartments",
   "renders",
   "model_3d",
@@ -108,6 +109,7 @@ export function applyVisibility(project: Project, hidden: ReadonlySet<Visibility
       translation.description = "";
     });
   }
+  if (hidden.has("payment_terms") && details) details.paymentTerms = "";
   if (hidden.has("apartments")) {
     next.apartmentMix = { threeRooms: "", fourRooms: "", fiveRooms: "", gardenApartments: "", penthouses: "" };
   }

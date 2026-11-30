@@ -120,3 +120,16 @@ describe("buildSharedDetails", () => {
     });
   });
 });
+
+describe("payment terms", () => {
+  const withTerms = { ...project, details: { ...project.details!, paymentTerms: "15% בחתימה ו־85% במסירה" } } as Project;
+
+  it("stay visible by default and are removed when the manager hides them", () => {
+    expect(applyVisibility(withTerms, new Set(["renders"])).details?.paymentTerms).toBe("15% בחתימה ו־85% במסירה");
+    expect(applyVisibility(withTerms, new Set(["payment_terms"])).details?.paymentTerms).toBe("");
+  });
+
+  it("recognises the stored topic", () => {
+    expect([...hiddenTopics(["payment_terms"])]).toEqual(["payment_terms"]);
+  });
+});
