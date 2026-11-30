@@ -1497,3 +1497,27 @@ body.gv-has-chat .gv--framed > main {
     padding-inline: clamp(32px, 4vw, 56px);
   }
 }
+
+/* Desktop: the apartment card is a wide panel with a large plan next to the facts, not a phone-sized sheet. */
+@media (min-width: 1100px) {
+  .gv .apartment-drawer {
+    width: min(1180px, 82vw);
+  }
+
+  .gv .apartment-drawer__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: 24px;
+    padding: 22px 28px;
+  }
+
+  .gv .apartment-drawer__body .plan-viewer {
+    height: clamp(460px, 74vh, 860px);
+  }
+
+  .gv .apartment-drawer__facts {
+    grid-template-columns: 1fr;
+    margin-top: 0;
+  }
+}
