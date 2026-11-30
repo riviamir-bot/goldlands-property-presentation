@@ -6,6 +6,7 @@ import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { useI18n } from "../i18n/LanguageContext";
 import type { Project } from "../types";
 import "../gold-view.css";
+import { cardSubtitle } from "../utils/cardSubtitle";
 
 interface AllProjectsScreenProps {
   projects: Project[];
@@ -75,10 +76,12 @@ export function AllProjectsScreen({ projects, userName, notice, onSelect, onSign
                     <ProjectThumb projectId={project.id} fallback={project.heroImage} />
                     <span className="gv-project-card__label">
                       <strong dir="auto">{project.name}</strong>
-                      <span>
-                        <MapPin size={14} aria-hidden="true" />
-                        <span dir="auto">{project.location}</span>
-                      </span>
+                      {cardSubtitle(project.name, project.location, project.city) && (
+                        <span>
+                          <MapPin size={14} aria-hidden="true" />
+                          <span dir="auto">{cardSubtitle(project.name, project.location, project.city)}</span>
+                        </span>
+                      )}
                     </span>
                   </button>
                 ))}
