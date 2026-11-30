@@ -124,6 +124,7 @@ export function AboutSection({ project }: { project: Project }) {
       [t("gv.stage"), translateConstructionStage(details?.constructionStage ?? "", language)],
       [t("gv.completion"), formatMonthYear(details?.constructionCompletionDate ?? "", language) || factValue(project, "צפי סיום עבודה")],
       [t("overview.developer"), details?.developerCompany ?? ""],
+      [t("overview.paymentTerms"), details?.paymentTerms ?? ""],
       [t("overview.architect"), project.architect ?? ""],
     ] as Array<[string, string]>
   ).filter(([, value]) => present(value));

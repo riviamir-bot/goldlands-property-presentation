@@ -19,6 +19,7 @@ export interface MarketingProjectRow {
   lifecycle_status?: string | null;
   developer_company: string | null;
   financing_bank: string | null;
+  payment_terms?: string | null;
   construction_start_date: string | null;
   construction_completion_date: string | null;
   project_website_url: string | null;

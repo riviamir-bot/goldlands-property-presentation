@@ -160,6 +160,7 @@ describe("mapping", () => {
     expect(project.details).toEqual({
       developerCompany: "גולדלנדס בע״מ",
       financingBank: "בנק הפועלים",
+      paymentTerms: "",
       constructionStage: "בבניה",
       constructionStartDate: "2025-03-01",
       constructionCompletionDate: "2027-09-30",

@@ -264,6 +264,7 @@ export function mapProject(
     details: {
       developerCompany: text(row.developer_company),
       financingBank: text(row.financing_bank),
+      paymentTerms: text(row.payment_terms),
       constructionStage: text(row.construction_stage),
       constructionStartDate: isoDate(row.construction_start_date),
       constructionCompletionDate: isoDate(row.construction_completion_date),

@@ -1472,3 +1472,28 @@ button.gv-tile {
 body.gv-has-chat .gv--framed > main {
   padding-bottom: 96px;
 }
+
+/* Desktop: use the screen width instead of a phone-sized column.
+   Phones and tablets keep the 1000px column above. */
+@media (min-width: 1100px) {
+  .gv-home,
+  .gv-section-view {
+    width: min(1480px, 100%);
+  }
+
+  .gv-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .gv-apt-list,
+  .gv-apartments {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .gv-header,
+  .gv-home__body,
+  .gv-section-body {
+    padding-inline: clamp(32px, 4vw, 56px);
+  }
+}
