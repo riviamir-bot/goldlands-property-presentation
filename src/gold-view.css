@@ -1521,3 +1521,15 @@ body.gv-has-chat .gv--framed > main {
     margin-top: 0;
   }
 }
+
+/* Desktop: the project picker uses the screen width too. */
+@media (min-width: 1100px) {
+  .gv-projects__main {
+    width: min(1560px, 100%);
+  }
+
+  .gv-projects__grid {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+}
