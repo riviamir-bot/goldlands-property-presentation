@@ -1543,3 +1543,11 @@ body.gv-has-chat .gv--framed > main {
   .gv .apartment-drawer__body { grid-template-columns: minmax(0, 1fr) 340px; padding: 24px 32px; }
   .gv .apartment-drawer__body .plan-viewer { height: clamp(480px, 76vh, 900px); }
 }
+
+/* Desktop plans screen: apartment picker + details on the right (RTL start), plan beside it */
+@media (min-width: 1100px) {
+  .gv .gv-plan-layout { flex-direction: row; align-items: flex-start; gap: 20px; }
+  .gv .gv-plan-layout .details-card { order: -1; flex: 0 0 340px; width: 340px; position: sticky; top: 16px; }
+  .gv .gv-plan-layout .plan-layout__viewer { flex: 1 1 auto; min-width: 0; }
+  .gv .gv-plan-details dl { grid-template-columns: 1fr; }
+}
