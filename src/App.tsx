@@ -15,6 +15,8 @@ import { ApartmentsScreen, MAX_COMPARE } from "./screens/ApartmentsScreen";
 import { LoginScreen } from "./screens/LoginScreen";
 import { SharedSection, projectTiles } from "./screens/ClientShareApp";
 import { PlanScreen } from "./screens/PlanScreen";
+import { warmPdfEngine } from "./components/usePlanImage";
+import { planKind } from "./utils/plans";
 import { localizeProjects } from "./i18n/localize-project";
 import "./gold-view.css";
 
@@ -42,6 +44,10 @@ export default function App() {
   );
   const openApartments = useMemo(() => listedApartments.filter((apartment) => apartment.status !== "sold"), [listedApartments]);
   const hasPlans = listedApartments.some((apartment) => apartment.planAttached && apartment.planUrl);
+  const hasPdfPlans = listedApartments.some((apartment) => planKind(apartment) === "pdf");
+  useEffect(() => {
+    if (hasPdfPlans) warmPdfEngine(); // load the PDF engine in the background so the first plan opens sooner
+  }, [hasPdfPlans]);
   const tiles: GlassTile[] = useMemo(() => {
     if (!selectedProject) return [];
     const extra: GlassTile[] = [
