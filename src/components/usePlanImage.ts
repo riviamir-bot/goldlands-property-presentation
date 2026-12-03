@@ -3,8 +3,8 @@ import { pdfRenderScale } from "../utils/plans";
 
 export type PlanImageState = { status: "loading" } | { status: "ready"; src: string } | { status: "failed" };
 
-/** Near-white (paper) pixels count as empty when trimming. */
-const PAPER = 246;
+/** Pixels darker than this (all channels) can be part of a wall stroke. */
+const WALL = 130;
 
 /** Whites out every text run (title block, dimensions, labels) so only the drawing is left. */
 async function eraseText(page: import("pdfjs-dist").PDFPageProxy, viewport: import("pdfjs-dist").PageViewport, context: CanvasRenderingContext2D) {
@@ -21,29 +21,47 @@ async function eraseText(page: import("pdfjs-dist").PDFPageProxy, viewport: impo
   }
 }
 
-/** Crops the canvas to the drawing: everything that isn't blank paper. */
+/**
+ * Crops the canvas to the apartment itself. Many plans arrive with the title block and logos drawn as outlines
+ * (not text), so instead of looking for text we look for the thick dark wall strokes: they bound the apartment,
+ * and a small margin keeps the balcony and dimension lines attached to it.
+ */
 function trimToContent(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("2d");
   if (!context) return canvas;
   const { width, height } = canvas;
   const { data } = context.getImageData(0, 0, width, height);
-  let minX = width, minY = height, maxX = -1, maxY = -1;
+  const stride = width + 1;
+  const sums = new Uint32Array(stride * (height + 1));
   for (let y = 0; y < height; y++) {
+    let row = 0;
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4;
-      if (data[i] < PAPER || data[i + 1] < PAPER || data[i + 2] < PAPER) {
+      if (data[i] < WALL && data[i + 1] < WALL && data[i + 2] < WALL) row++;
+      sums[(y + 1) * stride + x + 1] = sums[y * stride + x + 1] + row;
+    }
+  }
+  const k = Math.max(4, Math.round(width / 300));
+  let minX = width, minY = height, maxX = -1, maxY = -1;
+  for (let y = 0; y + k <= height; y++) {
+    for (let x = 0; x + k <= width; x++) {
+      const sum = sums[(y + k) * stride + x + k] - sums[y * stride + x + k] - sums[(y + k) * stride + x] + sums[y * stride + x];
+      if (sum === k * k) {
         if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
+        if (x + k > maxX) maxX = x + k;
         if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
+        if (y + k > maxY) maxY = y + k;
       }
     }
   }
   if (maxX < 0) return canvas;
+  const margin = Math.round(width * 0.03);
+  const left = Math.max(0, minX - margin);
+  const top = Math.max(0, minY - margin);
   const out = document.createElement("canvas");
-  out.width = maxX - minX + 1;
-  out.height = maxY - minY + 1;
-  out.getContext("2d")?.drawImage(canvas, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
+  out.width = Math.min(width, maxX + margin) - left;
+  out.height = Math.min(height, maxY + margin) - top;
+  out.getContext("2d")?.drawImage(canvas, left, top, out.width, out.height, 0, 0, out.width, out.height);
   return out;
 }
 
