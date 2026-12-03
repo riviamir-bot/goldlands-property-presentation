@@ -1328,13 +1328,24 @@ button.gv-tile {
 
 .gv-apt__head h3 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Right under the rooms heading; same size and colour the price used to have. */
+.gv-apt__number {
+  margin: -4px 0 0;
+  color: var(--gv-gold);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .gv-apt__price {
   margin: 0;
-  color: var(--gv-gold);
-  font-size: 1.5rem;
+  color: #fff;
+  font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.2;
 }
