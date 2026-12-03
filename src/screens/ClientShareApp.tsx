@@ -1,5 +1,5 @@
 import { GoldViewChat } from "../components/GoldViewChat";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Box, Building2, Car, Images, Info, ListChecks, MapPin } from "lucide-react";
 import { BrandLogo } from "../components/BrandLogo";
 import { ContactForm } from "../components/ContactForm";
@@ -28,10 +28,12 @@ import type { Apartment, Project } from "../types";
 import { formatNumber, formatPrice } from "../utils/format";
 import { GalleryScreen } from "./GalleryScreen";
 import { AllProjectsScreen } from "./AllProjectsScreen";
-import { LocationScreen } from "./LocationScreen";
 import { Model3dScreen } from "./Model3dScreen";
 import "../gold-view.css";
 import { apartmentTitle } from "../utils/apartmentTitle";
+
+// The 3D map library is large: load it only when a client opens the location section.
+const LocationScreen = lazy(() => import("./LocationScreen").then((module) => ({ default: module.LocationScreen })));
 
 type State = { kind: "loading" } | { kind: "expired" } | { kind: "error" } | { kind: "ready"; payload: SharedPresentationPayload };
 
@@ -117,7 +119,13 @@ export function SharedSection({ id, project, apartments }: { id: string; project
     return block ? <FeatureBlocks blocks={[block]} /> : null;
   }
   if (id === "model3d") return <Model3dScreen project={project} />;
-  if (id === "location") return <LocationScreen project={project} />;
+  if (id === "location") {
+    return (
+      <Suspense fallback={null}>
+        <LocationScreen project={project} />
+      </Suspense>
+    );
+  }
   return null;
 }
 

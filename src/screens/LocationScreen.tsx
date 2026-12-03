@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import * as maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import mapWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { Bus, Copy, GraduationCap, HeartPulse, Navigation, ShoppingCart, Star, Trees } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 import {
@@ -12,7 +13,6 @@ import {
   type PlaceCategory,
 } from "../services/geo";
 import type { Project } from "../types";
-import { escapeHtml } from "../utils/html";
 import { placePopupHtml } from "../utils/placePopup";
 
 const CATEGORY_STYLE: Record<PlaceCategory, { color: string; icon: typeof Star }> = {
@@ -26,28 +26,43 @@ const CATEGORY_STYLE: Record<PlaceCategory, { color: string; icon: typeof Star }
 
 type LoadState<T> = { status: "loading" } | { status: "failed" } | { status: "ready"; value: T };
 
-function markerIcon(color: string, className = "") {
-  return L.divIcon({
-    className: `map-marker ${className}`,
-    html: `<span style="background:${color}"></span>`,
-    iconSize: [18, 18],
-    iconAnchor: [9, 9],
-  });
+// Vite bundles the map's worker (with its imports) and gives its address.
+maplibregl.setWorkerUrl(mapWorkerUrl);
+
+/** OpenFreeMap: free vector tiles with 3D buildings, no key. */
+const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+const CAMERA = { pitch: 58, bearing: -18 };
+
+function markerElement(color: string, className = "") {
+  const element = document.createElement("div");
+  element.className = `map-marker ${className}`.trim();
+  const dot = document.createElement("span");
+  dot.style.background = color;
+  element.append(dot);
+  element.style.width = className.includes("project") ? "30px" : "18px";
+  element.style.height = className.includes("project") ? "30px" : "18px";
+  return element;
 }
 
-const projectIcon = L.divIcon({
-  className: "map-marker map-marker--project",
-  html: "<span></span>",
-  iconSize: [30, 30],
-  iconAnchor: [15, 15],
-});
+/** A ring of `radius` metres around a point, as a GeoJSON polygon. */
+function circlePolygon(center: LatLon, radius: number, steps = 64) {
+  const ring: Array<[number, number]> = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const angle = (i / steps) * 2 * Math.PI;
+    const dLat = (radius * Math.cos(angle)) / 111_320;
+    const dLon = (radius * Math.sin(angle)) / (111_320 * Math.cos((center.lat * Math.PI) / 180));
+    ring.push([center.lon + dLon, center.lat + dLat]);
+  }
+  return { type: "Feature" as const, properties: {}, geometry: { type: "Polygon" as const, coordinates: [ring] } };
+}
 
 export function LocationScreen({ project }: { project: Project }) {
   const { t } = useI18n();
   const mapElement = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const layerRef = useRef<L.LayerGroup | null>(null);
-  const markersRef = useRef(new Map<string, L.Marker>());
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markersRef = useRef(new Map<string, maplibregl.Marker>());
+  const [mapReady, setMapReady] = useState(false);
+  const [mapFailed, setMapFailed] = useState(false);
   const [point, setPoint] = useState<LoadState<LatLon>>({ status: "loading" });
   const [places, setPlaces] = useState<LoadState<NearbyPlace[]>>({ status: "loading" });
   const [enabled, setEnabled] = useState<Set<PlaceCategory>>(() => new Set(PLACE_CATEGORIES));
@@ -80,31 +95,54 @@ export function LocationScreen({ project }: { project: Project }) {
     return () => controller.abort();
   }, [point]);
 
-  // Create the map once the project is located.
+  // Create the 3D map once the project is located.
   useEffect(() => {
     if (point.status !== "ready" || !mapElement.current) return undefined;
-    const map = L.map(mapElement.current, { zoomControl: true, scrollWheelZoom: true }).setView([point.value.lat, point.value.lon], 16);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      // The site sends no referrer by default; OpenStreetMap blocks tile requests without one.
-      // "origin" shares only the site address, never the client link path.
-      referrerPolicy: "origin",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
-    }).addTo(map);
-    L.marker([point.value.lat, point.value.lon], { icon: projectIcon, zIndexOffset: 1000 })
-      .addTo(map)
-      .bindTooltip(escapeHtml(project.name), { permanent: true, direction: "top", offset: [0, -16], className: "map-project-label" });
-    L.circle([point.value.lat, point.value.lon], { radius: 1000, color: "#d6b25e", weight: 1, opacity: 0.5, fillOpacity: 0.03 }).addTo(map);
-    layerRef.current = L.layerGroup().addTo(map);
+    setMapReady(false);
+    setMapFailed(false);
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: mapElement.current,
+        style: MAP_STYLE,
+        center: [point.value.lon, point.value.lat],
+        zoom: 16,
+        ...CAMERA,
+        maxPitch: 75,
+        attributionControl: { compact: true },
+      });
+    } catch {
+      setMapFailed(true);
+      return undefined;
+    }
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+    map.on("error", (event) => {
+      if (!map.loaded() && /webgl/i.test(String((event as unknown as { error?: Error }).error?.message))) setMapFailed(true);
+    });
+    map.on("load", () => {
+      // Street names in Hebrew where the map has them.
+      for (const layer of map.getStyle().layers ?? []) {
+        if (layer.type === "symbol" && layer.layout && "text-field" in layer.layout) {
+          map.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", "name:he"], ["get", "name"]]);
+        }
+      }
+      map.addSource("radius", { type: "geojson", data: circlePolygon(point.value, 1000) });
+      map.addLayer({ id: "radius-fill", type: "fill", source: "radius", paint: { "fill-color": "#d6b25e", "fill-opacity": 0.05 } });
+      map.addLayer({ id: "radius-line", type: "line", source: "radius", paint: { "line-color": "#d6b25e", "line-opacity": 0.55, "line-width": 1.5 } });
+      setMapReady(true);
+    });
+    const label = document.createElement("div");
+    label.className = "map-project-label";
+    label.textContent = project.name;
+    const projectElement = markerElement("", "map-marker--project");
+    projectElement.append(label);
+    new maplibregl.Marker({ element: projectElement, anchor: "center" }).setLngLat([point.value.lon, point.value.lat]).addTo(map);
     mapRef.current = map;
-    // The container may still be settling its size inside the layout.
-    const resize = window.setTimeout(() => map.invalidateSize(), 150);
     return () => {
-      window.clearTimeout(resize);
       map.remove();
       mapRef.current = null;
-      layerRef.current = null;
       markersRef.current.clear();
+      setMapReady(false);
     };
   }, [point, project.name]);
 
@@ -114,24 +152,37 @@ export function LocationScreen({ project }: { project: Project }) {
   );
 
   useEffect(() => {
-    const layer = layerRef.current;
-    if (!layer) return;
-    layer.clearLayers();
-    markersRef.current.clear();
+    const map = mapRef.current;
+    if (!map) return undefined;
+    const created = new Map<string, maplibregl.Marker>();
     for (const place of visiblePlaces) {
-      const marker = L.marker([place.lat, place.lon], { icon: markerIcon(CATEGORY_STYLE[place.category].color), title: place.name })
-        .bindPopup(placePopupHtml(place, t), { className: "map-place-popup", autoPanPadding: [24, 24] });
-      marker.on("click", () => setActiveId(place.id));
-      marker.on("popupclose", () => setActiveId((current) => (current === place.id ? null : current)));
-      marker.addTo(layer);
-      markersRef.current.set(place.id, marker);
+      const element = markerElement(CATEGORY_STYLE[place.category].color);
+      element.title = place.name;
+      element.setAttribute("role", "button");
+      element.tabIndex = 0;
+      const popup = new maplibregl.Popup({ offset: 16, closeButton: true, maxWidth: "260px", className: "map-place-popup" }).setHTML(placePopupHtml(place, t));
+      popup.on("close", () => setActiveId((current) => (current === place.id ? null : current)));
+      // Only one bubble at a time.
+      popup.on("open", () =>
+        created.forEach((other, otherId) => {
+          if (otherId !== place.id && other.getPopup()?.isOpen()) other.togglePopup();
+        }),
+      );
+      const marker = new maplibregl.Marker({ element, anchor: "center" }).setLngLat([place.lon, place.lat]).setPopup(popup).addTo(map);
+      element.addEventListener("click", () => setActiveId(place.id));
+      created.set(place.id, marker);
     }
-  }, [t, visiblePlaces, point]);
+    markersRef.current = created;
+    return () => {
+      created.forEach((marker) => marker.remove());
+      if (markersRef.current === created) markersRef.current = new Map();
+    };
+  }, [t, visiblePlaces, point, mapReady]);
 
   // The chosen place stands out on the map.
   useEffect(() => {
-    markersRef.current.forEach((marker, id) => marker.getElement()?.classList.toggle("map-marker--active", id === activeId));
-  }, [activeId, visiblePlaces, t, point]);
+    markersRef.current.forEach((marker, id) => marker.getElement().classList.toggle("map-marker--active", id === activeId));
+  }, [activeId, visiblePlaces, t, point, mapReady]);
 
   const toggleCategory = (category: PlaceCategory) =>
     setEnabled((current) => {
@@ -149,14 +200,18 @@ export function LocationScreen({ project }: { project: Project }) {
     // On a phone the list is below the map: bring the map into view so the click visibly leads somewhere.
     const rect = mapElement.current?.getBoundingClientRect();
     if (rect && (rect.top < 0 || rect.bottom > window.innerHeight)) mapElement.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    const target = L.latLng(place.lat, place.lon);
-    if (map.distance(map.getCenter(), target) < 2 && map.getZoom() >= 17) {
-      marker.openPopup();
+    // Fly in with the camera tilted, then open the bubble once the map has arrived.
+    const openBubble = () => {
+      const popup = marker.getPopup();
+      if (popup && !popup.isOpen()) marker.togglePopup();
+    };
+    const center = map.getCenter();
+    if (Math.abs(center.lng - place.lon) < 1e-6 && Math.abs(center.lat - place.lat) < 1e-6 && map.getZoom() >= 17.4) {
+      openBubble();
       return;
     }
-    // Open the bubble once the map has arrived, so it is not closed or misplaced by the movement.
-    map.once("moveend", () => marker.openPopup());
-    map.flyTo(target, 17, { duration: 0.6 });
+    map.once("moveend", openBubble);
+    map.flyTo({ center: [place.lon, place.lat], zoom: 17.5, ...CAMERA, duration: 1400, essential: true });
   };
 
   const copyAddress = () => {
@@ -178,7 +233,7 @@ export function LocationScreen({ project }: { project: Project }) {
     <section className="location-live">
       <div className="location-live__map" dir="ltr">
         {point.status === "loading" && <div className="location-live__state">{t("map.loading")}</div>}
-        {point.status === "failed" && <div className="location-live__state">{t("map.failed")}</div>}
+        {(point.status === "failed" || mapFailed) && <div className="location-live__state">{t("map.failed")}</div>}
         <div ref={mapElement} className="location-live__canvas" />
       </div>
 
