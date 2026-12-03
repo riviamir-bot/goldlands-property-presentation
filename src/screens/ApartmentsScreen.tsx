@@ -49,10 +49,8 @@ export function ApartmentsScreen({
             const isSelected = selection.has(apartment.id);
             const isCompared = compare.includes(apartment.id);
             const compareFull = !isCompared && compare.length >= MAX_COMPARE;
-            const keyFacts: Array<[string, string]> = [
-              [t("field.rooms"), formatNumber(apartment.rooms)],
-              [t("field.floor"), String(apartment.floor || "—")],
-            ];
+            const hasRooms = Number.isFinite(apartment.rooms) && apartment.rooms > 0;
+            const keyFacts: Array<[string, string]> = [[t("field.floor"), String(apartment.floor || "—")]];
             const facts: Array<[string, string]> = [
               [t("field.area"), formatNumber(apartment.apartmentArea, t("unit.sqm"))],
               [t("field.balcony"), formatNumber(apartment.balconyArea, t("unit.sqm"))],
@@ -64,9 +62,10 @@ export function ApartmentsScreen({
                   onClick={() => onOpenApartment(apartment.id)}
                 >
                   <header className="gv-apt__head">
-                    <h3>{t("apartment.title", { n: apartment.number || "—" })}</h3>
+                    <h3>{hasRooms ? t("apartment.roomsHeading", { n: apartment.rooms }) : t("apartment.title", { n: apartment.number || "—" })}</h3>
                     <StatusBadge status={apartment.status} />
                   </header>
+                  {hasRooms && <p className="gv-apt__number">{t("apartment.numbered", { n: apartment.number || "—" })}</p>}
                   <dl className="gv-apt__facts gv-apt__facts--key">
                     {keyFacts.map(([label, value]) => (
                       <div key={label}>
