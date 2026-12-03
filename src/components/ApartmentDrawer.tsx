@@ -1,14 +1,16 @@
 import { useEffect } from "react";
 import { Columns3, Star, X } from "lucide-react";
-import { PlanViewer } from "./PlanViewer";
+import { ApartmentMedia } from "./ApartmentMedia";
 import { StatusBadge } from "./StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
-import type { Apartment } from "../types";
+import type { Apartment, Project } from "../types";
 import { formatNumber, formatPrice } from "../utils/format";
 import { apartmentTitle } from "../utils/apartmentTitle";
 
 interface ApartmentDrawerProps {
   apartment: Apartment;
+  /** The apartment's project, for its renderings. */
+  project?: Project;
   showPrices: boolean;
   isSelected: boolean;
   isCompared: boolean;
@@ -20,6 +22,7 @@ interface ApartmentDrawerProps {
 
 export function ApartmentDrawer({
   apartment,
+  project,
   showPrices,
   isSelected,
   isCompared,
@@ -61,7 +64,7 @@ export function ApartmentDrawer({
         </header>
 
         <div className="apartment-drawer__body">
-          <PlanViewer apartment={apartment} />
+          <ApartmentMedia apartment={apartment} project={project} />
           <dl className="apartment-drawer__facts">
             {rows.map(([label, value]) => (
               <div key={label}>
