@@ -51,23 +51,22 @@ function SliderView({ renderSrc, alt, plan }: { renderSrc: string; alt: string; 
   };
 
   return (
-    <div
-      ref={frame}
-      className="compare-slider"
-      dir="ltr"
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-    >
-      <div className="compare-slider__layer compare-slider__plan">
-        {plan.status === "ready" && <img src={plan.src} alt="" draggable={false} />}
-        {plan.status === "loading" && <span className="compare-slider__note">{t("plan.loading")}</span>}
-        {plan.status === "failed" && <span className="compare-slider__note">{t("gallery.compareFailed")}</span>}
-      </div>
-      <div className="compare-slider__layer compare-slider__render" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
-        <img src={renderSrc} alt={alt} draggable={false} />
-      </div>
-      <span className="compare-slider__tag compare-slider__tag--render">{t("gallery.compareRender")}</span>
-      <span className="compare-slider__tag compare-slider__tag--plan">{t("gallery.comparePlan")}</span>
+    <div className="compare-slider" dir="ltr">
+      <div ref={frame} className="compare-slider__stage" onPointerDown={onPointerDown} onPointerMove={onPointerMove}>
+        {/* The plan is stretched to the rendering's exact box, so a point on one lines up with the same point on the other. */}
+        <div className="compare-slider__plan">
+          {plan.status === "ready" && <img src={plan.src} alt="" draggable={false} />}
+          {plan.status === "loading" && <span className="compare-slider__note">{t("plan.loading")}</span>}
+          {plan.status === "failed" && <span className="compare-slider__note">{t("gallery.compareFailed")}</span>}
+        </div>
+        <img
+          className="compare-slider__render"
+          src={renderSrc}
+          alt={alt}
+          draggable={false}
+          style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
+        />
+        <span className="compare-slider__tag compare-slider__tag--render">{t("gallery.compareRender")}</span>
       <div
         className="compare-slider__handle"
         style={{ left: `${split}%` }}
@@ -82,6 +81,7 @@ function SliderView({ renderSrc, alt, plan }: { renderSrc: string; alt: string; 
         <span className="compare-slider__grip">
           <MoveHorizontal size={18} aria-hidden="true" />
         </span>
+      </div>
       </div>
     </div>
   );
