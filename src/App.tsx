@@ -213,7 +213,7 @@ export default function App() {
               {current === "plans" && (
                 <PlanScreen apartments={listedApartments} initialApartmentId={planApartmentId} showPrices={meeting.showPrices} />
               )}
-              {!["apartments", "prices", "plans"].includes(current) && <SharedSection id={current} project={selectedProject} />}
+              {!["apartments", "prices", "plans"].includes(current) && <SharedSection id={current} project={selectedProject} apartments={listedApartments} />}
             </div>
           </main>
         )}
