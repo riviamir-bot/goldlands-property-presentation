@@ -6221,23 +6221,6 @@ body.has-fullscreen-layer {
   border-width: 3px;
 }
 
-.leaflet-tooltip.map-project-label {
-  border: 1px solid #a87934;
-  background: #111214;
-  color: #f0d894;
-  font-weight: 700;
-  direction: inherit;
-}
-
-.leaflet-tooltip.map-project-label::before {
-  border-top-color: #a87934;
-}
-
-.leaflet-popup-content {
-  direction: inherit;
-  text-align: start;
-}
-
 @media (max-width: 1100px) {
   .location-live,
   .plan-layout--live {
@@ -6251,11 +6234,6 @@ body.has-fullscreen-layer {
 
 .plan-viewer--compact.plan-viewer--empty {
   height: 220px;
-}
-
-[dir="ltr"] .leaflet-popup-content {
-  direction: ltr;
-  text-align: left;
 }
 
 /* Client summary dialog */
@@ -6936,4 +6914,42 @@ body.has-fullscreen-layer {
   margin-top: 4px;
   font-weight: 700;
   color: #8a6a2a;
+}
+
+/* 3D map (MapLibre) */
+.location-live__canvas .maplibregl-map {
+  font: inherit;
+}
+
+.map-marker {
+  position: relative;
+  cursor: pointer;
+}
+
+.map-project-label {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border: 1px solid #a87934;
+  border-radius: 6px;
+  background: #111214;
+  color: #f0d894;
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-place-popup .maplibregl-popup-content {
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: #1c1c1e;
+  direction: rtl;
+  text-align: start;
+}
+
+[dir="ltr"] .map-place-popup .maplibregl-popup-content {
+  direction: ltr;
 }
