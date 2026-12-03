@@ -3,7 +3,6 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import { formatNumber, formatPrice } from "../utils/format";
 import type { Apartment } from "../types";
-import { apartmentTitle } from "../utils/apartmentTitle";
 
 export interface ApartmentTableProps {
   apartments: Apartment[];
@@ -50,9 +49,11 @@ export function ApartmentsScreen({
             const isSelected = selection.has(apartment.id);
             const isCompared = compare.includes(apartment.id);
             const compareFull = !isCompared && compare.length >= MAX_COMPARE;
-            const facts: Array<[string, string]> = [
-              [t("field.floor"), String(apartment.floor || "—")],
+            const keyFacts: Array<[string, string]> = [
               [t("field.rooms"), formatNumber(apartment.rooms)],
+              [t("field.floor"), String(apartment.floor || "—")],
+            ];
+            const facts: Array<[string, string]> = [
               [t("field.area"), formatNumber(apartment.apartmentArea, t("unit.sqm"))],
               [t("field.balcony"), formatNumber(apartment.balconyArea, t("unit.sqm"))],
             ];
@@ -63,10 +64,17 @@ export function ApartmentsScreen({
                   onClick={() => onOpenApartment(apartment.id)}
                 >
                   <header className="gv-apt__head">
-                    <h3>{apartmentTitle(t, apartment)}</h3>
+                    <h3>{t("apartment.title", { n: apartment.number || "—" })}</h3>
                     <StatusBadge status={apartment.status} />
                   </header>
-                  {showPrices && <p className="gv-apt__price">{isSold ? "—" : formatPrice(apartment.price, language)}</p>}
+                  <dl className="gv-apt__facts gv-apt__facts--key">
+                    {keyFacts.map(([label, value]) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
                   <dl className="gv-apt__facts">
                     {facts.map(([label, value]) => (
                       <div key={label}>
@@ -75,6 +83,7 @@ export function ApartmentsScreen({
                       </div>
                     ))}
                   </dl>
+                  {showPrices && <p className="gv-apt__price">{isSold ? "—" : formatPrice(apartment.price, language)}</p>}
                   <footer className="gv-apt__actions">
                     {apartment.planUrl && (
                       <span className="gv-apt__plan">
