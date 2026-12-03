@@ -112,12 +112,27 @@ function trimToContent(canvas: HTMLCanvasElement) {
     }
   }
   if (maxX < 0) return canvas;
+  // Search window: the walls plus a margin that keeps balcony railings; the crop itself is the tight box of ALL
+  // drawing ink in that window, so the plan's outer edge is the apartment's outer edge.
   const margin = Math.round(width * 0.03);
-  const left = Math.max(0, minX - margin);
-  const top = Math.max(0, minY - margin);
+  const wx0 = Math.max(0, minX - margin), wy0 = Math.max(0, minY - margin);
+  const wx1 = Math.min(width, maxX + margin), wy1 = Math.min(height, maxY + margin);
+  let left = wx1, top = wy1, right = wx0, bottom = wy0;
+  for (let y = wy0; y < wy1; y++) {
+    for (let x = wx0; x < wx1; x++) {
+      const i = (y * width + x) * 4;
+      if (data[i] < 215 && data[i + 1] < 215 && data[i + 2] < 215) {
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+    }
+  }
+  if (right < left) return canvas;
   const out = document.createElement("canvas");
-  out.width = Math.min(width, maxX + margin) - left;
-  out.height = Math.min(height, maxY + margin) - top;
+  out.width = right - left + 1;
+  out.height = bottom - top + 1;
   out.getContext("2d")?.drawImage(canvas, left, top, out.width, out.height, 0, 0, out.width, out.height);
   return out;
 }
