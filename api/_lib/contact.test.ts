@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { normalizePhone, submitContact, type ContactData } from "./contact";
+import { listContactProjects, normalizePhone, submitContact, type ContactData } from "./contact";
 
 const A = "7a50f821-d3b7-4c14-a512-340730023ee2";
 const B = "530ad0a3-0419-4b47-8abc-a5be8844a056";
@@ -36,7 +36,7 @@ const valid = {
 describe("submitContact", () => {
   it("attributes discovered interest and accepts international numbers", async () => {
     const d = data({
-      findShareOrigin: async () => ({ project_id: A, expires_at: new Date(NOW + 60_000).toISOString(), revoked_at: null }),
+      findShareOrigin: async () => ({ project_id: A, scope: "all", scope_project_ids: [], expires_at: new Date(NOW + 60_000).toISOString(), revoked_at: null }),
     });
     const result = await submitContact(d, { ...valid, projectIds: [B], phone: "+33 6 12 34 56 78", shareToken: "t".repeat(43) }, NOW);
     expect(result.status).toBe(200);
@@ -95,5 +95,52 @@ describe("normalizePhone", () => {
     expect(normalizePhone("050-123-4567")).toBe("0501234567");
     expect(normalizePhone("+972 50 123 4567")).toBe("+972501234567");
     expect(normalizePhone("abc")).toBe("");
+  });
+});
+
+describe("contact form follows the client link's scope", () => {
+  const C = "11111111-2222-4333-8444-555555555555";
+  const token = "t".repeat(43);
+  const live = new Date(NOW + 60_000).toISOString();
+  const scoped = (scope: string, ids: string[] = []) =>
+    data({
+      listContactProjects: async () => [
+        { id: A, name: "ערבי נחל", city: "תל אביב", sort_order: 1 },
+        { id: B, name: "בוגרשוב 13", city: "תל אביב", sort_order: 2 },
+        { id: C, name: "התבור 33", city: "תל אביב", sort_order: 3 },
+      ],
+      listContactInboxes: async (projectIds) => projectIds.map((id) => ({ project_id: id, source: "gold_view", token: `gold-${id}` })),
+      findShareOrigin: async () => ({ project_id: A, scope, scope_project_ids: ids, expires_at: live, revoked_at: null }),
+    } as Partial<ContactData>);
+  const names = async (d: ContactData) => {
+    const res = await listContactProjects(d, token, NOW);
+    return res.body.projects.map((p) => p.id);
+  };
+
+  it("lists only the link's own project for scope project, the chosen ones for selected, all for all", async () => {
+    expect(await names(scoped("project"))).toEqual([A]);
+    expect(await names(scoped("selected", [C]))).toEqual([A, C]);
+    expect(await names(scoped("all"))).toEqual([A, B, C]);
+  });
+  it("lists nothing for a bad or expired token, and everything without a token (public form)", async () => {
+    expect(await listContactProjects(scoped("all"), "bad", NOW).then((r) => r.body.projects)).toEqual([]);
+    const expired = data({ findShareOrigin: async () => ({ project_id: A, scope: "all", scope_project_ids: [], expires_at: new Date(NOW - 1).toISOString(), revoked_at: null }) });
+    expect(await listContactProjects(expired, token, NOW).then((r) => r.body.projects)).toEqual([]);
+    expect((await listContactProjects(scoped("project"), undefined, NOW)).body.projects).toHaveLength(3);
+  });
+  it("sends a lead only to the projects the link allows", async () => {
+    const d = scoped("project");
+    const result = await submitContact(d, { ...valid, projectIds: [A, B], shareToken: token }, NOW);
+    expect(result).toEqual({ status: 200, body: { ok: true, delivered: 1 } });
+    expect(d.deliverLead).toHaveBeenCalledTimes(1);
+    expect(d.deliverLead.mock.calls[0][0]).toBe(`gold-${A}`);
+  });
+  it("refuses a lead for projects outside the link's scope", async () => {
+    const result = await submitContact(scoped("project"), { ...valid, projectIds: [B, C], shareToken: token }, NOW);
+    expect(result.status).toBe(422);
+  });
+  it("lets scope selected reach the chosen projects", async () => {
+    const d = scoped("selected", [C]);
+    expect(await submitContact(d, { ...valid, projectIds: [A, B, C], shareToken: token }, NOW)).toEqual({ status: 200, body: { ok: true, delivered: 2 } });
   });
 });

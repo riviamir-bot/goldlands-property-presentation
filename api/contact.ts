@@ -9,5 +9,6 @@ export default function handler(request: VercelRequest, response: VercelResponse
   if (request.method === "POST") {
     return respond(request, response, "POST", "contact", () => submitContact(createContactData(), request.body));
   }
-  return respond(request, response, "GET", "contact", () => listContactProjects(createContactData()));
+  const token = typeof request.query.token === "string" ? request.query.token : undefined;
+  return respond(request, response, "GET", "contact", () => listContactProjects(createContactData(), token));
 }

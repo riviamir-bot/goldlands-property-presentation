@@ -30,14 +30,14 @@ export function ContactForm({ initialProjectIds, fallbackProjects, medium = "cli
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/contact", { signal: controller.signal, cache: "no-store" })
+    fetch(shareToken ? `/api/contact?token=${encodeURIComponent(shareToken)}` : "/api/contact", { signal: controller.signal, cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((body: { projects?: ContactProjectOption[] } | null) => {
         if (body?.projects?.length) setProjects(body.projects);
       })
       .catch(() => undefined);
     return () => controller.abort();
-  }, []);
+  }, [shareToken]);
 
   const byCity = useMemo(() => {
     const groups = new Map<string, ContactProjectOption[]>();

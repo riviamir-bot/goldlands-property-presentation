@@ -1,4 +1,5 @@
-import { hashToken } from "./clientShare.js";
+import { hashToken, linkProjectScope } from "./clientShare.js";
+import type { ShareScope } from "./types.js";
 
 /**
  * Proxy between the Gold View chat bubble and the marketing system's chat
@@ -7,7 +8,7 @@ import { hashToken } from "./clientShare.js";
  */
 
 export interface ChatData {
-  findShareLink(tokenHash: string): Promise<{ project_id: string; expires_at: string; revoked_at: string | null } | null>;
+  findShareLink(tokenHash: string): Promise<{ project_id: string; scope: ShareScope; scope_project_ids: string[]; expires_at: string; revoked_at: string | null } | null>;
   /** The project's active "gold_view" intake token, or null. */
   findChatToken(projectId: string): Promise<string | null>;
   /** Forwards to the marketing system; returns its status and JSON body. */
@@ -33,17 +34,26 @@ type Result = { status: number; body: unknown };
 const notFound: Result = { status: 404, body: { ok: false, error: "not_found" } };
 
 async function resolveTarget(data: ChatData, kind: string, id: string, now: number) {
-  if (kind === "p" && UUID.test(id)) return { projectId: id };
+  if (kind === "p" && UUID.test(id)) return { projectId: id, allowedProjectIds: null };
   if (kind === "s" && SHARE_TOKEN.test(id)) {
     const link = await data.findShareLink(hashToken(id));
     if (!link || link.revoked_at || Date.parse(link.expires_at) <= now) return null;
-    return { projectId: link.project_id };
+    // Which projects the chat may answer about is decided by the link; the marketing system applies it.
+    return { projectId: link.project_id, allowedProjectIds: linkProjectScope(link) };
   }
   return null;
 }
 
 function asObject(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? { ...(value as Record<string, unknown>) } : {};
+}
+
+/** The browser never decides which projects the chat covers: its value is removed and the link's own list is set. */
+function withAllowed(value: unknown, allowedProjectIds: string[] | null) {
+  const body = asObject(value);
+  delete body.allowedProjectIds;
+  if (allowedProjectIds) body.allowedProjectIds = allowedProjectIds;
+  return body;
 }
 
 export async function handleChat(data: ChatData, request: ChatRequest, now = Date.now()): Promise<Result> {
@@ -55,15 +65,16 @@ export async function handleChat(data: ChatData, request: ChatRequest, now = Dat
 
   if (request.op === "lead") {
     if (request.method !== "POST") return { status: 405, body: { ok: false, error: "method_not_allowed" } };
-    return data.forward(`${base}/lead`, { method: "POST", body: asObject(request.body) });
+    return data.forward(`${base}/lead`, { method: "POST", body: withAllowed(request.body, target.allowedProjectIds) });
   }
   if (request.method === "GET") {
     const lang = LANGS.has(request.lang) ? request.lang : "he";
     const name = (request.name ?? "").trim().slice(0, 80);
-    return data.forward(`${base}?lang=${lang}${name ? `&name=${encodeURIComponent(name)}` : ""}`, { method: "GET" });
+    const allowed = target.allowedProjectIds ? `&allowed=${target.allowedProjectIds.join(",")}` : "";
+    return data.forward(`${base}?lang=${lang}${name ? `&name=${encodeURIComponent(name)}` : ""}${allowed}`, { method: "GET" });
   }
   if (request.method === "POST") {
-    const body = asObject(request.body);
+    const body = withAllowed(request.body, target.allowedProjectIds);
     delete body.hidePrices;
     return data.forward(base, { method: "POST", body });
   }
