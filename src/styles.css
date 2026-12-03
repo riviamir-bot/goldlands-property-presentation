@@ -6896,3 +6896,44 @@ body.has-fullscreen-layer {
   height: 32px;
   max-width: 220px;
 }
+
+/* A place chosen from the list or the map: bigger marker and a highlighted row. */
+.map-marker--active {
+  z-index: 900 !important;
+}
+
+.map-marker--active span {
+  transform: scale(1.6);
+  box-shadow: 0 0 0 4px rgba(214, 178, 94, 0.45), 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.poi-group button.active {
+  background: rgba(214, 178, 94, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(214, 178, 94, 0.6);
+}
+
+.map-popup {
+  display: grid;
+  gap: 3px;
+  min-width: 150px;
+  max-width: 230px;
+}
+
+.map-popup__name {
+  font-size: 1rem;
+}
+
+.map-popup__kind {
+  color: #8a6a2a;
+  font-weight: 600;
+}
+
+.map-popup__distance {
+  color: #555;
+}
+
+.map-popup__go {
+  margin-top: 4px;
+  font-weight: 700;
+  color: #8a6a2a;
+}

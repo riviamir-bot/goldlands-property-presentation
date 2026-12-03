@@ -18,7 +18,7 @@ describe("visibleSections", () => {
 
   it("adds apartments, prices and gallery when they have content", () => {
     const project = { ...base, gallery: { ...base.gallery, interior: ["u"] } };
-    expect(visibleSections(project, [apt])).toEqual(["opening", "apartments", "prices", "gallery"]);
+    expect(visibleSections(project, [apt])).toEqual(["opening", "apartments", "gallery"]);
   });
 
   it("adds plans, technical spec, 3D and location only when present", () => {
@@ -29,15 +29,11 @@ describe("visibleSections", () => {
       technicalSpecSections: [{ id: "s", title: "t", items: ["i"], displayOrder: 0 }],
     };
     expect(visibleSections(project, [{ ...apt, planAttached: true, planUrl: "https://x/p.pdf" }])).toEqual([
-      "opening", "apartments", "prices", "plans", "technical", "model3d", "location",
+      "opening", "apartments", "plans", "technical", "model3d", "location",
     ]);
   });
 
   it("does not offer the plans tab for a plan flag without a file", () => {
     expect(visibleSections(base, [{ ...apt, planAttached: true }])).not.toContain("plans");
-  });
-
-  it("hides the price list when prices are hidden", () => {
-    expect(visibleSections(base, [apt], { showPrices: false })).toEqual(["opening", "apartments"]);
   });
 });

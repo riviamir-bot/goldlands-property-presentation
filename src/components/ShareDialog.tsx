@@ -7,6 +7,7 @@ import type { Apartment, Project } from "../types";
 import { formatNumber } from "../utils/format";
 import { whatsappUrl } from "../utils/handoff";
 import { buildScopeInput, type ShareScopeChoice } from "../utils/shareScope";
+import { apartmentTitle } from "../utils/apartmentTitle";
 
 interface ShareDialogProps {
   project: Project;
@@ -85,7 +86,7 @@ export function ShareDialog({ project, apartments, otherProjects, withToken, onC
             <ul className="share-dialog__apartments">
               {apartments.map((apartment) => (
                 <li key={apartment.id}>
-                  {t("apartment.title", { n: apartment.number })} · {formatNumber(apartment.rooms)} {t("field.rooms")} · {formatNumber(apartment.apartmentArea, t("unit.sqm"))}
+                  {apartmentTitle(t, apartment)} · {formatNumber(apartment.apartmentArea, t("unit.sqm"))}
                 </li>
               ))}
             </ul>

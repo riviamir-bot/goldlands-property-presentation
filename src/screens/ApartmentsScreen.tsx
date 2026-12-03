@@ -3,6 +3,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import { formatNumber, formatPrice } from "../utils/format";
 import type { Apartment } from "../types";
+import { apartmentTitle } from "../utils/apartmentTitle";
 
 export interface ApartmentTableProps {
   apartments: Apartment[];
@@ -14,9 +15,7 @@ export interface ApartmentTableProps {
   onToggleCompare: (apartmentId: string) => void;
 }
 
-interface ApartmentsScreenProps extends ApartmentTableProps {
-  variant: "available" | "priceList";
-}
+type ApartmentsScreenProps = ApartmentTableProps;
 
 export const MAX_COMPARE = 3;
 
@@ -28,12 +27,11 @@ export function ApartmentsScreen({
   onOpenApartment,
   onToggleSelection,
   onToggleCompare,
-  variant,
 }: ApartmentsScreenProps) {
   const { t, language } = useI18n();
-  const heading = variant === "available" ? t("apartments.heading") : t("prices.heading");
-  const eyebrow = variant === "available" ? t("apartments.eyebrow") : t("section.prices");
-  const empty = variant === "available" ? t("apartments.none") : t("prices.none");
+  const heading = t("apartments.heading");
+  const eyebrow = t("apartments.eyebrow");
+  const empty = t("apartments.none");
 
   return (
     <section className="gv-apt-section">
@@ -46,7 +44,7 @@ export function ApartmentsScreen({
       </div>
 
       {apartments.length > 0 ? (
-        <ul className={`gv-apt-list gv-apt-list--${variant}`}>
+        <ul className={`gv-apt-list gv-apt-list--available`}>
           {apartments.map((apartment) => {
             const isSold = apartment.status === "sold";
             const isSelected = selection.has(apartment.id);
@@ -65,7 +63,7 @@ export function ApartmentsScreen({
                   onClick={() => onOpenApartment(apartment.id)}
                 >
                   <header className="gv-apt__head">
-                    <h3>{t("apartment.title", { n: apartment.number || "—" })}</h3>
+                    <h3>{apartmentTitle(t, apartment)}</h3>
                     <StatusBadge status={apartment.status} />
                   </header>
                   {showPrices && <p className="gv-apt__price">{isSold ? "—" : formatPrice(apartment.price, language)}</p>}
