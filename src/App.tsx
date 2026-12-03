@@ -1,7 +1,7 @@
 import { BrandLogo } from "./components/BrandLogo";
 import { GoldViewChat } from "./components/GoldViewChat";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Columns3, FileText, Link2, ListOrdered, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Columns3, FileText, Link2, ListOrdered, Send } from "lucide-react";
 import { ApartmentDrawer } from "./components/ApartmentDrawer";
 import { CompareDialog } from "./components/CompareDialog";
 import { GlassBackdrop, GvHeader, SectionBar, TileGrid, projectSummary, type GlassTile } from "./components/GoldViewParts";
@@ -154,6 +154,7 @@ export default function App() {
   };
 
   const summary = projectSummary(selectedProject, t, language);
+  const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
   const current = tiles.some((tile) => tile.id === view) ? view : "";
   const title = tiles.find((tile) => tile.id === current)?.title ?? "";
 
@@ -192,6 +193,10 @@ export default function App() {
         {!current ? (
           <main className="gv-home">
             <div className="gv-home__body">
+              <button type="button" className="gv-back gv-home__all" onClick={() => go("", "")}>
+                <BackIcon size={20} aria-hidden="true" />
+                {t("gv.allProjects")}
+              </button>
               <div className="gv-home__title">
                 <h1 dir="auto">{selectedProject.location || selectedProject.name}</h1>
                 {summary && <p dir="auto">{summary}</p>}
