@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Apartment, Project } from "../../src/types";
+import type { ShareLinkRow, ShareScope } from "./types.js";
 import { authenticate, renderObject, SIGNED_URL_TTL_SECONDS, type MarketingData } from "./loadPresentation.js";
 import { mapApartment, mapProject, PLAN_BUCKET } from "./mapping.js";
 import { applyProjectContent } from "./projectContent.js";
@@ -17,11 +18,23 @@ const MAX_APARTMENTS = 50;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** New links have 12 characters (72 random bits); links sent before have 43, and keep working. */
 const TOKEN = /^(?:[A-Za-z0-9_-]{12}|[A-Za-z0-9_-]{43})$/;
+const MAX_SCOPE_PROJECTS = 20;
+const SCOPES: readonly ShareScope[] = ["project", "all", "selected"];
 const LANGUAGES = ["he", "en", "fr"] as const;
 type ShareLanguage = (typeof LANGUAGES)[number];
 
 type Failure<S extends number> = { status: S; body: { error: string } };
 const fail = <S extends number>(status: S, error: string): Failure<S> => ({ status, body: { error } });
+
+/**
+ * The projects a link may show: null for every project, otherwise the allowed ids.
+ * Links sent before this existed are stored as "all". An unknown value limits the link to its own project.
+ */
+export function linkProjectScope(link: Pick<ShareLinkRow, "project_id" | "scope" | "scope_project_ids">): string[] | null {
+  if (link.scope === "all") return null;
+  if (link.scope === "selected") return Array.from(new Set([link.project_id, ...(link.scope_project_ids ?? [])]));
+  return [link.project_id];
+}
 
 export function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -36,19 +49,31 @@ interface ShareRequest {
   apartmentIds: string[];
   showPrices: boolean;
   language: ShareLanguage;
+  scope: ShareScope;
+  /** Extra projects for scope "selected": never the link's own project, no duplicates. */
+  scopeProjectIds: string[];
 }
 
 function parseShareRequest(value: unknown): ShareRequest | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const input = value as Record<string, unknown>;
-  const { projectId, apartmentIds, showPrices, language } = input;
+  const { projectId, apartmentIds, showPrices, language, projectIds } = input;
+  const scope = input.scope === undefined ? "project" : input.scope;
   if (typeof projectId !== "string" || !UUID.test(projectId)) return null;
   if (!Array.isArray(apartmentIds) || apartmentIds.length > MAX_APARTMENTS) return null;
   if (!apartmentIds.every((id) => typeof id === "string" && UUID.test(id))) return null;
   // Prices are always shown to clients; an older app may still send the flag.
   if (showPrices !== undefined && typeof showPrices !== "boolean") return null;
   if (!LANGUAGES.includes(language as ShareLanguage)) return null;
-  return { projectId, apartmentIds: Array.from(new Set(apartmentIds as string[])), showPrices: true, language: language as ShareLanguage };
+  if (!SCOPES.includes(scope as ShareScope)) return null;
+  let scopeProjectIds: string[] = [];
+  if (scope === "selected") {
+    if (!Array.isArray(projectIds) || projectIds.length > MAX_SCOPE_PROJECTS) return null;
+    if (!projectIds.every((id) => typeof id === "string" && UUID.test(id))) return null;
+    scopeProjectIds = Array.from(new Set(projectIds as string[])).filter((id) => id !== projectId);
+    if (scopeProjectIds.length === 0) return null;
+  }
+  return { projectId, apartmentIds: Array.from(new Set(apartmentIds as string[])), showPrices: true, language: language as ShareLanguage, scope: scope as ShareScope, scopeProjectIds };
 }
 
 /** Creates a client summary link. Only the SHA-256 of the token is stored; the token itself appears once, in the URL. */
@@ -69,6 +94,22 @@ export async function createShareLink(
   const projects = await data.listProjects([request.projectId]);
   if (!projects.some((row) => row.id === request.projectId && !row.deleted_at)) return fail(403, "הפרויקט אינו זמין.");
 
+  // "All projects" from a marketer limited to some projects means all of THEIR projects, never ones they cannot see.
+  let fromAll = false;
+  if (request.scope === "all" && auth.scope !== null) {
+    fromAll = true;
+    const own = auth.scope.filter((id) => id !== request.projectId);
+    if (own.length > MAX_SCOPE_PROJECTS) return fail(400, "יש יותר מדי פרויקטים לקישור אחד. בחרו פרויקטים מסוימים.");
+    request.scope = own.length > 0 ? "selected" : "project";
+    request.scopeProjectIds = own;
+  }
+  // Chosen projects are checked here; the marketer's own projects converted from "all" are filtered when the client opens the link.
+  if (request.scope === "selected" && !fromAll) {
+    if (auth.scope !== null && !request.scopeProjectIds.every((id) => auth.scope!.includes(id))) return fail(400, "חלק מהפרויקטים שנבחרו אינם זמינים.");
+    const chosen = await data.listProjects(request.scopeProjectIds);
+    if (!request.scopeProjectIds.every((id) => chosen.some((row) => row.id === id && isPresentable(row)))) return fail(400, "חלק מהפרויקטים שנבחרו אינם זמינים.");
+  }
+
   const offered = new Set(
     (await data.listApartments([request.projectId]))
       .filter((row) => !row.deleted_at && row.project_id === request.projectId && mapApartment(row).status !== "sold" && mapApartment(row).status !== "notMarketing")
@@ -85,6 +126,8 @@ export async function createShareLink(
     apartment_ids: request.apartmentIds,
     show_prices: request.showPrices,
     language: request.language,
+    scope: request.scope,
+    scope_project_ids: request.scope === "selected" ? request.scopeProjectIds : [],
     expires_at: expiresAt,
   });
   await data.insertUsageEvent({ projectId: request.projectId, userId: auth.user.id, eventType: "share_link_created", shareLinkId: id });
@@ -97,6 +140,8 @@ export interface SharedPresentationPayload {
   apartments: Apartment[];
   showPrices: boolean;
   language: ShareLanguage;
+  /** Which projects the client may open from this link (the app hides "all projects" for scope project). */
+  scope: ShareScope;
   agent: { name: string; phone: string } | null;
   expiresAt: string;
 }
@@ -108,10 +153,13 @@ export async function loadClientDiscovery(data: MarketingData, token: string, pr
   if (!link) return fail(404, "הקישור אינו זמין.");
   if (link.revoked_at || Date.parse(link.expires_at) <= now.getTime()) return fail(410, "תוקף הקישור פג.");
 
-  const projects = (await data.listProjects(null)).filter((row) =>
+  const presentable = (await data.listProjects(null)).filter((row) =>
     isPresentable(row),
   );
-  if (!projects.some((row) => row.id === link.project_id)) return fail(410, "הקישור אינו זמין.");
+  if (!presentable.some((row) => row.id === link.project_id)) return fail(410, "הקישור אינו זמין.");
+  // The link's scope decides which of the presented projects this client may see.
+  const allowed = linkProjectScope(link);
+  const projects = allowed ? presentable.filter((row) => allowed.includes(row.id)) : presentable;
   if (!projectId) {
     // Cards need each project's main render, so the list signs those images too (same as the single-project view).
     const renderRows = await data.listRenders(projects.map((row) => row.id));
@@ -245,6 +293,7 @@ export async function loadSharedPresentation(
       // There are no client links without prices; show_prices stays in the table but is not read.
       showPrices: true,
       language: LANGUAGES.includes(link.language as ShareLanguage) ? (link.language as ShareLanguage) : "he",
+      scope: link.scope,
       agent,
       expiresAt: link.expires_at,
     },

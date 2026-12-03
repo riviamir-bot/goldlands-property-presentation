@@ -86,6 +86,9 @@ export interface MarketingDocumentRow {
 
 export type SignedUrlLookup = (bucket: string, path: string) => string | undefined;
 
+/** Which projects a client link may show: only its own, all of them, or its own plus a chosen few. */
+export type ShareScope = "project" | "all" | "selected";
+
 export interface ShareLinkRow {
   id: string;
   project_id: string;
@@ -93,6 +96,8 @@ export interface ShareLinkRow {
   apartment_ids: string[];
   show_prices: boolean;
   language: string;
+  scope: ShareScope;
+  scope_project_ids: string[];
   expires_at: string;
   revoked_at: string | null;
   view_count: number;

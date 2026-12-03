@@ -21,6 +21,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
       lang: query("lang"),
       name: query("name"),
       body: request.body,
+      bearer: request.headers.authorization,
     });
     response.status(result.status).json(result.body);
   } catch (error) {

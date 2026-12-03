@@ -6,18 +6,23 @@ import { createShareLink } from "../services/presentationApi";
 import type { Apartment, Project } from "../types";
 import { formatNumber } from "../utils/format";
 import { whatsappUrl } from "../utils/handoff";
+import { buildScopeInput, type ShareScopeChoice } from "../utils/shareScope";
 
 interface ShareDialogProps {
   project: Project;
   apartments: Apartment[];
+  /** The marketer's other projects, to choose from when the link should include more than this one. */
+  otherProjects: Array<Pick<Project, "id" | "name">>;
   withToken: <T>(run: (token: string) => Promise<T>) => Promise<T | null>;
   onClose: () => void;
 }
 
-export function ShareDialog({ project, apartments, withToken, onClose }: ShareDialogProps) {
+export function ShareDialog({ project, apartments, otherProjects, withToken, onClose }: ShareDialogProps) {
   const { t, language } = useI18n();
   const projectOnly = apartments.length === 0;
   const [shareLanguage, setShareLanguage] = useState<Language>(language);
+  const [scope, setScope] = useState<ShareScopeChoice>("project");
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set());
   const [phone, setPhone] = useState("");
   const [state, setState] = useState<{ kind: "idle" | "creating" } | { kind: "ready"; url: string } | { kind: "error"; message: string }>({ kind: "idle" });
   const [copied, setCopied] = useState(false);
@@ -30,10 +35,22 @@ export function ShareDialog({ project, apartments, withToken, onClose }: ShareDi
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const toggle = (id: string) =>
+    setTicked((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
   const create = async () => {
+    const scopeInput = buildScopeInput(scope, ticked);
+    if (!scopeInput.ok) {
+      setState({ kind: "error", message: t("share.scope.pickError") });
+      return;
+    }
     setState({ kind: "creating" });
     const result = await withToken((token) =>
-      createShareLink(token, { projectId: project.id, apartmentIds: apartments.map((a) => a.id), showPrices: true, language: shareLanguage }),
+      createShareLink(token, { projectId: project.id, apartmentIds: apartments.map((a) => a.id), showPrices: true, language: shareLanguage, ...scopeInput.input }),
     );
     if (result?.kind === "ok") setState({ kind: "ready", url: result.url });
     else setState({ kind: "error", message: (result?.kind === "error" && result.message) || t("share.error") });
@@ -77,6 +94,26 @@ export function ShareDialog({ project, apartments, withToken, onClose }: ShareDi
 
           {state.kind !== "ready" ? (
             <>
+              <fieldset className="share-dialog__scope">
+                <legend>{t("share.scope.label")}</legend>
+                {(["project", "all", ...(otherProjects.length > 0 ? ["selected"] : [])] as ShareScopeChoice[]).map((choice) => (
+                  <label key={choice} className="share-dialog__check">
+                    <input type="radio" name="share-scope" checked={scope === choice} onChange={() => setScope(choice)} />
+                    <span>{t(`share.scope.${choice}`)}</span>
+                  </label>
+                ))}
+                {scope === "selected" && (
+                  <div className="share-dialog__scope-projects" role="group" aria-label={t("share.scope.pick")}>
+                    {otherProjects.map((other) => (
+                      <label key={other.id} className="share-dialog__check">
+                        <input type="checkbox" checked={ticked.has(other.id)} onChange={() => toggle(other.id)} />
+                        <span>{other.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </fieldset>
+
               <label className="share-dialog__field">
                 <span>{t("share.language")}</span>
                 <select value={shareLanguage} onChange={(event) => setShareLanguage(event.currentTarget.value as Language)}>

@@ -1,5 +1,6 @@
 import { EXCLUDED_PROJECT_IDS } from "./mapping.js";
-import { hashToken } from "./clientShare.js";
+import { hashToken, linkProjectScope } from "./clientShare.js";
+import type { ShareScope } from "./types.js";
 
 /** Public contact form: projects a visitor can ask about, and lead delivery to the marketing system. */
 
@@ -22,7 +23,7 @@ export interface ContactData {
   listContactInboxes(projectIds: string[]): Promise<ContactInboxRow[]>;
   /** Posts one lead to the marketing system's public intake (POST /api/inbox/{token}). */
   deliverLead(token: string, payload: Record<string, string>): Promise<boolean>;
-  findShareOrigin?(tokenHash: string): Promise<{ project_id: string; expires_at: string; revoked_at: string | null } | null>;
+  findShareOrigin?(tokenHash: string): Promise<{ project_id: string; scope: ShareScope; scope_project_ids: string[]; expires_at: string; revoked_at: string | null } | null>;
 }
 
 export interface ContactProject {
@@ -43,9 +44,22 @@ const fail = <S extends number>(status: S, error: string, field?: string): Failu
   body: field ? { error, field } : { error },
 });
 
-export async function listContactProjects(data: ContactData): Promise<{ status: 200; body: { projects: ContactProject[] } }> {
+const SHARE_TOKEN = /^(?:[A-Za-z0-9_-]{12}|[A-Za-z0-9_-]{43})$/;
+
+/** Lists the projects the form offers. With a client link token, only the projects that link allows; a bad or expired token lists none. */
+export async function listContactProjects(
+  data: ContactData,
+  shareToken?: string,
+  now = Date.now(),
+): Promise<{ status: 200; body: { projects: ContactProject[] } }> {
+  let allowed: string[] | null = null;
+  if (shareToken && data.findShareOrigin) {
+    const origin = SHARE_TOKEN.test(shareToken) ? await data.findShareOrigin(hashToken(shareToken)) : null;
+    if (!origin || origin.revoked_at || Date.parse(origin.expires_at) <= now) return { status: 200, body: { projects: [] } };
+    allowed = linkProjectScope(origin);
+  }
   const rows = (await data.listContactProjects())
-    .filter((row) => !EXCLUDED_PROJECT_IDS.includes(row.id))
+    .filter((row) => !EXCLUDED_PROJECT_IDS.includes(row.id) && (allowed === null || allowed.includes(row.id)))
     .sort((a, b) => (a.sort_order ?? 1e9) - (b.sort_order ?? 1e9) || a.name.localeCompare(b.name, "he"));
   return {
     status: 200,
@@ -153,6 +167,7 @@ export async function submitContact(
   }
   const request = parsed.request;
   let originName = "";
+  let allowed: string[] | null = null;
   if (request.shareToken && data.findShareOrigin) {
     if (!/^(?:[A-Za-z0-9_-]{12}|[A-Za-z0-9_-]{43})$/.test(request.shareToken)) return fail(422, "הקישור אינו זמין.");
     const origin = await data.findShareOrigin(hashToken(request.shareToken));
@@ -160,10 +175,11 @@ export async function submitContact(
     const originProject = (await data.listContactProjects()).find((row) => row.id === origin.project_id && !EXCLUDED_PROJECT_IDS.includes(row.id));
     if (!originProject) return fail(422, "הקישור אינו זמין.");
     originName = originProject.name.trim();
+    allowed = linkProjectScope(origin);
   }
 
   const projects = (await data.listContactProjects()).filter(
-    (row) => request.projectIds.includes(row.id) && !EXCLUDED_PROJECT_IDS.includes(row.id),
+    (row) => request.projectIds.includes(row.id) && !EXCLUDED_PROJECT_IDS.includes(row.id) && (allowed === null || allowed.includes(row.id)),
   );
   if (projects.length === 0) return fail(422, "נא לבחור לפחות פרויקט אחד.", "projectIds");
 

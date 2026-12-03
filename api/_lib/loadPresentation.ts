@@ -12,6 +12,7 @@ import type {
   MarketingRenderGroupRow,
   MarketingRenderRow,
   ShareLinkRow,
+  ShareScope,
   UsageEventType,
 } from "./types";
 
@@ -56,6 +57,8 @@ export interface MarketingData extends MarketingReader {
     apartment_ids: string[];
     show_prices: boolean;
     language: string;
+    scope: ShareScope;
+    scope_project_ids: string[];
     expires_at: string;
   }): Promise<{ id: string }>;
   findShareLink(tokenHash: string): Promise<(ShareLinkRow & { token_hash: string }) | null>;
@@ -68,7 +71,7 @@ export type AuthenticationResult =
   | { ok: false; status: 401 | 403; body: { error: string } };
 
 /** Verifies the bearer token and resolves the marketing user and their project scope. */
-export async function authenticate(data: MarketingData, bearer: string | undefined): Promise<AuthenticationResult> {
+export async function authenticate(data: Pick<MarketingData, "verifyToken" | "getUserByAuthId" | "getActiveMarketerId" | "getMarketerProjectIds">, bearer: string | undefined): Promise<AuthenticationResult> {
   const token = readBearer(bearer);
   if (!token) return { ok: false, status: 401, body: { error: "נדרשת התחברות." } };
 

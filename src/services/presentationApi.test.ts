@@ -31,17 +31,17 @@ describe("fetchPresentation", () => {
 describe("createShareLink and fetchSharedPresentation", () => {
   it("posts the summary request with the bearer token and returns the url", async () => {
     const fetchImpl = respond(201, { url: "https://app/s/x", expiresAt: "2026-12-22" });
-    const result = await createShareLink("tok", { projectId: "p", apartmentIds: ["a"], showPrices: true, language: "he" }, fetchImpl);
+    const result = await createShareLink("tok", { projectId: "p", apartmentIds: ["a"], showPrices: true, language: "he", scope: "selected", projectIds: ["q"] }, fetchImpl);
     expect(result).toEqual({ kind: "ok", url: "https://app/s/x" });
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("/api/share-links");
     expect(init.method).toBe("POST");
     expect(new Headers(init.headers).get("Authorization")).toBe("Bearer tok");
-    expect(JSON.parse(String(init.body))).toMatchObject({ projectId: "p", apartmentIds: ["a"] });
+    expect(JSON.parse(String(init.body))).toMatchObject({ projectId: "p", apartmentIds: ["a"], scope: "selected", projectIds: ["q"] });
   });
 
   it("reports the server's message when the link cannot be created", async () => {
-    expect(await createShareLink("tok", { projectId: "p", apartmentIds: [], showPrices: true, language: "he" }, respond(400, { error: "חלק מהדירות אינן זמינות" }))).toEqual({
+    expect(await createShareLink("tok", { projectId: "p", apartmentIds: [], showPrices: true, language: "he", scope: "project" }, respond(400, { error: "חלק מהדירות אינן זמינות" }))).toEqual({
       kind: "error",
       message: "חלק מהדירות אינן זמינות",
     });

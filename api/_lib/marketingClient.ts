@@ -208,7 +208,7 @@ export function createMarketingData(): MarketingData {
     async findShareLink(tokenHash) {
       const result = await client
         .from("presentation_share_links")
-        .select("id, project_id, created_by, apartment_ids, show_prices, language, expires_at, revoked_at, view_count, last_viewed_at, token_hash")
+        .select("id, project_id, created_by, apartment_ids, show_prices, language, scope, scope_project_ids, expires_at, revoked_at, view_count, last_viewed_at, token_hash")
         .eq("token_hash", tokenHash)
         .maybeSingle();
       return unwrap(result, null) as (ShareLinkRow & { token_hash: string }) | null;
@@ -278,7 +278,7 @@ export function createContactData(): ContactData {
   return {
     async findShareOrigin(tokenHash) {
       const result = await client.from("presentation_share_links")
-        .select("project_id, expires_at, revoked_at").eq("token_hash", tokenHash).maybeSingle();
+        .select("project_id, scope, scope_project_ids, expires_at, revoked_at").eq("token_hash", tokenHash).maybeSingle();
       return unwrap(result, null);
     },
     async listContactProjects() {
@@ -327,11 +327,16 @@ const CHAT_FORWARD_TIMEOUT_MS = 45_000;
 /** Gold View chat: share-link lookup, the project's gold_view inbox token, and forwarding to the marketing system. */
 export function createChatData(): ChatData {
   const client = getClient();
+  const { verifyToken, getUserByAuthId, getActiveMarketerId, getMarketerProjectIds } = createMarketingData();
   return {
+    verifyToken,
+    getUserByAuthId,
+    getActiveMarketerId,
+    getMarketerProjectIds,
     async findShareLink(tokenHash) {
       const result = await client
         .from("presentation_share_links")
-        .select("project_id, show_prices, expires_at, revoked_at")
+        .select("project_id, scope, scope_project_ids, show_prices, expires_at, revoked_at")
         .eq("token_hash", tokenHash)
         .maybeSingle();
       return unwrap(result, null) as Awaited<ReturnType<ChatData["findShareLink"]>>;

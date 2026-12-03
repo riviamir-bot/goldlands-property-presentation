@@ -45,6 +45,9 @@ export interface ShareLinkInput {
   apartmentIds: string[];
   showPrices: boolean;
   language: "he" | "en" | "fr";
+  /** Which projects the client may open from the link. "selected" also needs projectIds. */
+  scope: "project" | "all" | "selected";
+  projectIds?: string[];
 }
 
 async function errorMessage(response: Response, fallback: string) {
