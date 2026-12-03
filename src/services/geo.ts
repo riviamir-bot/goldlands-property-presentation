@@ -7,10 +7,20 @@ export type PlaceCategory = "education" | "synagogues" | "parks" | "transit" | "
 
 export const PLACE_CATEGORIES: PlaceCategory[] = ["education", "synagogues", "parks", "transit", "shopping", "health"];
 
+export type PlaceKind =
+  | "school" | "kindergarten" | "college" | "university" | "synagogue" | "park" | "playground" | "garden"
+  | "bus_stop" | "station" | "supermarket" | "mall" | "pharmacy" | "clinic" | "hospital" | "doctors";
+
 export interface NearbyPlace extends LatLon {
   id: string;
   name: string;
   category: PlaceCategory;
+  /** What kind of place it is (school, kindergarten, pharmacy...), when the map data says. */
+  kind?: PlaceKind;
+  /** Street and number, when the map data has them. */
+  address?: string;
+  /** A free-text description written on the map, when there is one. */
+  description?: string;
   distance: number;
   walkMinutes: number;
 }
@@ -42,6 +52,25 @@ export function classifyPlace(tags: Tags): PlaceCategory | null {
   if (shop === "supermarket" || shop === "mall") return "shopping";
   if (amenity === "pharmacy" || amenity === "clinic" || amenity === "hospital" || amenity === "doctors") return "health";
   return null;
+}
+
+export function placeKind(tags: Tags): PlaceKind | undefined {
+  const { amenity, leisure, highway, railway, shop } = tags;
+  if (amenity === "school" || amenity === "kindergarten" || amenity === "college" || amenity === "university") return amenity;
+  if (amenity === "place_of_worship") return "synagogue";
+  if (leisure === "park" || leisure === "playground" || leisure === "garden") return leisure;
+  if (highway === "bus_stop") return "bus_stop";
+  if (railway === "station" || railway === "tram_stop" || railway === "halt") return "station";
+  if (shop === "supermarket" || shop === "mall") return shop;
+  if (amenity === "pharmacy" || amenity === "clinic" || amenity === "hospital" || amenity === "doctors") return amenity;
+  return undefined;
+}
+
+function placeAddress(tags: Tags) {
+  const street = (tags["addr:street"] ?? "").trim();
+  if (!street) return undefined;
+  const number = (tags["addr:housenumber"] ?? "").trim();
+  return number ? `${street} ${number}` : street;
 }
 
 export function buildOverpassQuery(center: LatLon, radius = NEARBY_RADIUS_M) {
@@ -87,6 +116,9 @@ export function parseOverpass(json: unknown, origin: LatLon, options: { maxPerCa
       id: `${element.type ?? "node"}/${element.id ?? `${lat},${lon}`}`,
       name,
       category,
+      kind: placeKind(tags),
+      address: placeAddress(tags),
+      description: (tags["description:he"] || tags.description || "").trim() || undefined,
       lat,
       lon,
       distance,

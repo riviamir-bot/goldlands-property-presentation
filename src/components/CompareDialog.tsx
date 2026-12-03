@@ -5,6 +5,7 @@ import { StatusBadge } from "./StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import type { Apartment } from "../types";
 import { formatNumber, formatPrice } from "../utils/format";
+import { apartmentTitle } from "../utils/apartmentTitle";
 
 interface CompareDialogProps {
   apartments: Apartment[];
@@ -52,7 +53,7 @@ export function CompareDialog({ apartments, showPrices, onClear, onClose }: Comp
           <div className="compare-grid__label" />
           {apartments.map((apartment) => (
             <div key={apartment.id} className="compare-grid__head">
-              {t("apartment.title", { n: apartment.number })}
+              {apartmentTitle(t, apartment)}
             </div>
           ))}
           {hasPlans && (

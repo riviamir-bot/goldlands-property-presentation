@@ -13,6 +13,7 @@ import {
 } from "../services/geo";
 import type { Project } from "../types";
 import { escapeHtml } from "../utils/html";
+import { placePopupHtml } from "../utils/placePopup";
 
 const CATEGORY_STYLE: Record<PlaceCategory, { color: string; icon: typeof Star }> = {
   education: { color: "#8ca8d8", icon: GraduationCap },
@@ -51,6 +52,7 @@ export function LocationScreen({ project }: { project: Project }) {
   const [places, setPlaces] = useState<LoadState<NearbyPlace[]>>({ status: "loading" });
   const [enabled, setEnabled] = useState<Set<PlaceCategory>>(() => new Set(PLACE_CATEGORIES));
   const [copied, setCopied] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
   // The map search only knows Hebrew street names, so it always uses the Hebrew address.
   const geoAddress = project.geoQuery?.address ?? (project.address || project.city);
   const geoCity = project.geoQuery?.city ?? project.city;
@@ -117,12 +119,19 @@ export function LocationScreen({ project }: { project: Project }) {
     layer.clearLayers();
     markersRef.current.clear();
     for (const place of visiblePlaces) {
-      const marker = L.marker([place.lat, place.lon], { icon: markerIcon(CATEGORY_STYLE[place.category].color) })
-        .bindPopup(`<strong>${escapeHtml(place.name)}</strong><br/>${escapeHtml(t("map.walk", { min: place.walkMinutes }))}`);
+      const marker = L.marker([place.lat, place.lon], { icon: markerIcon(CATEGORY_STYLE[place.category].color), title: place.name })
+        .bindPopup(placePopupHtml(place, t), { className: "map-place-popup", autoPanPadding: [24, 24] });
+      marker.on("click", () => setActiveId(place.id));
+      marker.on("popupclose", () => setActiveId((current) => (current === place.id ? null : current)));
       marker.addTo(layer);
       markersRef.current.set(place.id, marker);
     }
   }, [t, visiblePlaces, point]);
+
+  // The chosen place stands out on the map.
+  useEffect(() => {
+    markersRef.current.forEach((marker, id) => marker.getElement()?.classList.toggle("map-marker--active", id === activeId));
+  }, [activeId, visiblePlaces, t, point]);
 
   const toggleCategory = (category: PlaceCategory) =>
     setEnabled((current) => {
@@ -133,8 +142,21 @@ export function LocationScreen({ project }: { project: Project }) {
     });
 
   const focusPlace = (place: NearbyPlace) => {
-    mapRef.current?.flyTo([place.lat, place.lon], 17, { duration: 0.6 });
-    markersRef.current.get(place.id)?.openPopup();
+    const map = mapRef.current;
+    const marker = markersRef.current.get(place.id);
+    if (!map || !marker) return;
+    setActiveId(place.id);
+    // On a phone the list is below the map: bring the map into view so the click visibly leads somewhere.
+    const rect = mapElement.current?.getBoundingClientRect();
+    if (rect && (rect.top < 0 || rect.bottom > window.innerHeight)) mapElement.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const target = L.latLng(place.lat, place.lon);
+    if (map.distance(map.getCenter(), target) < 2 && map.getZoom() >= 17) {
+      marker.openPopup();
+      return;
+    }
+    // Open the bubble once the map has arrived, so it is not closed or misplaced by the movement.
+    map.once("moveend", () => marker.openPopup());
+    map.flyTo(target, 17, { duration: 0.6 });
   };
 
   const copyAddress = () => {
@@ -226,7 +248,7 @@ export function LocationScreen({ project }: { project: Project }) {
                 <ul>
                   {items.map((place) => (
                     <li key={place.id}>
-                      <button type="button" onClick={() => focusPlace(place)}>
+                      <button type="button" className={place.id === activeId ? "active" : undefined} aria-pressed={place.id === activeId} onClick={() => focusPlace(place)}>
                         <span dir="auto">{place.name}</span>
                         <small>{t("map.walk", { min: place.walkMinutes })}</small>
                       </button>

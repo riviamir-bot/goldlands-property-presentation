@@ -31,6 +31,7 @@ import { AllProjectsScreen } from "./AllProjectsScreen";
 import { LocationScreen } from "./LocationScreen";
 import { Model3dScreen } from "./Model3dScreen";
 import "../gold-view.css";
+import { apartmentTitle } from "../utils/apartmentTitle";
 
 type State = { kind: "loading" } | { kind: "expired" } | { kind: "error" } | { kind: "ready"; payload: SharedPresentationPayload };
 
@@ -263,7 +264,7 @@ export function ClientShareApp({ token }: { token: string }) {
                 {apartments.map((apartment) => (
                   <article key={apartment.id} className="gv-panel gv-apartment">
                     <header>
-                      <h2>{t("apartment.title", { n: apartment.number })}</h2>
+                      <h2>{apartmentTitle(t, apartment)}</h2>
                       <StatusBadge status={apartment.status} />
                     </header>
                     <dl>

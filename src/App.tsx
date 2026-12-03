@@ -1,7 +1,7 @@
 import { BrandLogo } from "./components/BrandLogo";
 import { GoldViewChat } from "./components/GoldViewChat";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Columns3, FileText, Link2, ListOrdered, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Columns3, FileText, Link2, Send } from "lucide-react";
 import { ApartmentDrawer } from "./components/ApartmentDrawer";
 import { CompareDialog } from "./components/CompareDialog";
 import { GlassBackdrop, GvHeader, SectionBar, TileGrid, projectSummary, type GlassTile } from "./components/GoldViewParts";
@@ -51,11 +51,10 @@ export default function App() {
   const tiles: GlassTile[] = useMemo(() => {
     if (!selectedProject) return [];
     const extra: GlassTile[] = [
-      ...(listedApartments.length && meeting.showPrices ? [{ id: "prices", icon: ListOrdered, title: t("section.prices"), hint: t("gv.tile.prices") }] : []),
       ...(hasPlans ? [{ id: "plans", icon: FileText, title: t("section.plans"), hint: t("gv.tile.plans") }] : []),
     ];
     return projectTiles(selectedProject, t, language, { count: openApartments.length, available: openApartments.filter((a) => a.status === "available").length }, extra);
-  }, [hasPlans, language, listedApartments.length, meeting.showPrices, openApartments, selectedProject, t]);
+  }, [hasPlans, language, openApartments, selectedProject, t]);
 
   // A project can leave the user's scope, or a section can lose its content, while the app is open.
   useEffect(() => {
@@ -215,12 +214,11 @@ export default function App() {
           <main className="gv-section-view">
             <SectionBar title={title} onBack={back} />
             <div className="gv-section-body">
-              {current === "apartments" && <ApartmentsScreen variant="available" apartments={openApartments} {...tableProps} />}
-              {current === "prices" && <ApartmentsScreen variant="priceList" apartments={listedApartments} {...tableProps} />}
+              {current === "apartments" && <ApartmentsScreen apartments={listedApartments} {...tableProps} />}
               {current === "plans" && (
                 <PlanScreen apartments={listedApartments} initialApartmentId={planApartmentId} showPrices={meeting.showPrices} />
               )}
-              {!["apartments", "prices", "plans"].includes(current) && <SharedSection id={current} project={selectedProject} apartments={listedApartments} />}
+              {!["apartments", "plans"].includes(current) && <SharedSection id={current} project={selectedProject} apartments={listedApartments} />}
             </div>
           </main>
         )}

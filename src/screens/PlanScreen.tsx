@@ -4,6 +4,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import type { Apartment } from "../types";
 import { formatNumber, formatPrice } from "../utils/format";
+import { apartmentTitle } from "../utils/apartmentTitle";
 
 interface PlanScreenProps {
   apartments: Apartment[];
@@ -38,12 +39,12 @@ export function PlanScreen({ apartments, initialApartmentId, showPrices }: PlanS
           <select value={active.id} onChange={(event) => setActiveId(event.currentTarget.value)}>
             {withPlans.map((apartment) => (
               <option key={apartment.id} value={apartment.id}>
-                {t("apartment.title", { n: apartment.number })} · {formatNumber(apartment.rooms)} {t("field.rooms")}
+                {apartmentTitle(t, apartment)}
               </option>
             ))}
           </select>
         </label>
-        <h2>{t("apartment.title", { n: active.number })}</h2>
+        <h2>{apartmentTitle(t, active)}</h2>
         <dl>
           <div>
             <dt>{t("field.floor")}</dt>

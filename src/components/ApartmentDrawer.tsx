@@ -5,6 +5,7 @@ import { StatusBadge } from "./StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import type { Apartment } from "../types";
 import { formatNumber, formatPrice } from "../utils/format";
+import { apartmentTitle } from "../utils/apartmentTitle";
 
 interface ApartmentDrawerProps {
   apartment: Apartment;
@@ -48,11 +49,11 @@ export function ApartmentDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose} role="presentation">
-      <aside className="apartment-drawer" role="dialog" aria-modal="true" aria-label={t("apartment.title", { n: apartment.number })} onClick={(event) => event.stopPropagation()}>
+      <aside className="apartment-drawer" role="dialog" aria-modal="true" aria-label={apartmentTitle(t, apartment)} onClick={(event) => event.stopPropagation()}>
         <header className="apartment-drawer__header">
           <div>
             <span className="eyebrow">{t("apartment.details")}</span>
-            <h2>{t("apartment.title", { n: apartment.number })}</h2>
+            <h2>{apartmentTitle(t, apartment)}</h2>
           </div>
           <button className="icon-button" type="button" onClick={onClose} aria-label={t("common.close")}>
             <X size={20} />
