@@ -1569,29 +1569,43 @@ body.gv-has-chat .gv--framed > main {
 .gv .compare-slider {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  background: #fff;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background: #0d0d0d;
+}
+
+/* The stage takes the rendering's own proportions; the plan is stretched over exactly the same box. */
+.gv .compare-slider__stage {
+  position: relative;
+  line-height: 0;
   cursor: ew-resize;
   touch-action: pan-y;
   user-select: none;
+  overflow: hidden;
+  background: #fff;
 }
 
-.gv .compare-slider__layer {
-  position: absolute;
-  inset: 0;
-}
-
-.gv .compare-slider__layer img {
+.gv .compare-slider__render {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  position: relative;
+  max-width: 100cqw;
+  max-height: 100cqh;
   pointer-events: none;
   -webkit-user-drag: none;
 }
 
-.gv .compare-slider__render {
-  background: #0d0d0d;
+.gv .compare-slider__plan {
+  position: absolute;
+  inset: 0;
+}
+
+.gv .compare-slider__plan img {
+  position: absolute;
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 .gv .compare-slider__note {
@@ -1601,6 +1615,7 @@ body.gv-has-chat .gv--framed > main {
   place-items: center;
   color: #555;
   font-size: 0.9rem;
+  line-height: 1.4;
 }
 
 .gv .compare-slider__tag {
@@ -1611,11 +1626,11 @@ body.gv-has-chat .gv--framed > main {
   background: rgba(0, 0, 0, 0.6);
   color: #fff;
   font-size: 0.75rem;
+  line-height: 1.4;
   pointer-events: none;
 }
 
 .gv .compare-slider__tag--render { left: 12px; }
-.gv .compare-slider__tag--plan { right: 12px; }
 
 .gv .compare-slider__handle {
   position: absolute;
