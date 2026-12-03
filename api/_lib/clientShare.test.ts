@@ -265,9 +265,29 @@ describe("createShareLink scope", () => {
     expect(data.links[0]).toMatchObject({ scope: "project", scope_project_ids: [] });
   });
   it("stores scope all and ignores any project list with it", async () => {
-    const data = fake(three);
+    const data = fake({ ...three, role: "admin" });
     expect((await create(data, { scope: "all", projectIds: [OTHER] })).status).toBe(201);
     expect(data.links[0]).toMatchObject({ scope: "all", scope_project_ids: [] });
+  });
+  it("keeps a limited marketer's link inside their own projects when they choose all", async () => {
+    const limited = fake({ ...three, scope: [PROJECT, OTHER] });
+    expect((await create(limited, { scope: "all" })).status).toBe(201);
+    expect(limited.links[0]).toMatchObject({ scope: "selected", scope_project_ids: [OTHER] });
+    const single = fake({ ...three, scope: [PROJECT] });
+    expect((await create(single, { scope: "all" })).status).toBe(201);
+    expect(single.links[0]).toMatchObject({ scope: "project", scope_project_ids: [] });
+    const admin = fake({ ...three, role: "admin" });
+    expect((await create(admin, { scope: "all" })).status).toBe(201);
+    expect(admin.links[0]).toMatchObject({ scope: "all", scope_project_ids: [] });
+  });
+  it("does not fail an all-projects link because one of the marketer's projects is switched off", async () => {
+    const data = fake({ projects: [{ id: PROJECT }, { id: OTHER, presentation_enabled: false }], scope: [PROJECT, OTHER] });
+    expect((await create(data, { scope: "all" })).status).toBe(201);
+    expect(data.links[0]).toMatchObject({ scope: "selected", scope_project_ids: [OTHER] });
+  });
+  it("refuses scope all from a limited marketer with more projects than a link can list", async () => {
+    const many = Array.from({ length: 22 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+    expect((await create(fake({ ...three, scope: [PROJECT, ...many] }), { scope: "all" })).status).toBe(400);
   });
   it("stores the chosen projects for scope selected, without the link's own project or duplicates", async () => {
     const data = fake(three);

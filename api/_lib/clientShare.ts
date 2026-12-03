@@ -94,7 +94,17 @@ export async function createShareLink(
   const projects = await data.listProjects([request.projectId]);
   if (!projects.some((row) => row.id === request.projectId && !row.deleted_at)) return fail(403, "הפרויקט אינו זמין.");
 
-  if (request.scope === "selected") {
+  // "All projects" from a marketer limited to some projects means all of THEIR projects, never ones they cannot see.
+  let fromAll = false;
+  if (request.scope === "all" && auth.scope !== null) {
+    fromAll = true;
+    const own = auth.scope.filter((id) => id !== request.projectId);
+    if (own.length > MAX_SCOPE_PROJECTS) return fail(400, "יש יותר מדי פרויקטים לקישור אחד. בחרו פרויקטים מסוימים.");
+    request.scope = own.length > 0 ? "selected" : "project";
+    request.scopeProjectIds = own;
+  }
+  // Chosen projects are checked here; the marketer's own projects converted from "all" are filtered when the client opens the link.
+  if (request.scope === "selected" && !fromAll) {
     if (auth.scope !== null && !request.scopeProjectIds.every((id) => auth.scope!.includes(id))) return fail(400, "חלק מהפרויקטים שנבחרו אינם זמינים.");
     const chosen = await data.listProjects(request.scopeProjectIds);
     if (!request.scopeProjectIds.every((id) => chosen.some((row) => row.id === id && isPresentable(row)))) return fail(400, "חלק מהפרויקטים שנבחרו אינם זמינים.");
