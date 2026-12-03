@@ -32,3 +32,13 @@ describe("pdfRenderScale", () => {
     expect(pdfRenderScale(0)).toBe(1);
   });
 });
+
+describe("pdfPreviewScale", () => {
+  it("draws a preview about 1000px wide, never sharper than the final picture and never below half size", async () => {
+    const { pdfPreviewScale, pdfRenderScale } = await import("./plans");
+    expect(pdfPreviewScale(1440)).toBeCloseTo(1000 / 1440);
+    expect(pdfPreviewScale(600)).toBeCloseTo(pdfRenderScale(600) > 1000 / 600 ? 1000 / 600 : pdfRenderScale(600));
+    expect(pdfPreviewScale(8000)).toBe(0.5 > pdfRenderScale(8000) ? pdfRenderScale(8000) : 0.5);
+    expect(pdfPreviewScale(0)).toBe(1);
+  });
+});
