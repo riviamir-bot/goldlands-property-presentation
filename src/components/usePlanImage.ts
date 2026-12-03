@@ -5,6 +5,8 @@ export type PlanImageState = { status: "loading" } | { status: "ready"; src: str
 
 /** Pixels darker than this (all channels) can be part of a wall stroke. */
 const WALL = 130;
+/** Anything darker than this is drawn ink (anti-aliased edges included). */
+const INK = 215;
 
 /** Whites out every text run (title block, dimensions, labels) so only the drawing is left. */
 async function eraseText(page: import("pdfjs-dist").PDFPageProxy, viewport: import("pdfjs-dist").PageViewport, context: CanvasRenderingContext2D) {
@@ -19,6 +21,61 @@ async function eraseText(page: import("pdfjs-dist").PDFPageProxy, viewport: impo
     const pad = height * 0.25;
     context.fillRect(x - pad, y - height - pad, width + pad * 2, height + pad * 2);
   }
+}
+
+/**
+ * Wipes small separate marks: letters, digits and dimension numbers. Plans often draw the title block as outlines
+ * (not text), so it can't be found as text; but every glyph is a tiny island, unlike walls and furniture,
+ * which join into big connected shapes.
+ */
+function eraseSpecks(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  const { width, height } = canvas;
+  const image = context.getImageData(0, 0, width, height);
+  const { data } = image;
+  const total = width * height;
+  const ink = new Uint8Array(total);
+  for (let i = 0; i < total; i++) {
+    const o = i * 4;
+    if (data[o] < INK && data[o + 1] < INK && data[o + 2] < INK) ink[i] = 1;
+  }
+  const limit = Math.round(width * 0.022);
+  const queue = new Int32Array(total);
+  for (let start = 0; start < total; start++) {
+    if (ink[start] !== 1) continue;
+    let head = 0, tail = 0;
+    queue[tail++] = start;
+    ink[start] = 2;
+    let minX = width, maxX = 0, minY = height, maxY = 0;
+    while (head < tail) {
+      const index = queue[head++];
+      const x = index % width;
+      const y = (index - x) / width;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          const next = ny * width + nx;
+          if (ink[next] === 1) {
+            ink[next] = 2;
+            queue[tail++] = next;
+          }
+        }
+      }
+    }
+    if (Math.max(maxX - minX, maxY - minY) < limit) {
+      for (let i = 0; i < tail; i++) {
+        const o = queue[i] * 4;
+        data[o] = data[o + 1] = data[o + 2] = 255;
+      }
+    }
+  }
+  context.putImageData(image, 0, 0);
 }
 
 /**
@@ -98,6 +155,7 @@ export function usePdfPageImage(url: string, drawingOnly = false): PlanImageStat
         let output = canvas;
         if (drawingOnly) {
           await eraseText(page, viewport, context);
+          eraseSpecks(canvas);
           output = trimToContent(canvas);
         }
         const blob = await new Promise<Blob | null>((resolve) => output.toBlob(resolve, "image/png"));
