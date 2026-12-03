@@ -1361,6 +1361,17 @@ button.gv-tile {
   font-weight: 600;
 }
 
+/* Rooms and floor: the two things a client scans first, so they are larger. */
+.gv-apt__facts--key dt {
+  font-size: 0.9rem;
+}
+
+.gv-apt__facts--key dd {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .gv-apt__actions {
   display: flex;
   align-items: center;
