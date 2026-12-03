@@ -3,8 +3,6 @@ import { pdfRenderScale } from "../utils/plans";
 
 export type PlanImageState = { status: "loading" } | { status: "ready"; src: string } | { status: "failed" };
 
-/** Pixels darker than this (all channels) can be part of a wall stroke. */
-const WALL = 130;
 /** Anything darker than this is drawn ink (anti-aliased edges included). */
 const INK = 215;
 
@@ -79,49 +77,65 @@ function eraseSpecks(canvas: HTMLCanvasElement) {
 }
 
 /**
- * Crops the canvas to the apartment itself. Many plans arrive with the title block and logos drawn as outlines
- * (not text), so instead of looking for text we look for the thick dark wall strokes: they bound the apartment,
- * and a small margin keeps the balcony and dimension lines attached to it.
+ * Crops the canvas to the apartment itself. Ink is grouped into clusters (marks closer than a few percent of the
+ * page join up: walls, furniture, balcony railings); the cluster with the most ink is the apartment, so the
+ * compass, logo and anything else drawn apart from it are left out. The crop is the tight box of that cluster.
  */
 function trimToContent(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("2d");
   if (!context) return canvas;
   const { width, height } = canvas;
   const { data } = context.getImageData(0, 0, width, height);
-  const stride = width + 1;
-  const sums = new Uint32Array(stride * (height + 1));
+  const cell = Math.max(4, Math.round(width / 220));
+  const gw = Math.ceil(width / cell), gh = Math.ceil(height / cell);
+  const weight = new Uint32Array(gw * gh);
   for (let y = 0; y < height; y++) {
-    let row = 0;
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4;
-      if (data[i] < WALL && data[i + 1] < WALL && data[i + 2] < WALL) row++;
-      sums[(y + 1) * stride + x + 1] = sums[y * stride + x + 1] + row;
+      if (data[i] < INK && data[i + 1] < INK && data[i + 2] < INK) weight[Math.floor(y / cell) * gw + Math.floor(x / cell)]++;
     }
   }
-  const k = Math.max(4, Math.round(width / 300));
-  let minX = width, minY = height, maxX = -1, maxY = -1;
-  for (let y = 0; y + k <= height; y++) {
-    for (let x = 0; x + k <= width; x++) {
-      const sum = sums[(y + k) * stride + x + k] - sums[y * stride + x + k] - sums[(y + k) * stride + x] + sums[y * stride + x];
-      if (sum === k * k) {
-        if (x < minX) minX = x;
-        if (x + k > maxX) maxX = x + k;
-        if (y < minY) minY = y;
-        if (y + k > maxY) maxY = y + k;
+  const label = new Int32Array(gw * gh).fill(-1);
+  const reach = 3; // cells: gaps up to this wide still belong to the same drawing
+  const stack: number[] = [];
+  let best = -1, bestWeight = 0, count = 0;
+  const weights: number[] = [];
+  for (let seed = 0; seed < weight.length; seed++) {
+    if (!weight[seed] || label[seed] >= 0) continue;
+    let sum = 0;
+    label[seed] = count;
+    stack.push(seed);
+    while (stack.length) {
+      const index = stack.pop() as number;
+      sum += weight[index];
+      const cx = index % gw, cy = (index - cx) / gw;
+      for (let dy = -reach; dy <= reach; dy++) {
+        for (let dx = -reach; dx <= reach; dx++) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+          const next = ny * gw + nx;
+          if (weight[next] && label[next] < 0) {
+            label[next] = count;
+            stack.push(next);
+          }
+        }
       }
     }
+    weights.push(sum);
+    if (sum > bestWeight) {
+      bestWeight = sum;
+      best = count;
+    }
+    count++;
   }
-  if (maxX < 0) return canvas;
-  // Search window: the walls plus a margin that keeps balcony railings; the crop itself is the tight box of ALL
-  // drawing ink in that window, so the plan's outer edge is the apartment's outer edge.
-  const margin = Math.round(width * 0.03);
-  const wx0 = Math.max(0, minX - margin), wy0 = Math.max(0, minY - margin);
-  const wx1 = Math.min(width, maxX + margin), wy1 = Math.min(height, maxY + margin);
-  let left = wx1, top = wy1, right = wx0, bottom = wy0;
-  for (let y = wy0; y < wy1; y++) {
-    for (let x = wx0; x < wx1; x++) {
+  if (best < 0) return canvas;
+  let left = width, top = height, right = -1, bottom = -1;
+  for (let y = 0; y < height; y++) {
+    const rowBase = Math.floor(y / cell) * gw;
+    for (let x = 0; x < width; x++) {
+      if (label[rowBase + Math.floor(x / cell)] !== best) continue;
       const i = (y * width + x) * 4;
-      if (data[i] < 215 && data[i + 1] < 215 && data[i + 2] < 215) {
+      if (data[i] < INK && data[i + 1] < INK && data[i + 2] < INK) {
         if (x < left) left = x;
         if (x > right) right = x;
         if (y < top) top = y;
