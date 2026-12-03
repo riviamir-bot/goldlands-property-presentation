@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createShareLink,
   hashToken,
+  linkProjectScope,
   loadClientDiscovery,
   loadSharedPresentation,
   recordProjectOpened,
@@ -12,6 +13,7 @@ import type { MarketingApartmentRow, MarketingProjectRow, ShareLinkRow } from ".
 
 const PROJECT = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
+const THIRD = "33333333-3333-4333-8333-333333333333";
 const A1 = "aaaaaaaa-0000-4000-8000-000000000001";
 const A2 = "aaaaaaaa-0000-4000-8000-000000000002";
 const SOLD = "aaaaaaaa-0000-4000-8000-000000000003";
@@ -34,12 +36,12 @@ type Fake = MarketingData & {
   events: Array<{ projectId: string; userId: string | null; eventType: string; shareLinkId?: string | null }>;
 };
 
-function fake(options: { role?: string; scope?: string[]; recentOpen?: boolean; archived?: boolean; link?: Partial<ShareLinkRow> & { token?: string } } = {}): Fake {
+function fake(options: { projects?: Array<Partial<MarketingProjectRow> & { id: string }>; role?: string; scope?: string[]; recentOpen?: boolean; archived?: boolean; link?: Partial<ShareLinkRow> & { token?: string } } = {}): Fake {
   const links: Fake["links"] = [];
   if (options.link) {
     const { token = "t".repeat(43), ...row } = options.link;
     links.push({
-      id: "link-1", project_id: PROJECT, created_by: "u1", apartment_ids: [A1], show_prices: true, language: "en",
+      id: "link-1", project_id: PROJECT, created_by: "u1", apartment_ids: [A1], show_prices: true, language: "en", scope: "all", scope_project_ids: [],
       expires_at: "2026-12-22T12:00:00Z", revoked_at: null, view_count: 0, last_viewed_at: null, token_hash: hashToken(token), ...row,
     });
   }
@@ -51,7 +53,10 @@ function fake(options: { role?: string; scope?: string[]; recentOpen?: boolean; 
     getUserByAuthId: async () => ({ id: "u1", email: "x@example.com", full_name: "דנה לוי", role: options.role ?? "marketer", active: true, deleted_at: null }),
     getActiveMarketerId: async () => "m1",
     getMarketerProjectIds: async () => options.scope ?? [PROJECT],
-    listProjects: async (scope) => [{ ...project, lifecycle_status: options.archived ? "archived" : "active" }].filter((row) => scope === null || scope.includes(row.id)),
+    listProjects: async (scope) =>
+      (options.projects ?? [{ id: PROJECT }])
+        .map((override) => ({ ...project, ...override, lifecycle_status: options.archived ? "archived" : "active" }))
+        .filter((row) => scope === null || scope.includes(row.id)),
     listApartments: async (ids) => [apt(A1), apt(A2), apt(SOLD, "sold"), apt(OFF, "not_for_sale")].filter((row) => ids.includes(row.project_id)),
     listRenders: async () => [],
     listDocuments: async () => [{ id: "d", project_id: PROJECT, document_type: "price_list", filename: "internal.xlsx", storage_bucket: "b", storage_path: "p/d.xlsx", created_at: "2026-01-01" }],
@@ -230,5 +235,89 @@ describe("isPresentable", () => {
   it("still hides deleted and archived projects", () => {
     expect(isPresentable({ ...base, deleted_at: "2026-11-01T00:00:00Z" })).toBe(false);
     expect(isPresentable({ ...base, lifecycle_status: "archived" })).toBe(false);
+  });
+});
+
+describe("linkProjectScope", () => {
+  const link = (scope: string, ids: string[] = []) => ({ project_id: PROJECT, scope, scope_project_ids: ids }) as Parameters<typeof linkProjectScope>[0];
+  it("is unrestricted for scope all (every link sent before the feature)", () => {
+    expect(linkProjectScope(link("all"))).toBeNull();
+  });
+  it("is only the link's own project for scope project", () => {
+    expect(linkProjectScope(link("project"))).toEqual([PROJECT]);
+    expect(linkProjectScope(link("project", [OTHER]))).toEqual([PROJECT]);
+  });
+  it("is the link's project plus the chosen ones for scope selected, without duplicates", () => {
+    expect(linkProjectScope(link("selected", [OTHER, PROJECT, OTHER]))).toEqual([PROJECT, OTHER]);
+  });
+  it("fails closed on an unknown scope value", () => {
+    expect(linkProjectScope(link("everything"))).toEqual([PROJECT]);
+  });
+});
+
+describe("createShareLink scope", () => {
+  const three = { projects: [{ id: PROJECT }, { id: OTHER }, { id: THIRD }], scope: [PROJECT, OTHER, THIRD] };
+  const create = (data: Fake, extra: Record<string, unknown>) => createShareLink(data, "Bearer good", body({ apartmentIds: [], ...extra }), "https://app.example", now);
+
+  it("limits the link to its own project when the app sends no scope", async () => {
+    const data = fake(three);
+    expect((await create(data, {})).status).toBe(201);
+    expect(data.links[0]).toMatchObject({ scope: "project", scope_project_ids: [] });
+  });
+  it("stores scope all and ignores any project list with it", async () => {
+    const data = fake(three);
+    expect((await create(data, { scope: "all", projectIds: [OTHER] })).status).toBe(201);
+    expect(data.links[0]).toMatchObject({ scope: "all", scope_project_ids: [] });
+  });
+  it("stores the chosen projects for scope selected, without the link's own project or duplicates", async () => {
+    const data = fake(three);
+    expect((await create(data, { scope: "selected", projectIds: [OTHER, PROJECT, OTHER] })).status).toBe(201);
+    expect(data.links[0]).toMatchObject({ scope: "selected", scope_project_ids: [OTHER] });
+  });
+  it("rejects scope selected with no extra project, a bad id, too many, or an unknown scope", async () => {
+    const data = fake(three);
+    for (const extra of [
+      { scope: "selected" }, { scope: "selected", projectIds: [] }, { scope: "selected", projectIds: [PROJECT] },
+      { scope: "selected", projectIds: ["nope"] }, { scope: "selected", projectIds: Array.from({ length: 21 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`) },
+      { scope: "everything" },
+    ]) expect((await create(data, extra)).status).toBe(400);
+    expect(data.links).toHaveLength(0);
+  });
+  it("rejects a chosen project outside the marketer's projects, switched off, or unknown", async () => {
+    expect((await create(fake({ ...three, scope: [PROJECT, OTHER] }), { scope: "selected", projectIds: [THIRD] })).status).toBe(400);
+    const off = fake({ projects: [{ id: PROJECT }, { id: OTHER, presentation_enabled: false }], scope: [PROJECT, OTHER] });
+    expect((await create(off, { scope: "selected", projectIds: [OTHER] })).status).toBe(400);
+    expect((await create(fake(three), { scope: "selected", projectIds: ["44444444-4444-4444-8444-444444444444"] })).status).toBe(400);
+  });
+});
+
+describe("client discovery follows the link's scope", () => {
+  const token = "t".repeat(43);
+  const projects = [{ id: PROJECT }, { id: OTHER }, { id: THIRD }];
+  const ids = async (data: Fake, projectId?: string) => {
+    const res = await loadClientDiscovery(data, token, projectId, now);
+    return res.status === 200 ? ((res.body as { projects?: Array<{ id: string }> }).projects ?? []).map((p) => p.id) : res.status;
+  };
+  it("shows every project for scope all (links sent before the feature)", async () => {
+    expect(await ids(fake({ projects, link: { token, scope: "all" } }))).toEqual([PROJECT, OTHER, THIRD]);
+  });
+  it("shows only the link's project for scope project, and refuses another project id", async () => {
+    const data = fake({ projects, link: { token, scope: "project", scope_project_ids: [OTHER] } });
+    expect(await ids(data)).toEqual([PROJECT]);
+    expect(await ids(data, OTHER)).toBe(404);
+    expect(await ids(data, PROJECT)).toEqual(expect.anything());
+  });
+  it("shows the link's project and the chosen ones for scope selected, and refuses the rest", async () => {
+    const data = fake({ projects, link: { token, scope: "selected", scope_project_ids: [OTHER] } });
+    expect(await ids(data)).toEqual([PROJECT, OTHER]);
+    expect(await ids(data, THIRD)).toBe(404);
+  });
+  it("drops a chosen project that was switched off since, without breaking the link", async () => {
+    const data = fake({ projects: [{ id: PROJECT }, { id: OTHER, presentation_enabled: false }], link: { token, scope: "selected", scope_project_ids: [OTHER] } });
+    expect(await ids(data)).toEqual([PROJECT]);
+  });
+  it("tells the client app which scope its link has", async () => {
+    const res = await loadSharedPresentation(fake({ link: { token, scope: "project" } }), token, now);
+    expect(res.status === 200 && res.body.scope).toBe("project");
   });
 });
