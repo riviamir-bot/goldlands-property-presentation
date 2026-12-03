@@ -248,6 +248,7 @@ export default function App() {
         <ShareDialog
           project={selectedProject}
           apartments={openApartments.filter((apartment) => meeting.selection.has(apartment.id))}
+          otherProjects={projects.filter((item) => item.id !== selectedProject?.id)}
           withToken={withToken}
           onClose={() => setIsShareOpen(false)}
         />
@@ -257,6 +258,7 @@ export default function App() {
         <ShareDialog
           project={selectedProject}
           apartments={[]}
+          otherProjects={projects.filter((item) => item.id !== selectedProject?.id)}
           withToken={withToken}
           onClose={() => setIsProjectShareOpen(false)}
         />

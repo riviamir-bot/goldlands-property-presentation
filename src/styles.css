@@ -6308,6 +6308,29 @@ body.has-fullscreen-layer {
   gap: 6px;
 }
 
+.share-dialog__scope {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.share-dialog__scope legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.share-dialog__scope-projects {
+  display: grid;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding-inline-start: 28px;
+}
+
 .share-dialog__field span {
   color: var(--muted);
   font-size: 0.85rem;
