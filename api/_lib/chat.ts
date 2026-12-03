@@ -1,4 +1,5 @@
 import { hashToken, linkProjectScope } from "./clientShare.js";
+import { authenticate, type MarketingData } from "./loadPresentation.js";
 import type { ShareScope } from "./types.js";
 
 /**
@@ -7,7 +8,8 @@ import type { ShareScope } from "./types.js";
  * stays on the server. The chat answers about every shown project and always uses prices.
  */
 
-export interface ChatData {
+/** Signing in is the marketer's own: the same checks as the presentation itself. */
+export interface ChatData extends Pick<MarketingData, "verifyToken" | "getUserByAuthId" | "getActiveMarketerId" | "getMarketerProjectIds"> {
   findShareLink(tokenHash: string): Promise<{ project_id: string; scope: ShareScope; scope_project_ids: string[]; expires_at: string; revoked_at: string | null } | null>;
   /** The project's active "gold_view" intake token, or null. */
   findChatToken(projectId: string): Promise<string | null>;
@@ -28,13 +30,21 @@ export interface ChatRequest {
   /** The project's name in the visitor's language, for the chat's greeting. */
   name?: string;
   body: unknown;
+  /** The Authorization header: needed for the marketer's own screen (kind p), ignored for client links. */
+  bearer?: string;
 }
 
 type Result = { status: number; body: unknown };
 const notFound: Result = { status: 404, body: { ok: false, error: "not_found" } };
 
-async function resolveTarget(data: ChatData, kind: string, id: string, now: number) {
-  if (kind === "p" && UUID.test(id)) return { projectId: id, allowedProjectIds: null };
+async function resolveTarget(data: ChatData, kind: string, id: string, now: number, bearer: string | undefined) {
+  if (kind === "p" && UUID.test(id)) {
+    // Not public: a client holding a link must not reach the whole catalog through this address.
+    const auth = await authenticate(data, bearer);
+    if (!auth.ok) return "unauthorized" as const;
+    if (auth.scope !== null && !auth.scope.includes(id)) return null;
+    return { projectId: id, allowedProjectIds: auth.scope };
+  }
   if (kind === "s" && SHARE_TOKEN.test(id)) {
     const link = await data.findShareLink(hashToken(id));
     if (!link || link.revoked_at || Date.parse(link.expires_at) <= now) return null;
@@ -57,7 +67,8 @@ function withAllowed(value: unknown, allowedProjectIds: string[] | null) {
 }
 
 export async function handleChat(data: ChatData, request: ChatRequest, now = Date.now()): Promise<Result> {
-  const target = await resolveTarget(data, request.kind, request.id, now);
+  const target = await resolveTarget(data, request.kind, request.id, now, request.bearer);
+  if (target === "unauthorized") return { status: 401, body: { ok: false, error: "unauthorized" } };
   if (!target) return notFound;
   const token = await data.findChatToken(target.projectId);
   if (!token) return notFound;

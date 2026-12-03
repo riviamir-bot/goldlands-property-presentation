@@ -327,7 +327,12 @@ const CHAT_FORWARD_TIMEOUT_MS = 45_000;
 /** Gold View chat: share-link lookup, the project's gold_view inbox token, and forwarding to the marketing system. */
 export function createChatData(): ChatData {
   const client = getClient();
+  const { verifyToken, getUserByAuthId, getActiveMarketerId, getMarketerProjectIds } = createMarketingData();
   return {
+    verifyToken,
+    getUserByAuthId,
+    getActiveMarketerId,
+    getMarketerProjectIds,
     async findShareLink(tokenHash) {
       const result = await client
         .from("presentation_share_links")

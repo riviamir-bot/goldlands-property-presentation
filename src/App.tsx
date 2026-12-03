@@ -120,6 +120,7 @@ export default function App() {
       projectId={selectedProject?.id ?? ""}
       projectName={selectedProject?.name ?? ""}
       sessionKey="gold-view-app"
+      getAuthToken={() => withToken((token) => Promise.resolve(token))}
     />
   ) : null;
 

@@ -11,6 +11,8 @@ type ChatControls = {
 declare global {
   interface Window {
     GoldlandsChat?: ChatControls;
+    /** Set by the marketer's own screen before the chat starts: returns the signed-in session token, so the widget sends it with every request. */
+    GoldlandsChatAuth?: () => Promise<string | null>;
   }
 }
 
@@ -22,6 +24,8 @@ interface GoldViewChatProps {
   projectName: string;
   /** Keeps one conversation across every screen of the same app. */
   sessionKey: "gold-view-app" | "gold-view-share";
+  /** The marketer's own screen only: the sign-in the project proxy requires. Client links need none. */
+  getAuthToken?: () => Promise<string | null>;
 }
 
 /**
@@ -32,13 +36,17 @@ interface GoldViewChatProps {
  * Mount it at the same place in the tree on every screen, so it is created once and only told when
  * the screen changes.
  */
-export function GoldViewChat({ apiPath, projectId, projectName, sessionKey }: GoldViewChatProps) {
+export function GoldViewChat({ apiPath, projectId, projectName, sessionKey, getAuthToken }: GoldViewChatProps) {
   const { language } = useI18n();
   const initial = useRef({ apiPath, projectId, projectName, language });
+  const authRef = useRef(getAuthToken);
+  authRef.current = getAuthToken;
 
   useEffect(() => {
     const first = initial.current;
     window.GoldlandsChat?.destroy();
+    // Must exist before the widget loads: it asks for the chat settings as soon as it starts.
+    if (authRef.current) window.GoldlandsChatAuth = () => (authRef.current ? authRef.current() : Promise.resolve(null));
     const script = document.createElement("script");
     script.src = "/chat-widget.js";
     script.async = true;
@@ -52,6 +60,7 @@ export function GoldViewChat({ apiPath, projectId, projectName, sessionKey }: Go
     document.body.classList.add("gv-has-chat");
     return () => {
       window.GoldlandsChat?.destroy();
+      window.GoldlandsChatAuth = undefined;
       script.remove();
       document.body.classList.remove("gv-has-chat");
     };
