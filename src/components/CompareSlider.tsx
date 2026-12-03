@@ -21,7 +21,7 @@ export function CompareSlider({ renderSrc, apartment, alt }: CompareSliderProps)
 }
 
 function PdfSlider({ renderSrc, alt, url }: { renderSrc: string; alt: string; url: string }) {
-  return <SliderView renderSrc={renderSrc} alt={alt} plan={usePdfPageImage(url)} />;
+  return <SliderView renderSrc={renderSrc} alt={alt} plan={usePdfPageImage(url, true)} />;
 }
 
 function SliderView({ renderSrc, alt, plan }: { renderSrc: string; alt: string; plan: PlanImageState }) {
