@@ -18,3 +18,12 @@ export function pdfRenderScale(pageWidth: number) {
   if (!(pageWidth > 0)) return 1;
   return Math.min(4, Math.max(1, PDF_RENDER_WIDTH / pageWidth));
 }
+
+/** Width of the quick preview drawn first while the sharp plan is still being drawn. */
+export const PDF_PREVIEW_WIDTH = 1000;
+
+/** Scale for the quick preview: small enough to appear almost at once, never above the sharp scale. */
+export function pdfPreviewScale(pageWidth: number) {
+  if (!(pageWidth > 0)) return 1;
+  return Math.min(pdfRenderScale(pageWidth), Math.max(0.5, PDF_PREVIEW_WIDTH / pageWidth));
+}

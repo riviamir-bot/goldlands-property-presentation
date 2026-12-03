@@ -11,7 +11,7 @@ export function PdfPlanImage({ url, alt }: { url: string; alt: string }) {
   const { t } = useI18n();
   const state = usePdfPageImage(url);
 
-  if (state.status === "ready") return <ZoomableImage src={state.src} alt={alt} />;
+  if (state.status === "ready") return <ZoomableImage src={state.src} alt={alt} resetKey={url} />;
   if (state.status === "failed") return <iframe src={`${url}#view=FitH`} title={alt} />;
   return <div className="plan-viewer__loading">{t("plan.loading")}</div>;
 }

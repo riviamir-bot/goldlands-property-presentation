@@ -7,6 +7,8 @@ interface ZoomableImageProps {
   src: string;
   alt: string;
   className?: string;
+  /** Zoom and pan reset when this changes (defaults to `src`); keep it fixed when only the picture's sharpness changes. */
+  resetKey?: string;
   /** Sideways drag of a one-finger gesture on an un-zoomed image: live travel in px while dragging, then the final travel and speed (px/ms). */
   onSwipeMove?: (deltaX: number) => void;
   onSwipeEnd?: (deltaX: number, velocity: number) => void;
@@ -15,7 +17,7 @@ interface ZoomableImageProps {
 type Point = { x: number; y: number };
 
 /** An image that zooms with the wheel, double click or pinch, and pans by dragging when zoomed. */
-export function ZoomableImage({ src, alt, className, onSwipeMove, onSwipeEnd }: ZoomableImageProps) {
+export function ZoomableImage({ src, alt, className, resetKey, onSwipeMove, onSwipeEnd }: ZoomableImageProps) {
   const { t } = useI18n();
   const frameRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>(IDENTITY);
@@ -27,7 +29,7 @@ export function ZoomableImage({ src, alt, className, onSwipeMove, onSwipeEnd }: 
   const scaleRef = useRef(1);
   scaleRef.current = view.scale;
 
-  useEffect(() => setView(IDENTITY), [src]);
+  useEffect(() => setView(IDENTITY), [resetKey ?? src]);
 
   const size = () => {
     const rect = frameRef.current?.getBoundingClientRect();
