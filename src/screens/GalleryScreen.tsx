@@ -1,20 +1,24 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Columns2, Maximize2, Minimize2 } from "lucide-react";
+import { CompareSlider } from "../components/CompareSlider";
 import { ZoomableImage } from "../components/ZoomableImage";
 import { useFullscreen } from "../hooks/useFullscreen";
 import { useI18n } from "../i18n/LanguageContext";
 import { translateCaption } from "../i18n/content-terms";
-import type { GalleryCategory, Project } from "../types";
+import type { Apartment, GalleryCategory, Project } from "../types";
 import { buildGalleryGroups } from "../utils/gallery-groups";
+import { planApartmentForCaption } from "../utils/render-plan";
 
 interface GalleryScreenProps {
   project: Project;
+  /** The project's apartments: a whole-apartment rendering can be compared with its apartment's plan. */
+  apartments?: Apartment[];
 }
 
 const categories: GalleryCategory[] = ["exterior", "interior", "lobby", "surroundings"];
 const ALL_GROUP = "all";
 
-export function GalleryScreen({ project }: GalleryScreenProps) {
+export function GalleryScreen({ project, apartments }: GalleryScreenProps) {
   const { t, dir, language } = useI18n();
   const allImages = useMemo(() => categories.flatMap((category) => project.gallery[category]), [project.gallery]);
   const groups = useMemo(
@@ -30,6 +34,7 @@ export function GalleryScreen({ project }: GalleryScreenProps) {
   const [index, setIndex] = useState(0);
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [comparing, setComparing] = useState(false);
   const { isFullscreen, toggle } = useFullscreen();
   const current = Math.min(index, Math.max(images.length - 1, 0));
 
@@ -37,6 +42,10 @@ export function GalleryScreen({ project }: GalleryScreenProps) {
     setIndex(0);
     setSelectedGroup(ALL_GROUP);
   }, [project.id]);
+
+  useEffect(() => {
+    setComparing(false);
+  }, [index, selectedGroup, project.id]);
 
   const chooseGroup = (key: string) => {
     setSelectedGroup(key);
@@ -79,6 +88,7 @@ export function GalleryScreen({ project }: GalleryScreenProps) {
   }
 
   const caption = translateCaption(project.galleryCaptions?.[images[current]] ?? "", language) || t("gallery.projectRender");
+  const planApartment = planApartmentForCaption(project.galleryCaptions?.[images[current]], apartments);
 
   const PrevIcon = dir === "rtl" ? ChevronRight : ChevronLeft;
   const NextIcon = dir === "rtl" ? ChevronLeft : ChevronRight;
@@ -114,6 +124,9 @@ export function GalleryScreen({ project }: GalleryScreenProps) {
       )}
 
       <div className="gallery-frame">
+        {comparing && planApartment ? (
+          <CompareSlider key={images[current]} renderSrc={images[current]} apartment={planApartment} alt={`${project.name} - ${caption}`} />
+        ) : (
         <div className="gallery-track">
           {images.map((image, imageIndex) => {
             const count = images.length;
@@ -145,13 +158,14 @@ export function GalleryScreen({ project }: GalleryScreenProps) {
             );
           })}
         </div>
+        )}
 
         <div className="render-caption" aria-live="polite">
           <span className="render-caption__title" dir="auto">{caption}</span>
           <span className="render-caption__note">{t("gallery.illustrative")}</span>
         </div>
 
-        {images.length > 1 && (
+        {images.length > 1 && !comparing && (
           <>
             <button className="gallery-arrow gallery-arrow--prev" onClick={() => step(-1)} aria-label={t("gallery.prev")}>
               <PrevIcon size={26} />
@@ -167,6 +181,17 @@ export function GalleryScreen({ project }: GalleryScreenProps) {
             <span className="gallery-counter">
               {current + 1} / {images.length}
             </span>
+          )}
+          {planApartment && (
+            <button
+              className={comparing ? "gallery-toolbar__button gallery-toolbar__button--text active" : "gallery-toolbar__button gallery-toolbar__button--text"}
+              type="button"
+              aria-pressed={comparing}
+              onClick={() => setComparing((value) => !value)}
+            >
+              <Columns2 size={18} aria-hidden="true" />
+              <span>{comparing ? t("gallery.compareExit") : t("gallery.compare")}</span>
+            </button>
           )}
           <button
             className="gallery-toolbar__button"

@@ -24,7 +24,7 @@ import { translateTitle } from "../i18n/content-terms";
 import { localizeProject } from "../i18n/localize-project";
 import type { Language } from "../i18n/strings";
 import { fetchSharedPresentation, type SharedPresentationPayload } from "../services/presentationApi";
-import type { Project } from "../types";
+import type { Apartment, Project } from "../types";
 import { formatNumber, formatPrice } from "../utils/format";
 import { GalleryScreen } from "./GalleryScreen";
 import { AllProjectsScreen } from "./AllProjectsScreen";
@@ -96,9 +96,9 @@ export function projectTiles(
 }
 
 /** Section screens both the client page and the marketer presentation show the same way. */
-export function SharedSection({ id, project }: { id: string; project: Project }) {
+export function SharedSection({ id, project, apartments }: { id: string; project: Project; apartments?: Apartment[] }) {
   if (id === "about") return <AboutSection project={project} />;
-  if (id === "gallery") return <GalleryScreen project={project} />;
+  if (id === "gallery") return <GalleryScreen project={project} apartments={apartments} />;
   if (id === "spec") {
     return (
       <>
@@ -283,7 +283,7 @@ export function ClientShareApp({ token }: { token: string }) {
                 <ContactForm initialProjectIds={[project.id]} fallbackProjects={[{ id: project.id, name: project.name, city: project.city }]} shareToken={token} />
               </Panel>
             ) : (
-              <SharedSection id={current} project={project} />
+              <SharedSection id={current} project={project} apartments={apartments} />
             )}
             <LegalFooter />
           </div>
