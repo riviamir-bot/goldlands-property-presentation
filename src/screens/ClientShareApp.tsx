@@ -16,7 +16,7 @@ import {
   type GlassTile,
 } from "../components/GoldViewParts";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
-import { PlanViewer } from "../components/PlanViewer";
+import { ApartmentMedia } from "../components/ApartmentMedia";
 import { StatusBadge } from "../components/StatusBadge";
 import { TechnicalSpecAccordion } from "../components/TechnicalSpecAccordion";
 import { useI18n } from "../i18n/LanguageContext";
@@ -276,7 +276,7 @@ export function ClientShareApp({ token }: { token: string }) {
                     {showPrices && apartment.status !== "sold" && apartment.price > 0 && (
                       <p className="gv-apartment__price">{formatPrice(apartment.price, language)}</p>
                     )}
-                    {apartment.planUrl && <PlanViewer apartment={apartment} />}
+                    <ApartmentMedia apartment={apartment} project={project} />
                   </article>
                 ))}
               </div>

@@ -227,6 +227,7 @@ export default function App() {
       {openApartment && (
         <ApartmentDrawer
           apartment={openApartment}
+          project={selectedProject}
           showPrices={meeting.showPrices}
           isSelected={meeting.selection.has(openApartment.id)}
           isCompared={meeting.compare.includes(openApartment.id)}
