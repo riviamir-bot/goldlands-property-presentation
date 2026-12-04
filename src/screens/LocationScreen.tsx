@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Google3DMap, google3dAvailable } from "../components/Google3DMap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Bus, Copy, GraduationCap, HeartPulse, Navigation, ShoppingCart, Star, Trees } from "lucide-react";
@@ -53,6 +54,7 @@ export function LocationScreen({ project }: { project: Project }) {
   const [enabled, setEnabled] = useState<Set<PlaceCategory>>(() => new Set(PLACE_CATEGORIES));
   const [copied, setCopied] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [view3d, setView3d] = useState(false);
   // The map search only knows Hebrew street names, so it always uses the Hebrew address.
   const geoAddress = project.geoQuery?.address ?? (project.address || project.city);
   const geoCity = project.geoQuery?.city ?? project.city;
@@ -180,6 +182,12 @@ export function LocationScreen({ project }: { project: Project }) {
         {point.status === "loading" && <div className="location-live__state">{t("map.loading")}</div>}
         {point.status === "failed" && <div className="location-live__state">{t("map.failed")}</div>}
         <div ref={mapElement} className="location-live__canvas" />
+        {google3dAvailable && point.status === "ready" && (
+          <button type="button" className="location-live__3d-toggle" onClick={() => setView3d((value) => !value)}>
+            {view3d ? "מפה רגילה" : "תלת-ממד (ניסוי)"}
+          </button>
+        )}
+        {view3d && point.status === "ready" && <Google3DMap lat={point.value.lat} lon={point.value.lon} />}
       </div>
 
       <aside className="location-live__panel">
