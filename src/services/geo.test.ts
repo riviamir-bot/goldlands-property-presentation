@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { buildOverpassQuery, classifyPlace, geocodeQuery, haversineMeters, parseOverpass, walkingMinutes } from "./geo";
+import { describe, expect, it, vi } from "vitest";
+import { buildOverpassQuery, fetchNearbyPlaces, classifyPlace, geocodeQuery, haversineMeters, parseOverpass, walkingMinutes } from "./geo";
 
 const origin = { lat: 32.0853, lon: 34.7818 };
 
@@ -73,5 +73,30 @@ describe("geo", () => {
   it("adds the city and country to the geocoding query only when missing", () => {
     expect(geocodeQuery("ערבי נחל 28, תל אביב", "תל אביב")).toBe("ערבי נחל 28, תל אביב, ישראל");
     expect(geocodeQuery("ערבי נחל 28", "תל אביב")).toBe("ערבי נחל 28, תל אביב, ישראל");
+  });
+});
+
+describe("fetchNearbyPlaces", () => {
+  it("falls back to the next server when the first fails, and keeps a good answer", async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", {
+      localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) },
+      sessionStorage: { getItem: () => null, setItem: () => undefined },
+      setTimeout,
+      clearTimeout,
+    });
+    const element = { type: "node", id: 1, lat: 32.001, lon: 34.001, tags: { name: "בית ספר", amenity: "school" } };
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("down"))
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ elements: [element] }) });
+    vi.stubGlobal("fetch", fetchMock);
+    const first = await fetchNearbyPlaces({ lat: 32, lon: 34 });
+    expect(first).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const again = await fetchNearbyPlaces({ lat: 32, lon: 34 });
+    expect(again).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
   });
 });
