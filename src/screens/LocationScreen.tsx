@@ -150,12 +150,25 @@ export function LocationScreen({ project }: { project: Project }) {
     const rect = mapElement.current?.getBoundingClientRect();
     if (rect && (rect.top < 0 || rect.bottom > window.innerHeight)) mapElement.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     const target = L.latLng(place.lat, place.lon);
+    // A map that was laid out while hidden or resized keeps a stale size and ignores movement.
+    map.invalidateSize();
+    const open = () => {
+      if (!marker.isPopupOpen()) marker.openPopup();
+    };
     if (map.distance(map.getCenter(), target) < 2 && map.getZoom() >= 17) {
-      marker.openPopup();
+      open();
       return;
     }
     // Open the bubble once the map has arrived, so it is not closed or misplaced by the movement.
-    map.once("moveend", () => marker.openPopup());
+    // The timer covers a movement that is cut short or never reports its end.
+    let opened = false;
+    const openOnce = () => {
+      if (opened) return;
+      opened = true;
+      open();
+    };
+    map.once("moveend", openOnce);
+    window.setTimeout(openOnce, 900);
     map.flyTo(target, 17, { duration: 0.6 });
   };
 
