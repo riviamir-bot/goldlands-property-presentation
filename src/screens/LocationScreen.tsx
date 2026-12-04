@@ -53,6 +53,7 @@ export function LocationScreen({ project }: { project: Project }) {
   const [enabled, setEnabled] = useState<Set<PlaceCategory>>(() => new Set(PLACE_CATEGORIES));
   const [copied, setCopied] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
   // The map search only knows Hebrew street names, so it always uses the Hebrew address.
   const geoAddress = project.geoQuery?.address ?? (project.address || project.city);
   const geoCity = project.geoQuery?.city ?? project.city;
@@ -72,13 +73,14 @@ export function LocationScreen({ project }: { project: Project }) {
   useEffect(() => {
     if (point.status !== "ready") return undefined;
     const controller = new AbortController();
+    setPlaces({ status: "loading" });
     fetchNearbyPlaces(point.value, controller.signal)
       .then((value) => setPlaces({ status: "ready", value }))
       .catch(() => {
         if (!controller.signal.aborted) setPlaces({ status: "failed" });
       });
     return () => controller.abort();
-  }, [point]);
+  }, [point, retry]);
 
   // Create the map once the project is located.
   useEffect(() => {
@@ -246,7 +248,14 @@ export function LocationScreen({ project }: { project: Project }) {
 
         <div className="poi-list">
           {places.status === "loading" && point.status !== "failed" && <p className="poi-list__state">{t("map.poisLoading")}</p>}
-          {places.status === "failed" && <p className="poi-list__state">{t("map.poisFailed")}</p>}
+          {places.status === "failed" && (
+            <p className="poi-list__state">
+              {t("map.poisFailed")}{" "}
+              <button type="button" className="poi-list__retry" onClick={() => setRetry((value) => value + 1)}>
+                {t("map.retry")}
+              </button>
+            </p>
+          )}
           {places.status === "ready" && visiblePlaces.length === 0 && <p className="poi-list__state">{t("map.noPois")}</p>}
           {PLACE_CATEGORIES.filter((category) => enabled.has(category)).map((category) => {
             const items = visiblePlaces.filter((place) => place.category === category);
