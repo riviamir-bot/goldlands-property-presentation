@@ -211,6 +211,20 @@ export async function fetchNearbyPlaces(center: LatLon, signal?: AbortSignal): P
   const cached = readCache<{ at: number; places: NearbyPlace[] }>(safeStorage("local"), key);
   if (cached && Date.now() - cached.at < POI_TTL_MS && cached.places.length > 0) return cached.places;
 
+  // Our own server fetches and caches the list, so a busy public server does not matter for places someone already opened.
+  try {
+    const response = await fetch(`/api/nearby-places?lat=${center.lat.toFixed(4)}&lon=${center.lon.toFixed(4)}`, { signal });
+    if (response.ok) {
+      const places = parseOverpass(await response.json(), center);
+      if (places.length > 0) {
+        writeCache(safeStorage("local"), key, { at: Date.now(), places });
+        return places;
+      }
+    }
+  } catch (error) {
+    if (signal?.aborted) throw error;
+  }
+
   const body = new URLSearchParams({ data: buildOverpassQuery(center) });
   let lastError: unknown = null;
   for (let round = 0; round < OVERPASS_ROUNDS; round += 1) {
