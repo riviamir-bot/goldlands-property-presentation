@@ -478,13 +478,16 @@ button.gv-tile {
   min-height: 0;
 }
 
-/* The panel is as tall as the map; the places list inside it takes the remaining room and scrolls on its own. */
+/* The panel is as tall as the map and scrolls as a whole, so every line of it can be reached. */
 .gv .location-live__panel {
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .gv .location-live .poi-list {
-  min-height: 240px;
+  flex: none;
+  min-height: 0;
+  overflow: visible;
 }
 
 html[dir="rtl"] .gv .location-live__panel {
@@ -501,10 +504,6 @@ html[dir="rtl"] .gv .location-live__panel {
     overflow: visible;
   }
 
-  .gv .location-live .poi-list {
-    min-height: 0;
-    max-height: 420px;
-  }
 }
 
 .gv .location-live__map {
