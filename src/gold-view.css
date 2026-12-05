@@ -475,7 +475,13 @@ button.gv-tile {
 }
 
 .gv .location-live__map {
-  min-height: 320px;
+  min-height: clamp(460px, 68vh, 820px);
+}
+
+@media (max-width: 700px) {
+  .gv .location-live__map {
+    min-height: clamp(380px, 60vh, 560px);
+  }
 }
 
 /* Contact form */
