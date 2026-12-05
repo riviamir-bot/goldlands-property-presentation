@@ -63,3 +63,17 @@ describe("nearby-places handler", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("geoapifyToElements", () => {
+  it("turns Geoapify places into elements that carry the OpenStreetMap tags", async () => {
+    const { geoapifyToElements } = await import("./nearby-places");
+    const elements = geoapifyToElements({
+      features: [
+        { properties: { name: "בית ספר א", lat: 32.06, lon: 34.77, datasource: { raw: { amenity: "school", osm_type: "n", osm_id: 7 } } } },
+        { properties: { lat: 32.06, lon: 34.77, datasource: { raw: { amenity: "school" } } } },
+      ],
+    });
+    expect(elements).toEqual([{ type: "node", id: 7, lat: 32.06, lon: 34.77, tags: { amenity: "school", osm_type: "n", name: "בית ספר א" } }]);
+    expect(geoapifyToElements({})).toBeNull();
+  });
+});

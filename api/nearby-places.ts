@@ -38,6 +38,67 @@ export function parseCoordinate(value: unknown, min: number, max: number) {
   return Math.round(number * 10000) / 10000;
 }
 
+/** Geoapify categories that cover what the screen shows (schools, worship, parks, transport, shops, health). */
+const GEOAPIFY_CATEGORIES = [
+  "education",
+  "religion.place_of_worship",
+  "leisure.park",
+  "public_transport",
+  "commercial.supermarket",
+  "commercial.shopping_mall",
+  "healthcare",
+].join(",");
+
+interface GeoapifyFeature {
+  properties?: {
+    place_id?: string;
+    name?: string;
+    lat?: number;
+    lon?: number;
+    datasource?: { raw?: Record<string, unknown> };
+  };
+}
+
+/** Geoapify returns the OpenStreetMap tags of each place; hand them on in the shape the screen already reads. */
+export function geoapifyToElements(json: unknown) {
+  const features = (json as { features?: GeoapifyFeature[] } | null)?.features;
+  if (!Array.isArray(features)) return null;
+  const elements: Array<Record<string, unknown>> = [];
+  for (const feature of features) {
+    const properties = feature.properties;
+    const raw = properties?.datasource?.raw ?? {};
+    const name = (properties?.name ?? (raw.name as string | undefined) ?? "").toString().trim();
+    if (!name || typeof properties?.lat !== "number" || typeof properties?.lon !== "number") continue;
+    const tags: Record<string, string> = {};
+    for (const [key, value] of Object.entries(raw)) if (typeof value === "string") tags[key] = value;
+    tags.name = name;
+    const osmId = raw.osm_id;
+    elements.push({ type: String(raw.osm_type ?? "node") === "w" ? "way" : "node", id: typeof osmId === "number" ? osmId : properties.place_id, lat: properties.lat, lon: properties.lon, tags });
+  }
+  return elements;
+}
+
+async function fromGeoapify(key: string, lat: number, lon: number) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ATTEMPT_MS);
+  try {
+    const url = new URL("https://api.geoapify.com/v2/places");
+    url.searchParams.set("categories", GEOAPIFY_CATEGORIES);
+    url.searchParams.set("filter", `circle:${lon},${lat},${RADIUS_M}`);
+    url.searchParams.set("bias", `proximity:${lon},${lat}`);
+    url.searchParams.set("limit", "300");
+    url.searchParams.set("lang", "he");
+    url.searchParams.set("apiKey", key);
+    const result = await fetch(url, { signal: controller.signal });
+    if (!result.ok) return null;
+    return geoapifyToElements(await result.json());
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fromEndpoint(endpoint: string, query: string) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ATTEMPT_MS);
@@ -66,6 +127,15 @@ export default async function handler(request: VercelRequest, response: VercelRe
     response.setHeader("Cache-Control", "no-store");
     response.status(400).json({ error: "מיקום לא תקין." });
     return;
+  }
+  const geoapifyKey = process.env.GEOAPIFY_KEY?.trim();
+  if (geoapifyKey) {
+    const elements = await fromGeoapify(geoapifyKey, lat, lon);
+    if (elements && elements.length > 0) {
+      response.setHeader("Cache-Control", "public, s-maxage=2592000, stale-while-revalidate=31536000, stale-if-error=31536000");
+      response.status(200).json({ elements, source: "geoapify" });
+      return;
+    }
   }
   const query = overpassQuery(lat, lon);
   for (const endpoint of ENDPOINTS) {
