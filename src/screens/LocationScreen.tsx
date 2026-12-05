@@ -281,6 +281,10 @@ export function LocationScreen({ project }: { project: Project }) {
             );
           })}
         </div>
+        <p className="poi-credit">
+          {t("map.placesCredit")}{" "}
+          <a href="https://www.geoapify.com/" target="_blank" rel="noreferrer">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
+        </p>
       </aside>
     </section>
   );
