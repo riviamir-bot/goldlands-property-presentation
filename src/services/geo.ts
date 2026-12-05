@@ -187,27 +187,67 @@ export async function geocodeAddress(address: string, city: string, signal?: Abo
   return point;
 }
 
-const OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+const POI_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const OVERPASS_ATTEMPT_MS = 15000;
+const OVERPASS_ROUNDS = 2;
 
-/** Nearby places from OpenStreetMap (Overpass), cached for the browser session. */
+const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      window.clearTimeout(timer);
+      reject(new DOMException("aborted", "AbortError"));
+    });
+  });
+
+/** Nearby places from OpenStreetMap (Overpass). The free servers are often busy, so each one gets a time limit and the round is repeated once; a good answer is kept on the device for a week. */
 export async function fetchNearbyPlaces(center: LatLon, signal?: AbortSignal): Promise<NearbyPlace[]> {
-  const key = `poi:v1:${center.lat.toFixed(4)},${center.lon.toFixed(4)}`;
-  const cached = readCache<NearbyPlace[]>(safeStorage("session"), key);
-  if (cached) return cached;
+  const key = `poi:v2:${center.lat.toFixed(4)},${center.lon.toFixed(4)}`;
+  const cached = readCache<{ at: number; places: NearbyPlace[] }>(safeStorage("local"), key);
+  if (cached && Date.now() - cached.at < POI_TTL_MS && cached.places.length > 0) return cached.places;
+
+  // Our own server fetches and caches the list, so a busy public server does not matter for places someone already opened.
+  try {
+    const response = await fetch(`/api/nearby-places?lat=${center.lat.toFixed(4)}&lon=${center.lon.toFixed(4)}`, { signal });
+    if (response.ok) {
+      const places = parseOverpass(await response.json(), center);
+      if (places.length > 0) {
+        writeCache(safeStorage("local"), key, { at: Date.now(), places });
+        return places;
+      }
+    }
+  } catch (error) {
+    if (signal?.aborted) throw error;
+  }
 
   const body = new URLSearchParams({ data: buildOverpassQuery(center) });
   let lastError: unknown = null;
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    try {
-      const response = await fetch(endpoint, { method: "POST", body, signal });
-      if (!response.ok) throw new Error(`overpass ${response.status}`);
-      const places = parseOverpass(await response.json(), center);
-      writeCache(safeStorage("session"), key, places);
-      return places;
-    } catch (error) {
-      if (signal?.aborted) throw error;
-      lastError = error;
+  for (let round = 0; round < OVERPASS_ROUNDS; round += 1) {
+    for (const endpoint of OVERPASS_ENDPOINTS) {
+      const timeout = new AbortController();
+      const timer = window.setTimeout(() => timeout.abort(), OVERPASS_ATTEMPT_MS);
+      const onAbort = () => timeout.abort();
+      signal?.addEventListener("abort", onAbort);
+      try {
+        const response = await fetch(endpoint, { method: "POST", body, signal: timeout.signal });
+        if (!response.ok) throw new Error(`overpass ${response.status}`);
+        const places = parseOverpass(await response.json(), center);
+        if (places.length > 0) writeCache(safeStorage("local"), key, { at: Date.now(), places });
+        return places;
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        lastError = error;
+      } finally {
+        window.clearTimeout(timer);
+        signal?.removeEventListener("abort", onAbort);
+      }
     }
+    if (round < OVERPASS_ROUNDS - 1) await wait(1500, signal);
   }
   throw lastError ?? new Error("overpass unavailable");
 }
