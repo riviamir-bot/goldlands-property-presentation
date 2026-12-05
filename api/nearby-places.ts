@@ -38,7 +38,7 @@ export function parseCoordinate(value: unknown, min: number, max: number) {
   return Math.round(number * 10000) / 10000;
 }
 
-/** Geoapify categories that cover what the screen shows (schools, worship, parks, transport, shops, health). */
+/** Geoapify categories that cover what the screen shows. Asked one by one so a busy category cannot crowd out the rest. */
 const GEOAPIFY_CATEGORIES = [
   "education",
   "religion.place_of_worship",
@@ -47,7 +47,7 @@ const GEOAPIFY_CATEGORIES = [
   "commercial.supermarket",
   "commercial.shopping_mall",
   "healthcare",
-].join(",");
+];
 
 interface GeoapifyFeature {
   properties?: {
@@ -78,25 +78,43 @@ export function geoapifyToElements(json: unknown) {
   return elements;
 }
 
-async function fromGeoapify(key: string, lat: number, lon: number) {
+async function geoapifyCategory(key: string, category: string, lat: number, lon: number) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ATTEMPT_MS);
   try {
     const url = new URL("https://api.geoapify.com/v2/places");
-    url.searchParams.set("categories", GEOAPIFY_CATEGORIES);
+    url.searchParams.set("categories", category);
     url.searchParams.set("filter", `circle:${lon},${lat},${RADIUS_M}`);
     url.searchParams.set("bias", `proximity:${lon},${lat}`);
-    url.searchParams.set("limit", "300");
+    url.searchParams.set("limit", "100");
     url.searchParams.set("lang", "he");
     url.searchParams.set("apiKey", key);
     const result = await fetch(url, { signal: controller.signal });
-    if (!result.ok) return null;
-    return geoapifyToElements(await result.json());
+    if (!result.ok) return { category, status: result.status, json: null as unknown };
+    return { category, status: result.status, json: (await result.json()) as unknown };
   } catch {
-    return null;
+    return { category, status: 0, json: null as unknown };
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function fromGeoapify(key: string, lat: number, lon: number) {
+  const parts = await Promise.all(GEOAPIFY_CATEGORIES.map((category) => geoapifyCategory(key, category, lat, lon)));
+  const seen = new Set<string>();
+  const elements: Array<Record<string, unknown>> = [];
+  const counts: Record<string, string> = {};
+  for (const part of parts) {
+    const list = geoapifyToElements(part.json) ?? [];
+    counts[part.category] = `${part.status}:${list.length}`;
+    for (const element of list) {
+      const id = `${element.type}/${element.id}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      elements.push(element);
+    }
+  }
+  return { elements, counts };
 }
 
 async function fromEndpoint(endpoint: string, query: string) {
@@ -130,10 +148,10 @@ export default async function handler(request: VercelRequest, response: VercelRe
   }
   const geoapifyKey = process.env.GEOAPIFY_KEY?.trim();
   if (geoapifyKey) {
-    const elements = await fromGeoapify(geoapifyKey, lat, lon);
-    if (elements && elements.length > 0) {
+    const { elements, counts } = await fromGeoapify(geoapifyKey, lat, lon);
+    if (elements.length > 0) {
       response.setHeader("Cache-Control", "public, s-maxage=2592000, stale-while-revalidate=31536000, stale-if-error=31536000");
-      response.status(200).json({ elements, source: "geoapify" });
+      response.status(200).json({ elements, source: "geoapify", counts });
       return;
     }
   }
