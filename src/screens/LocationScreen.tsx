@@ -42,11 +42,33 @@ const projectIcon = L.divIcon({
   iconAnchor: [15, 15],
 });
 
+const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
+
+/** OpenStreetMap tiles label in the local language (Hebrew). English/French readers get CARTO tiles when a key is set. */
+function baseLayer(language: string) {
+  const key = import.meta.env.VITE_CARTO_KEY;
+  if (language !== "he" && key) {
+    return L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${key}`, {
+      maxZoom: 19,
+      referrerPolicy: "origin",
+      attribution: `${OSM_ATTRIBUTION} contributors, &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>`,
+    });
+  }
+  return L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    // The site sends no referrer by default; OpenStreetMap blocks tile requests without one.
+    // "origin" shares only the site address, never the client link path.
+    referrerPolicy: "origin",
+    attribution: OSM_ATTRIBUTION,
+  });
+}
+
 export function LocationScreen({ project }: { project: Project }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const mapElement = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
+  const tilesRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef(new Map<string, L.Marker>());
   const [point, setPoint] = useState<LoadState<LatLon>>({ status: "loading" });
   const [places, setPlaces] = useState<LoadState<NearbyPlace[]>>({ status: "loading" });
@@ -82,17 +104,20 @@ export function LocationScreen({ project }: { project: Project }) {
     return () => controller.abort();
   }, [point, retry]);
 
+  // Swap the base map when the reader changes language (Hebrew labels vs Latin labels).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    tilesRef.current?.remove();
+    tilesRef.current = baseLayer(language).addTo(map);
+    tilesRef.current.bringToBack();
+  }, [language]);
+
   // Create the map once the project is located.
   useEffect(() => {
     if (point.status !== "ready" || !mapElement.current) return undefined;
     const map = L.map(mapElement.current, { zoomControl: true, scrollWheelZoom: true }).setView([point.value.lat, point.value.lon], 16);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      // The site sends no referrer by default; OpenStreetMap blocks tile requests without one.
-      // "origin" shares only the site address, never the client link path.
-      referrerPolicy: "origin",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
-    }).addTo(map);
+    tilesRef.current = baseLayer(language).addTo(map);
     L.marker([point.value.lat, point.value.lon], { icon: projectIcon, zIndexOffset: 1000 })
       .addTo(map)
       .bindTooltip(escapeHtml(project.name), { permanent: true, direction: "top", offset: [0, -16], className: "map-project-label" });
@@ -105,6 +130,7 @@ export function LocationScreen({ project }: { project: Project }) {
       window.clearTimeout(resize);
       map.remove();
       mapRef.current = null;
+      tilesRef.current = null;
       layerRef.current = null;
       markersRef.current.clear();
     };

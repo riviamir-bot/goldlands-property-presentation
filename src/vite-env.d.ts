@@ -3,6 +3,7 @@
 interface ImportMetaEnv {
   readonly VITE_MARKETING_SUPABASE_URL?: string;
   readonly VITE_MARKETING_SUPABASE_ANON_KEY?: string;
+  readonly VITE_CARTO_KEY?: string;
 }
 
 interface ImportMeta {
