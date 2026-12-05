@@ -469,9 +469,32 @@ button.gv-tile {
   grid-template-columns: 1fr;
 }
 
+/* Map on the left, details on the physical right, in Hebrew and in the left-to-right languages alike. */
 .gv .location-live {
-  grid-template-columns: 1fr;
+  direction: ltr;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  align-items: start;
   min-height: 0;
+}
+
+.gv .location-live__panel {
+  max-height: clamp(460px, 68vh, 820px);
+  overflow-y: auto;
+}
+
+html[dir="rtl"] .gv .location-live__panel {
+  direction: rtl;
+}
+
+@media (max-width: 1100px) {
+  .gv .location-live {
+    grid-template-columns: 1fr;
+  }
+
+  .gv .location-live__panel {
+    max-height: none;
+    overflow-y: visible;
+  }
 }
 
 .gv .location-live__map {
