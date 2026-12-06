@@ -125,7 +125,7 @@
 }
 
 .gv {
-  --gv-header-h: 72px;
+  --gv-header-h: 92px;
 }
 
 .gv-header {
@@ -147,7 +147,7 @@
 
 @media (min-width: 720px) {
   .gv {
-    --gv-header-h: 84px;
+    --gv-header-h: 108px;
   }
 
   .gv-header .brand-logo__image--compact {
@@ -164,7 +164,7 @@
   display: block;
   height: calc(var(--gv-header-h) - 16px);
   width: auto;
-  max-width: 55%;
+  max-width: 60%;
   object-fit: contain;
 }
 
