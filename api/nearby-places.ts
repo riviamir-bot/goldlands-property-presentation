@@ -38,6 +38,85 @@ export function parseCoordinate(value: unknown, min: number, max: number) {
   return Math.round(number * 10000) / 10000;
 }
 
+/** Geoapify categories that cover what the screen shows. Asked one by one so a busy category cannot crowd out the rest. */
+const GEOAPIFY_CATEGORIES = [
+  "education",
+  "religion.place_of_worship",
+  "leisure.park",
+  "public_transport",
+  "commercial.supermarket",
+  "commercial.shopping_mall",
+  "healthcare",
+];
+
+interface GeoapifyFeature {
+  properties?: {
+    place_id?: string;
+    name?: string;
+    lat?: number;
+    lon?: number;
+    datasource?: { raw?: Record<string, unknown> };
+  };
+}
+
+/** Geoapify returns the OpenStreetMap tags of each place; hand them on in the shape the screen already reads. */
+export function geoapifyToElements(json: unknown) {
+  const features = (json as { features?: GeoapifyFeature[] } | null)?.features;
+  if (!Array.isArray(features)) return null;
+  const elements: Array<Record<string, unknown>> = [];
+  for (const feature of features) {
+    const properties = feature.properties;
+    const raw = properties?.datasource?.raw ?? {};
+    const name = (properties?.name ?? (raw.name as string | undefined) ?? "").toString().trim();
+    if (!name || typeof properties?.lat !== "number" || typeof properties?.lon !== "number") continue;
+    const tags: Record<string, string> = {};
+    for (const [key, value] of Object.entries(raw)) if (typeof value === "string") tags[key] = value;
+    tags.name = name;
+    const osmId = raw.osm_id;
+    elements.push({ type: String(raw.osm_type ?? "node") === "w" ? "way" : "node", id: typeof osmId === "number" ? osmId : properties.place_id, lat: properties.lat, lon: properties.lon, tags });
+  }
+  return elements;
+}
+
+async function geoapifyCategory(key: string, category: string, lat: number, lon: number) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ATTEMPT_MS);
+  try {
+    const url = new URL("https://api.geoapify.com/v2/places");
+    url.searchParams.set("categories", category);
+    url.searchParams.set("filter", `circle:${lon},${lat},${RADIUS_M}`);
+    url.searchParams.set("bias", `proximity:${lon},${lat}`);
+    url.searchParams.set("limit", "100");
+    url.searchParams.set("lang", "he");
+    url.searchParams.set("apiKey", key);
+    const result = await fetch(url, { signal: controller.signal });
+    if (!result.ok) return { category, status: result.status, json: null as unknown };
+    return { category, status: result.status, json: (await result.json()) as unknown };
+  } catch {
+    return { category, status: 0, json: null as unknown };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fromGeoapify(key: string, lat: number, lon: number) {
+  const parts = await Promise.all(GEOAPIFY_CATEGORIES.map((category) => geoapifyCategory(key, category, lat, lon)));
+  const seen = new Set<string>();
+  const elements: Array<Record<string, unknown>> = [];
+  const counts: Record<string, string> = {};
+  for (const part of parts) {
+    const list = geoapifyToElements(part.json) ?? [];
+    counts[part.category] = `${part.status}:${list.length}`;
+    for (const element of list) {
+      const id = `${element.type}/${element.id}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      elements.push(element);
+    }
+  }
+  return { elements, counts };
+}
+
 async function fromEndpoint(endpoint: string, query: string) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ATTEMPT_MS);
@@ -66,6 +145,15 @@ export default async function handler(request: VercelRequest, response: VercelRe
     response.setHeader("Cache-Control", "no-store");
     response.status(400).json({ error: "מיקום לא תקין." });
     return;
+  }
+  const geoapifyKey = process.env.GEOAPIFY_KEY?.trim();
+  if (geoapifyKey) {
+    const { elements, counts } = await fromGeoapify(geoapifyKey, lat, lon);
+    if (elements.length > 0) {
+      response.setHeader("Cache-Control", "public, s-maxage=2592000, stale-while-revalidate=31536000, stale-if-error=31536000");
+      response.status(200).json({ elements, source: "geoapify", counts });
+      return;
+    }
   }
   const query = overpassQuery(lat, lon);
   for (const endpoint of ENDPOINTS) {

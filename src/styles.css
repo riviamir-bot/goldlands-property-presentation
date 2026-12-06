@@ -7034,3 +7034,14 @@ body.has-fullscreen-layer {
   font: inherit;
   cursor: pointer;
 }
+
+.poi-credit {
+  margin: 12px 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.poi-credit a {
+  color: inherit;
+  text-decoration: underline;
+}
