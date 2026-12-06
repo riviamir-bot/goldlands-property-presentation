@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { Component, useEffect, useRef, type ReactNode } from "react";
 import { useI18n } from "../i18n/LanguageContext";
 
 type ChatControls = {
@@ -59,7 +59,7 @@ export function GoldViewChat({ apiPath, projectId, projectName, sessionKey, getA
     document.body.appendChild(script);
     document.body.classList.add("gv-has-chat");
     return () => {
-      window.GoldlandsChat?.destroy();
+      safely(() => window.GoldlandsChat?.destroy());
       window.GoldlandsChatAuth = undefined;
       script.remove();
       document.body.classList.remove("gv-has-chat");
@@ -68,13 +68,41 @@ export function GoldViewChat({ apiPath, projectId, projectName, sessionKey, getA
 
   // Another screen: same conversation, new project on screen.
   useEffect(() => {
-    window.GoldlandsChat?.setProject?.({ api: apiPath, projectId, projectName });
+    safely(() => window.GoldlandsChat?.setProject?.({ api: apiPath, projectId, projectName }));
   }, [apiPath, projectId, projectName]);
 
   // The project's name is translated with the rest of Gold View.
   useEffect(() => {
-    window.GoldlandsChat?.setLang(language, projectName);
+    safely(() => window.GoldlandsChat?.setLang(language, projectName));
   }, [language, projectName]);
 
   return null;
+}
+
+/** The chat is an add-on loaded from the marketing system: a failure in it must never take the presentation down. */
+function safely(action: () => void) {
+  try {
+    action();
+  } catch {
+    // The chat keeps its current texts.
+  }
+}
+
+class ChatBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** The chat inside a safety net: if it fails, the presentation stays and only the chat disappears. */
+export function SafeGoldViewChat(props: GoldViewChatProps) {
+  return (
+    <ChatBoundary>
+      <GoldViewChat {...props} />
+    </ChatBoundary>
+  );
 }

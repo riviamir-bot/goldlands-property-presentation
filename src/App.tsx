@@ -1,5 +1,5 @@
 import { BrandLogo } from "./components/BrandLogo";
-import { GoldViewChat } from "./components/GoldViewChat";
+import { SafeGoldViewChat as GoldViewChat } from "./components/GoldViewChat";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Columns3, FileText, Link2, Send } from "lucide-react";
 import { ApartmentDrawer } from "./components/ApartmentDrawer";
