@@ -43,7 +43,7 @@ const projectIcon = L.divIcon({
 });
 
 export function LocationScreen({ project }: { project: Project }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const mapElement = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
@@ -74,13 +74,13 @@ export function LocationScreen({ project }: { project: Project }) {
     if (point.status !== "ready") return undefined;
     const controller = new AbortController();
     setPlaces({ status: "loading" });
-    fetchNearbyPlaces(point.value, controller.signal)
+    fetchNearbyPlaces(point.value, controller.signal, language)
       .then((value) => setPlaces({ status: "ready", value }))
       .catch(() => {
         if (!controller.signal.aborted) setPlaces({ status: "failed" });
       });
     return () => controller.abort();
-  }, [point, retry]);
+  }, [point, retry, language]);
 
   // Create the map once the project is located.
   useEffect(() => {

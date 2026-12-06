@@ -100,3 +100,17 @@ describe("fetchNearbyPlaces", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("place names in the reader's language", () => {
+  const element = (tags: Record<string, string>) => ({ elements: [{ type: "node", id: 1, lat: 32.001, lon: 34.001, tags: { amenity: "school", ...tags } }] });
+  const origin = { lat: 32, lon: 34 };
+
+  it("uses the Hebrew, English or French name, falling back to English and then to the local text", () => {
+    const tags = { name: "בית ספר", "name:en": "School A", "name:fr": "École A" };
+    expect(parseOverpass(element(tags), origin, { lang: "he" })[0].name).toBe("בית ספר");
+    expect(parseOverpass(element(tags), origin, { lang: "en" })[0].name).toBe("School A");
+    expect(parseOverpass(element(tags), origin, { lang: "fr" })[0].name).toBe("École A");
+    expect(parseOverpass(element({ name: "בית ספר", "name:en": "School A" }), origin, { lang: "fr" })[0].name).toBe("School A");
+    expect(parseOverpass(element({ name: "בית ספר" }), origin, { lang: "en" })[0].name).toBe("בית ספר");
+  });
+});
