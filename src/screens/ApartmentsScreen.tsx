@@ -2,6 +2,7 @@ import { Columns3, FileSearch, Star } from "lucide-react";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import { formatNumber, formatPrice } from "../utils/format";
+import { apartmentTypeLabel } from "../utils/apartmentTitle";
 import type { Apartment } from "../types";
 
 export interface ApartmentTableProps {
@@ -49,6 +50,7 @@ export function ApartmentsScreen({
             const isSelected = selection.has(apartment.id);
             const isCompared = compare.includes(apartment.id);
             const compareFull = !isCompared && compare.length >= MAX_COMPARE;
+            const typeLabel = apartmentTypeLabel(t, apartment);
             const hasRooms = Number.isFinite(apartment.rooms) && apartment.rooms > 0;
             const keyFacts: Array<[string, string]> = [[t("field.floor"), String(apartment.floor || "—")]];
             const facts: Array<[string, string]> = [
@@ -62,10 +64,10 @@ export function ApartmentsScreen({
                   onClick={() => onOpenApartment(apartment.id)}
                 >
                   <header className="gv-apt__head">
-                    <h3>{hasRooms ? t("apartment.roomsHeading", { n: apartment.rooms }) : t("apartment.title", { n: apartment.number || "—" })}</h3>
+                    <h3>{typeLabel || (hasRooms ? t("apartment.roomsHeading", { n: apartment.rooms }) : t("apartment.title", { n: apartment.number || "—" }))}</h3>
                     <StatusBadge status={apartment.status} />
                   </header>
-                  {hasRooms && <p className="gv-apt__number">{t("apartment.numbered", { n: apartment.number || "—" })}</p>}
+                  {(hasRooms || typeLabel) && <p className="gv-apt__number">{typeLabel && hasRooms ? `${t("apartment.roomsHeading", { n: apartment.rooms })} · ` : ""}{t("apartment.numbered", { n: apartment.number || "—" })}</p>}
                   <dl className="gv-apt__facts gv-apt__facts--key">
                     {keyFacts.map(([label, value]) => (
                       <div key={label}>

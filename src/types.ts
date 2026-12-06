@@ -225,8 +225,12 @@ export interface ProjectTranslation {
   featureBlocks?: ProjectFeatureBlock[];
 }
 
+export type ApartmentType = "regular" | "garden" | "penthouse" | "duplex";
+
 export interface Apartment {
   id: string;
+  /** Garden, penthouse and duplex lead the apartment title. Missing means a regular apartment. */
+  apartmentType?: ApartmentType;
   projectId: string;
   number: string;
   floor: number;

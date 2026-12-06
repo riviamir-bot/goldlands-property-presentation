@@ -1,5 +1,5 @@
 import { renderCaption } from "./renderCaption.js";
-import type { Apartment, ApartmentStatus, Project, ProjectFile, ProjectFileAssociation, ProjectRenderGroup } from "../../src/types";
+import type { Apartment, ApartmentStatus, ApartmentType, Project, ProjectFile, ProjectFileAssociation, ProjectRenderGroup } from "../../src/types";
 import type {
   MarketingRenderGroupRow,
   MarketingApartmentRow,
@@ -91,6 +91,19 @@ export function mapProjectType(value: string | null): Project["projectType"] {
 /** Bucket that holds apartment plans in the marketing system. */
 export const PLAN_BUCKET = "project-materials";
 
+const TYPE_FROM_TEXT: Array<[RegExp, ApartmentType]> = [
+  [/פנטה[וא]{1,2}[זס]|penthouse/i, "penthouse"],
+  [/דירת\s*גן|garden/i, "garden"],
+  [/דופלקס|duplex/i, "duplex"],
+];
+
+/** The type saved in the marketing system wins; when it is regular, the plan file name may still say garden or penthouse. */
+export function mapApartmentType(stored: string | null | undefined, planFilename?: string | null): ApartmentType {
+  if (stored === "garden" || stored === "penthouse" || stored === "duplex") return stored;
+  const name = planFilename ?? "";
+  return TYPE_FROM_TEXT.find(([pattern]) => pattern.test(name))?.[1] ?? "regular";
+}
+
 export function mapApartment(row: MarketingApartmentRow, urlFor?: SignedUrlLookup): Apartment {
   const status = mapApartmentStatus(row.status);
   const price = status === "sold" ? 0 : numberOrZero(row.price);
@@ -100,6 +113,7 @@ export function mapApartment(row: MarketingApartmentRow, urlFor?: SignedUrlLooku
   return {
     id: row.id,
     projectId: row.project_id,
+    apartmentType: mapApartmentType(row.apartment_type, row.plan_filename),
     number: (row.apartment_number ?? "").trim(),
     floor: numberOrZero(row.floor),
     rooms: numberOrZero(row.rooms),
