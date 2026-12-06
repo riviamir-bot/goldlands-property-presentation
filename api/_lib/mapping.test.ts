@@ -3,6 +3,7 @@ import {
   EXCLUDED_PROJECT_IDS,
   mapApartment,
   mapApartmentStatus,
+  mapApartmentType,
   mapProject,
   mapProjectType,
   pickCurrentDocuments,
@@ -200,5 +201,15 @@ describe("mapping", () => {
     });
     expect(mapApartment({ ...aptRow, plan_storage_path: "p1/x.pdf" }, () => undefined).planAttached).toBe(false);
     expect(mapApartment(aptRow).planAttached).toBe(false);
+  });
+});
+
+describe("mapApartmentType", () => {
+  it("uses the saved type, and falls back to the plan file name", () => {
+    expect(mapApartmentType("garden", null)).toBe("garden");
+    expect(mapApartmentType("regular", "דירת גן 3.pdf")).toBe("garden");
+    expect(mapApartmentType(null, "פנטהאוז 16-17.png")).toBe("penthouse");
+    expect(mapApartmentType("regular", "דירה 5.pdf")).toBe("regular");
+    expect(mapApartmentType(undefined, undefined)).toBe("regular");
   });
 });

@@ -41,6 +41,7 @@ export interface MarketingApartmentRow {
   project_id: string;
   apartment_number: string | null;
   building: string | null;
+  apartment_type?: string | null;
   floor: number | null;
   rooms: number | null;
   area: number | null;
