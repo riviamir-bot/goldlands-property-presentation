@@ -7039,7 +7039,7 @@ body.has-fullscreen-layer {
 .location-live__home {
   position: absolute;
   top: 12px;
-  inset-inline-end: 12px;
+  right: 12px;
   z-index: 500;
   display: inline-flex;
   align-items: center;
