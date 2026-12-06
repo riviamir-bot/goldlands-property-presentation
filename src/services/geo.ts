@@ -97,8 +97,23 @@ interface OverpassElement {
   tags?: Tags;
 }
 
-export function parseOverpass(json: unknown, origin: LatLon, options: { maxPerCategory?: number } = {}): NearbyPlace[] {
+/** A tag in the reader's language, falling back to English (French readers) and then to the local text. */
+export function localizedTag(tags: Tags, key: string, lang: "he" | "en" | "fr" = "he") {
+  const chain = lang === "fr" ? [`${key}:fr`, `${key}:en`, key] : lang === "en" ? [`${key}:en`, key] : [`${key}:he`, key];
+  for (const candidate of chain) {
+    const value = (tags[candidate] ?? "").trim();
+    if (value) return value;
+  }
+  return "";
+}
+
+export function parseOverpass(
+  json: unknown,
+  origin: LatLon,
+  options: { maxPerCategory?: number; lang?: "he" | "en" | "fr" } = {},
+): NearbyPlace[] {
   const maxPerCategory = options.maxPerCategory ?? 6;
+  const lang = options.lang ?? "he";
   const elements = (json as { elements?: unknown } | null)?.elements;
   if (!Array.isArray(elements)) return [];
 
@@ -106,7 +121,7 @@ export function parseOverpass(json: unknown, origin: LatLon, options: { maxPerCa
   for (const element of elements as OverpassElement[]) {
     const tags = element.tags ?? {};
     const category = classifyPlace(tags);
-    const name = (tags["name:he"] || tags.name || "").trim();
+    const name = localizedTag(tags, "name", lang);
     const lat = element.lat ?? element.center?.lat;
     const lon = element.lon ?? element.center?.lon;
     if (!category || !name || typeof lat !== "number" || typeof lon !== "number") continue;
@@ -118,7 +133,7 @@ export function parseOverpass(json: unknown, origin: LatLon, options: { maxPerCa
       category,
       kind: placeKind(tags),
       address: placeAddress(tags),
-      description: (tags["description:he"] || tags.description || "").trim() || undefined,
+      description: localizedTag(tags, "description", lang) || undefined,
       lat,
       lon,
       distance,
@@ -206,8 +221,8 @@ const wait = (ms: number, signal?: AbortSignal) =>
   });
 
 /** Nearby places from OpenStreetMap (Overpass). The free servers are often busy, so each one gets a time limit and the round is repeated once; a good answer is kept on the device for a week. */
-export async function fetchNearbyPlaces(center: LatLon, signal?: AbortSignal): Promise<NearbyPlace[]> {
-  const key = `poi:v2:${center.lat.toFixed(4)},${center.lon.toFixed(4)}`;
+export async function fetchNearbyPlaces(center: LatLon, signal?: AbortSignal, lang: "he" | "en" | "fr" = "he"): Promise<NearbyPlace[]> {
+  const key = `poi:v3:${center.lat.toFixed(4)},${center.lon.toFixed(4)}:${lang}`;
   const cached = readCache<{ at: number; places: NearbyPlace[] }>(safeStorage("local"), key);
   if (cached && Date.now() - cached.at < POI_TTL_MS && cached.places.length > 0) return cached.places;
 
@@ -215,7 +230,7 @@ export async function fetchNearbyPlaces(center: LatLon, signal?: AbortSignal): P
   try {
     const response = await fetch(`/api/nearby-places?lat=${center.lat.toFixed(4)}&lon=${center.lon.toFixed(4)}`, { signal });
     if (response.ok) {
-      const places = parseOverpass(await response.json(), center);
+      const places = parseOverpass(await response.json(), center, { lang });
       if (places.length > 0) {
         writeCache(safeStorage("local"), key, { at: Date.now(), places });
         return places;
@@ -236,7 +251,7 @@ export async function fetchNearbyPlaces(center: LatLon, signal?: AbortSignal): P
       try {
         const response = await fetch(endpoint, { method: "POST", body, signal: timeout.signal });
         if (!response.ok) throw new Error(`overpass ${response.status}`);
-        const places = parseOverpass(await response.json(), center);
+        const places = parseOverpass(await response.json(), center, { lang });
         if (places.length > 0) writeCache(safeStorage("local"), key, { at: Date.now(), places });
         return places;
       } catch (error) {

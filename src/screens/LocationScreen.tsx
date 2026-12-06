@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Bus, Copy, GraduationCap, HeartPulse, Navigation, ShoppingCart, Star, Trees } from "lucide-react";
+import { Bus, Copy, GraduationCap, HeartPulse, LocateFixed, Navigation, ShoppingCart, Star, Trees } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 import {
   fetchNearbyPlaces,
@@ -96,13 +96,13 @@ export function LocationScreen({ project }: { project: Project }) {
     if (point.status !== "ready") return undefined;
     const controller = new AbortController();
     setPlaces({ status: "loading" });
-    fetchNearbyPlaces(point.value, controller.signal)
+    fetchNearbyPlaces(point.value, controller.signal, language)
       .then((value) => setPlaces({ status: "ready", value }))
       .catch(() => {
         if (!controller.signal.aborted) setPlaces({ status: "failed" });
       });
     return () => controller.abort();
-  }, [point, retry]);
+  }, [point, retry, language]);
 
   // Swap the base map when the reader changes language (Hebrew labels vs Latin labels).
   useEffect(() => {
@@ -200,6 +200,19 @@ export function LocationScreen({ project }: { project: Project }) {
     map.flyTo(target, 17, { duration: 0.6 });
   };
 
+  // Back to the project: close any open bubble, clear the selected place and fly to the project point.
+  const backToProject = () => {
+    const map = mapRef.current;
+    if (point.status !== "ready") return;
+    setActiveId(null);
+    if (!map) return;
+    map.closePopup();
+    map.invalidateSize();
+    const rect = mapElement.current?.getBoundingClientRect();
+    if (rect && (rect.top < 0 || rect.bottom > window.innerHeight)) mapElement.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    map.flyTo([point.value.lat, point.value.lon], 16, { duration: 0.6 });
+  };
+
   const copyAddress = () => {
     void navigator.clipboard?.writeText(project.location).then(() => {
       setCopied(true);
@@ -221,6 +234,12 @@ export function LocationScreen({ project }: { project: Project }) {
         {point.status === "loading" && <div className="location-live__state">{t("map.loading")}</div>}
         {point.status === "failed" && <div className="location-live__state">{t("map.failed")}</div>}
         <div ref={mapElement} className="location-live__canvas" />
+        {point.status === "ready" && (
+          <button type="button" className="location-live__home" onClick={backToProject} dir="auto">
+            <LocateFixed size={15} />
+            {t("map.backToProject")}
+          </button>
+        )}
       </div>
 
       <aside className="location-live__panel">
@@ -228,6 +247,10 @@ export function LocationScreen({ project }: { project: Project }) {
           <span className="eyebrow">{t("overview.address")}</span>
           <strong dir="auto">{project.location}</strong>
           <div className="action-row">
+            <button className="mini-button" type="button" onClick={backToProject} disabled={point.status !== "ready"}>
+              <LocateFixed size={15} />
+              {t("map.backToProject")}
+            </button>
             <a className="mini-button" href={directionsUrl} target="_blank" rel="noreferrer">
               <Navigation size={15} />
               {t("map.navigate")}
@@ -307,6 +330,10 @@ export function LocationScreen({ project }: { project: Project }) {
             );
           })}
         </div>
+        <p className="poi-credit">
+          {t("map.placesCredit")}{" "}
+          <a href="https://www.geoapify.com/" target="_blank" rel="noreferrer">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
+        </p>
       </aside>
     </section>
   );
