@@ -1,4 +1,4 @@
-import { GoldViewChat } from "../components/GoldViewChat";
+import { SafeGoldViewChat as GoldViewChat } from "../components/GoldViewChat";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Box, Building2, Car, Images, Info, ListChecks, MapPin } from "lucide-react";
 import { BrandLogo } from "../components/BrandLogo";
