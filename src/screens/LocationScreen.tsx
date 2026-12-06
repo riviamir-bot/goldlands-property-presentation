@@ -3,6 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Bus, Copy, GraduationCap, HeartPulse, LocateFixed, Navigation, ShoppingCart, Star, Trees } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
+import { createLatinBaseLayer } from "../services/basemap";
 import {
   fetchNearbyPlaces,
   geocodeAddress,
@@ -47,6 +48,8 @@ export function LocationScreen({ project }: { project: Project }) {
   const mapElement = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
+  const latinBaseRef = useRef<L.Layer | null>(null);
+  const osmRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef(new Map<string, L.Marker>());
   const [point, setPoint] = useState<LoadState<LatLon>>({ status: "loading" });
   const [places, setPlaces] = useState<LoadState<NearbyPlace[]>>({ status: "loading" });
@@ -82,17 +85,50 @@ export function LocationScreen({ project }: { project: Project }) {
     return () => controller.abort();
   }, [point, retry, language]);
 
+  // English and French readers get a vector base map with Latin labels; Hebrew keeps the local-language tiles.
+  const [mapReady, setMapReady] = useState(0);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || mapReady === 0) return undefined;
+    let cancelled = false;
+    const controller = new AbortController();
+    if (latinBaseRef.current) {
+      map.removeLayer(latinBaseRef.current);
+      latinBaseRef.current = null;
+    }
+    if (language === "he") {
+      if (osmRef.current && !map.hasLayer(osmRef.current)) osmRef.current.addTo(map);
+      return undefined;
+    }
+    createLatinBaseLayer(language, controller.signal)
+      .then((layer) => {
+        if (cancelled || mapRef.current !== map) return;
+        layer.addTo(map);
+        latinBaseRef.current = layer;
+        if (osmRef.current) map.removeLayer(osmRef.current);
+      })
+      .catch(() => {
+        // Keep the OpenStreetMap tiles if the vector map cannot load.
+        if (!cancelled && osmRef.current && !map.hasLayer(osmRef.current)) osmRef.current.addTo(map);
+      });
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [language, mapReady]);
+
   // Create the map once the project is located.
   useEffect(() => {
     if (point.status !== "ready" || !mapElement.current) return undefined;
     const map = L.map(mapElement.current, { zoomControl: true, scrollWheelZoom: true }).setView([point.value.lat, point.value.lon], 16);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    osmRef.current = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       // The site sends no referrer by default; OpenStreetMap blocks tile requests without one.
       // "origin" shares only the site address, never the client link path.
       referrerPolicy: "origin",
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
     }).addTo(map);
+    setMapReady((count) => count + 1);
     L.marker([point.value.lat, point.value.lon], { icon: projectIcon, zIndexOffset: 1000 })
       .addTo(map)
       .bindTooltip(escapeHtml(project.name), { permanent: true, direction: "top", offset: [0, -16], className: "map-project-label" });
@@ -105,6 +141,8 @@ export function LocationScreen({ project }: { project: Project }) {
       window.clearTimeout(resize);
       map.remove();
       mapRef.current = null;
+      osmRef.current = null;
+      latinBaseRef.current = null;
       layerRef.current = null;
       markersRef.current.clear();
     };
