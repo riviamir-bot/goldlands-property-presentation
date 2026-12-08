@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Columns2 } from "lucide-react";
+import { Columns2, Maximize2, Minimize2 } from "lucide-react";
 import { CompareSlider } from "./CompareSlider";
 import { PlanViewer } from "./PlanViewer";
 import { ZoomableImage } from "./ZoomableImage";
+import { useFullscreen } from "../hooks/useFullscreen";
 import { useI18n } from "../i18n/LanguageContext";
 import { translateCaption } from "../i18n/content-terms";
 import type { Apartment, Project } from "../types";
@@ -19,12 +20,14 @@ export function ApartmentMedia({ apartment, project }: { apartment: Apartment; p
   const [tab, setTab] = useState<Tab>(hasPlan ? "plan" : "renders");
   const [index, setIndex] = useState(0);
   const [comparing, setComparing] = useState(false);
+  const { isFullscreen, toggle: toggleFullscreen, exit: exitFullscreen } = useFullscreen();
 
   useEffect(() => {
     setTab(hasPlan ? "plan" : "renders");
     setIndex(0);
     setComparing(false);
-  }, [apartment.id, hasPlan]);
+    exitFullscreen();
+  }, [apartment.id, hasPlan, exitFullscreen]);
 
   if (renders.length === 0) return <PlanViewer apartment={apartment} />;
 
@@ -32,6 +35,7 @@ export function ApartmentMedia({ apartment, project }: { apartment: Apartment; p
   const caption = translateCaption(active.caption, language) || t("gallery.projectRender");
   const canCompare = hasPlan && active.whole;
   const showRenders = tab === "renders" || !hasPlan;
+  const fullscreenLabel = isFullscreen ? t("gallery.exitFullscreen") : t("gallery.fullscreen");
 
   return (
     <div className="apt-media">
@@ -49,13 +53,16 @@ export function ApartmentMedia({ apartment, project }: { apartment: Apartment; p
       {!showRenders ? (
         <PlanViewer apartment={apartment} />
       ) : (
-        <>
+        <div className={isFullscreen ? "apt-media__viewer apt-media__viewer--fullscreen" : "apt-media__viewer"}>
           <div className="apt-media__stage">
             {comparing && canCompare ? (
               <CompareSlider key={active.src} renderSrc={active.src} apartment={apartment} alt={caption} />
             ) : (
               <ZoomableImage key={active.src} src={active.src} alt={caption} />
             )}
+            <button type="button" className="plan-viewer__open" onClick={toggleFullscreen} title={fullscreenLabel} aria-label={fullscreenLabel}>
+              {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+            </button>
           </div>
           <div className="apt-media__caption">
             <span dir="auto">{caption}</span>
@@ -87,7 +94,7 @@ export function ApartmentMedia({ apartment, project }: { apartment: Apartment; p
               ))}
             </ul>
           )}
-        </>
+        </div>
       )}
     </div>
   );
