@@ -10,30 +10,82 @@ export interface ApartmentRender {
 
 const categories = ["exterior", "interior", "lobby", "surroundings"] as const;
 
+const APARTMENT_LABEL = /^דירה\s+\d+$/;
+const TYPE_PATTERNS: Array<[NonNullable<Apartment["apartmentType"]>, RegExp]> = [
+  ["garden", /דיר(?:ת|ות)\s*גן/],
+  ["penthouse", /פנטה[וא]{1,2}[זס]/],
+  ["duplex", /דופלקס/],
+];
+const ROOMS = /(\d+(?:\.5)?)\s*חדרים/;
+
+type ApartmentKey = Pick<Apartment, "number"> & Partial<Pick<Apartment, "apartmentType" | "rooms">>;
+
+const captionParts = (caption: string) => caption.split("·").map((part) => part.trim()).filter(Boolean);
+
+function typeOf(text: string) {
+  return TYPE_PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+}
+
+function roomsOf(text: string) {
+  const match = text.match(ROOMS);
+  return match ? Number(match[1]) : null;
+}
+
 /**
- * The renderings that belong to one apartment: those whose caption names it ("דירה 12" or "דירה 12 · סלון"),
- * and those in a manual group named after it. The whole-apartment rendering comes first.
+ * The renderings that belong to one apartment, in this order:
+ * 1. its own: caption names it ("דירה 12" or "דירה 12 · סלון"), or a manual group named after it.
+ *    The whole-apartment rendering comes first.
+ * 2. renderings of its type, for a garden apartment, penthouse or duplex ("דירת גן", group "פנטהאוז").
+ * 3. for a regular apartment, renderings of apartments with the same number of rooms ("4 חדרים").
+ * A rendering that names a specific apartment is never shown with another apartment.
  */
-export function apartmentRenders(project: Project | undefined, apartment: Pick<Apartment, "number">): ApartmentRender[] {
+export function apartmentRenders(project: Project | undefined, apartment: ApartmentKey): ApartmentRender[] {
   const number = apartment.number?.trim();
   if (!project || !number) return [];
   const label = `דירה ${number}`;
   const known = new Set(categories.flatMap((category) => project.gallery[category] ?? []));
-  const result = new Map<string, ApartmentRender>();
+  const captionOf = (src: string) => project.galleryCaptions?.[src]?.trim() ?? "";
 
-  for (const src of known) {
-    const caption = project.galleryCaptions?.[src]?.trim() ?? "";
-    const [first, ...rest] = caption.split("·").map((part) => part.trim());
-    if (first === label) result.set(src, { src, caption, whole: rest.length === 0 });
-  }
+  // Manual group names per rendering, and renderings pinned to a specific apartment.
+  const groupNames = new Map<string, string[]>();
+  const pinned = new Set<string>();
   for (const group of project.renderGroups ?? []) {
-    if (group.name.trim() !== label) continue;
+    const name = group.name.trim();
     for (const src of group.images) {
-      if (known.has(src) && !result.has(src)) {
-        const caption = project.galleryCaptions?.[src]?.trim() ?? "";
-        result.set(src, { src, caption, whole: caption === label });
-      }
+      if (!known.has(src)) continue;
+      groupNames.set(src, [...(groupNames.get(src) ?? []), name]);
+      if (APARTMENT_LABEL.test(name)) pinned.add(src);
     }
   }
-  return [...result.values()].sort((a, b) => Number(b.whole) - Number(a.whole));
+  for (const src of known) {
+    if (captionParts(captionOf(src)).some((part) => APARTMENT_LABEL.test(part))) pinned.add(src);
+  }
+
+  const own = new Map<string, ApartmentRender>();
+  for (const src of known) {
+    const caption = captionOf(src);
+    const [first, ...rest] = captionParts(caption);
+    if (first === label) own.set(src, { src, caption, whole: rest.length === 0 });
+  }
+  for (const src of known) {
+    if (!own.has(src) && groupNames.get(src)?.includes(label)) {
+      const caption = captionOf(src);
+      own.set(src, { src, caption, whole: caption === label });
+    }
+  }
+
+  const shared: ApartmentRender[] = [];
+  const type = apartment.apartmentType && apartment.apartmentType !== "regular" ? apartment.apartmentType : null;
+  const rooms = Number.isFinite(apartment.rooms) && (apartment.rooms ?? 0) > 0 ? apartment.rooms : null;
+  for (const src of known) {
+    if (own.has(src) || pinned.has(src)) continue;
+    const texts = [captionOf(src), ...(groupNames.get(src) ?? [])];
+    const renderType = texts.map(typeOf).find(Boolean) ?? null;
+    const matches = type
+      ? renderType === type
+      : renderType === null && rooms !== null && texts.some((text) => roomsOf(text) === rooms);
+    if (matches) shared.push({ src, caption: captionOf(src), whole: false });
+  }
+
+  return [...[...own.values()].sort((a, b) => Number(b.whole) - Number(a.whole)), ...shared];
 }
