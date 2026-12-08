@@ -20,6 +20,8 @@ export interface MediaItem {
   fallbackCaption?: string;
   /** False for a plan: no "illustrative only" note. */
   illustrative?: boolean;
+  /** Text shown in the thumbnail instead of the image (a PDF plan has no image to show). */
+  thumbLabel?: string;
 }
 
 interface MediaViewerProps {
@@ -191,11 +193,11 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
               key={item.src}
               className={itemIndex === current ? "gallery-thumb active" : "gallery-thumb"}
               onClick={() => setIndex(itemIndex)}
-              aria-label={translateCaption(item.caption, language) || t("gallery.image", { n: itemIndex + 1 })}
-              title={translateCaption(item.caption, language) || undefined}
+              aria-label={translateCaption(item.caption, language) || item.fallbackCaption || t("gallery.image", { n: itemIndex + 1 })}
+              title={translateCaption(item.caption, language) || item.fallbackCaption || undefined}
               aria-current={itemIndex === current}
             >
-              <img src={item.src} alt="" loading="lazy" />
+              {item.thumbLabel ? <span className="gallery-thumb__label">{item.thumbLabel}</span> : <img src={item.src} alt="" loading="lazy" />}
             </button>
           ))}
         </div>
