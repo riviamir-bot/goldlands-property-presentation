@@ -1622,7 +1622,7 @@ body.gv-has-chat .gv--framed > main {
   /* The window is at most 94vh: leave room for header, tabs, caption, thumbnails and buttons, so nothing needs scrolling. */
   /* The window is at most 94vh: the viewer leaves room for header, tabs, thumbnails and buttons, so nothing needs scrolling. */
   .gv .apartment-drawer__body .apt-media { gap: 12px; }
-  .gv .apartment-drawer__body .apt-media .gallery-frame { height: max(260px, calc(94vh - 400px)); }
+  .gv .apartment-drawer__body .apt-media .gallery-frame { height: max(260px, calc(94vh - 350px)); }
   .gv .apartment-drawer__body .apt-media .gallery-hint { display: none; }
   .gv .apartment-drawer__body .apt-media.gallery-screen--fullscreen .gallery-frame { height: auto; }
 }
