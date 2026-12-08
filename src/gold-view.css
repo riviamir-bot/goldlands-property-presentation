@@ -1619,6 +1619,8 @@ body.gv-has-chat .gv--framed > main {
   .gv .apartment-drawer__body { grid-template-columns: 340px minmax(0, 1fr); overflow: auto; }
   .gv .apartment-drawer__facts { order: -1; }
   .gv .apartment-drawer__body .plan-viewer { height: clamp(460px, 70vh, 860px); }
+  /* The window is at most 94vh: leave room for header, tabs, caption, thumbnails and buttons, so nothing needs scrolling. */
+  .gv .apartment-drawer__body .apt-media__stage { width: 100%; max-height: max(260px, calc(94vh - 430px)); }
 }
 
 /* Rendering vs. 2D plan: a draggable bar reveals the rendering over the plan. */
