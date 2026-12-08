@@ -10,7 +10,7 @@ export interface ApartmentRender {
 
 const categories = ["exterior", "interior", "lobby", "surroundings"] as const;
 
-const APARTMENT_LABEL = /^דירה\s+\d+$/;
+const APARTMENT_LABEL = /^דירה\s+\d+(?:-\d+)?$/;
 const TYPE_PATTERNS: Array<[NonNullable<Apartment["apartmentType"]>, RegExp]> = [
   ["garden", /דיר(?:ת|ות)\s*גן/],
   ["penthouse", /פנטה[וא]{1,2}[זס]/],

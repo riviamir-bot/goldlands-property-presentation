@@ -1,7 +1,7 @@
 import type { Apartment } from "../types";
 
 /** Caption of a whole-apartment rendering is just "דירה 12" (a room or view adds " · סלון" etc.). */
-const WHOLE_APARTMENT = /^דירה\s+(\d+)$/;
+const WHOLE_APARTMENT = /^דירה\s+(\d+(?:-\d+)?)$/;
 
 /** The apartment number a whole-apartment rendering belongs to, or null for any other rendering. */
 export function wholeApartmentNumber(caption: string | undefined) {

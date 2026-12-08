@@ -55,7 +55,7 @@ function part(value: string, language: Language): string {
   const known = term(text, language);
   if (known) return known;
   if (language === "he") return text;
-  const apartment = text.match(/^דירה\s+(\d+)$/);
+  const apartment = text.match(/^דירה\s+(\d+(?:-\d+)?)$/);
   if (apartment) return `${language === "en" ? "Apartment" : "Appartement"} ${apartment[1]}`;
   const floor = text.match(/^קומה\s+(\d+)$/);
   if (floor) return `${language === "en" ? "Floor" : "Étage"} ${floor[1]}`;

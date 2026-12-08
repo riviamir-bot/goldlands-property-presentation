@@ -45,4 +45,12 @@ describe("renderCaption", () => {
     expect(renderCaption("בר יהודה 3 - דירה 4- - 01.jpg", "בר יהודה 3", known)).toBe("");
     expect(renderCaption("בר יהודה 3 - דירה 40 - 03.png", "בר יהודה 3", known)).toBe("דירה 40");
   });
+
+  it("keeps the combined penthouse number and enables whole-apartment comparison", () => {
+    const known = new Set(["16", "17", "16-17"]);
+    const caption = renderCaption("התבור 33 - דירה 16-17 - פנטהאוז - הדמיית דירה שלמה.png", "התבור 33", known);
+    expect(caption).toBe("דירה 16-17");
+    expect(renderCaption("התבור 33 - דירה 16+17 - סלון.png", "התבור 33", known)).toBe("דירה 16-17 · סלון");
+    expect(renderCaption("בן יהודה - דירה 26-01.png", "בן יהודה", new Set(["26"]))).toBe("דירה 26");
+  });
 });

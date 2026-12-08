@@ -7,7 +7,7 @@ export interface GalleryGroup {
 }
 
 /** Text before the first " · " of a caption, when it names the building, a numbered apartment, or an apartment type. */
-const GROUP_CAPTION = /^(הבניין|דירה\s+\d+|דירת\s+.+|פנטהאוז|דופלקס)$/;
+const GROUP_CAPTION = /^(הבניין|דירה\s+\d+(?:-\d+)?|דירת\s+.+|פנטהאוז|דופלקס)$/;
 const APARTMENT_NUMBER = /^דירה\s+(\d+)/;
 const BUILDING = "הבניין";
 

@@ -27,4 +27,13 @@ describe("render-plan", () => {
     expect(clampSplit(37)).toBe(37);
     expect(clampSplit(Number.NaN)).toBe(50);
   });
+
+  it("matches the combined penthouse without using either separate apartment's plan", () => {
+    const combined = apt("16-17");
+    const apartments = [apt("16"), apt("17"), combined];
+    expect(wholeApartmentNumber("דירה 16-17")).toBe("16-17");
+    expect(planApartmentForCaption("דירה 16-17", apartments)).toBe(combined);
+    expect(planApartmentForCaption("דירה 16-17", apartments.slice(0, 2))).toBeNull();
+    expect(wholeApartmentNumber("דירה 16-17 · סלון")).toBeNull();
+  });
 });
