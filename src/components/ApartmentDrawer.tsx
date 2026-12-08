@@ -64,7 +64,7 @@ export function ApartmentDrawer({
         </header>
 
         <div className="apartment-drawer__body">
-          <ApartmentMedia apartment={apartment} project={project} />
+          <ApartmentMedia apartment={apartment} project={project} keyboard />
           <dl className="apartment-drawer__facts">
             {rows.map(([label, value]) => (
               <div key={label}>

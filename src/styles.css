@@ -6948,6 +6948,15 @@ body.has-fullscreen-layer {
   gap: 6px;
 }
 
+/* Full screen: the same layout as the project gallery (column, frame fills the space). */
+.apt-media.gallery-screen--fullscreen {
+  display: flex;
+}
+
+.apt-media.gallery-screen--fullscreen .apt-media__tabs {
+  flex: none;
+}
+
 .apt-media__tabs button {
   padding: 7px 14px;
   border: 1px solid var(--line);
@@ -6969,82 +6978,6 @@ body.has-fullscreen-layer {
 .apt-media__count {
   opacity: 0.7;
   font-size: 0.8rem;
-}
-
-.apt-media__stage {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.25);
-}
-
-.apt-media__viewer {
-  display: grid;
-  gap: 10px;
-}
-
-/* Full screen renderings: fills the window even where the browser full screen API is missing. */
-.apt-media__viewer--fullscreen {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  padding: 12px;
-  background: #000;
-}
-
-.apt-media__viewer--fullscreen .apt-media__stage {
-  flex: 1;
-  min-height: 0;
-  aspect-ratio: auto;
-}
-
-.apt-media__caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-}
-
-.apt-media__caption small {
-  color: var(--muted);
-}
-
-.apt-media__caption .mini-button {
-  margin-inline-start: auto;
-}
-
-.apt-media__thumbs {
-  display: flex;
-  gap: 8px;
-  margin: 0;
-  padding: 0 0 4px;
-  list-style: none;
-  overflow-x: auto;
-}
-
-.apt-media__thumbs button {
-  width: 84px;
-  height: 60px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  overflow: hidden;
-  background: transparent;
-  cursor: pointer;
-}
-
-.apt-media__thumbs button.active {
-  border-color: var(--gold-light, #d6b25e);
-}
-
-.apt-media__thumbs img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .poi-list__retry {
