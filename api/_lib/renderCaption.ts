@@ -46,6 +46,12 @@ function projectStreet(projectName: string) {
 
 /** `knownApartments`: the project's apartment numbers; when given, a number not among them is dropped (usually a typo). */
 export function renderCaption(filename: string, projectName: string, knownApartments?: ReadonlySet<string>): string {
+  // Preserve a combined inventory number before punctuation normalisation.
+  // A numbered view such as "דירה 26-01" is not a combined apartment.
+  const combined = filename.match(/דירה\s*(\d+)\s*[-–—+]\s*(\d+)(?!\d)/);
+  const combinedNumber = combined ? `${combined[1]}-${combined[2]}` : null;
+  const combinedApartment = combinedNumber && knownApartments?.has(combinedNumber) ? combinedNumber : null;
+  const wholeApartment = /הדמי(?:ית|ה)\s+דירה\s+שלמה/.test(filename);
   let text = filename
     .replace(/\.[a-z0-9]{2,5}$/i, "")
     .replace(/\bcopy\b/gi, " ")
@@ -63,7 +69,9 @@ export function renderCaption(filename: string, projectName: string, knownApartm
 
   const parts: string[] = [];
   const apartment = text.match(/דירה\s*(\d+)/);
-  if (apartment && (!knownApartments || knownApartments.has(apartment[1]))) parts.push(`דירה ${apartment[1]}`);
+  if (combinedApartment) parts.push(`דירה ${combinedApartment}`);
+  else if (apartment && (!knownApartments || knownApartments.has(apartment[1]))) parts.push(`דירה ${apartment[1]}`);
+  if (wholeApartment && parts.length > 0) return parts[0];
   const floor = text.match(/קומה\s*(\d+)/);
   if (floor) parts.push(`קומה ${floor[1]}`);
 
