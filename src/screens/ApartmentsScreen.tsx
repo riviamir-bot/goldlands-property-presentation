@@ -1,4 +1,4 @@
-import { Columns3, FileSearch, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import { formatNumber, formatPrice } from "../utils/format";
@@ -19,20 +19,32 @@ type ApartmentsScreenProps = ApartmentTableProps;
 
 export const MAX_COMPARE = 3;
 
+type FloorKey = number | "ground" | "top" | null;
+
 interface FloorGroup {
-  floor: number | null;
+  floor: FloorKey;
   apartments: Apartment[];
 }
 
-/** Groups apartments by floor, lowest floor first; apartments without a valid floor go last. */
+const FLOOR_ORDER = (key: FloorKey) => (key === "ground" ? -1 : key === "top" ? 1e6 : key === null ? 2e6 : key);
+
+/** Ground floor first (floor 0 or a garden apartment), then numbered floors, then a penthouse without a floor, then unknown. */
+function floorKey(apartment: Apartment): FloorKey {
+  const floor = apartment.floor;
+  if (Number.isFinite(floor) && floor > 0) return floor;
+  if (apartment.apartmentType === "garden" || floor === 0) return "ground";
+  if (apartment.apartmentType === "penthouse") return "top";
+  return null;
+}
+
 function groupByFloor(apartments: Apartment[]): FloorGroup[] {
-  const byFloor = new Map<number | null, Apartment[]>();
+  const byFloor = new Map<FloorKey, Apartment[]>();
   for (const apartment of apartments) {
-    const key = Number.isFinite(apartment.floor) && apartment.floor > 0 ? apartment.floor : null;
+    const key = floorKey(apartment);
     byFloor.set(key, [...(byFloor.get(key) ?? []), apartment]);
   }
   return [...byFloor.entries()]
-    .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : a - b))
+    .sort(([a], [b]) => FLOOR_ORDER(a) - FLOOR_ORDER(b))
     .map(([floor, items]) => ({
       floor,
       apartments: [...items].sort((x, y) => String(x.number ?? "").localeCompare(String(y.number ?? ""), undefined, { numeric: true })),
@@ -52,6 +64,8 @@ export function ApartmentsScreen({
   const heading = t("apartments.heading");
   const eyebrow = t("apartments.eyebrow");
   const empty = t("apartments.none");
+  const floorLabel = (floor: FloorKey) =>
+    floor === null ? t("apartments.floorUnknown") : floor === "ground" ? t("apartments.floorGround") : floor === "top" ? t("apartments.floorTop") : t("apartments.floorHeading", { n: floor });
 
   return (
     <section className="gv-apt-section">
@@ -66,16 +80,16 @@ export function ApartmentsScreen({
       {apartments.length > 0 ? (
         groupByFloor(apartments).map((group) => (
         <div key={group.floor ?? "none"} className="gv-apt-floor">
-        <h3 className="gv-apt-floor__title" aria-label={group.floor === null ? t("apartments.floorUnknown") : t("apartments.floorHeading", { n: group.floor })}>
-          <span className="gv-apt-floor__label">{t("field.floor")}</span>
-          <span className="gv-apt-floor__num">{group.floor === null ? "—" : group.floor}</span>
+        <h3 className="gv-apt-floor__title" aria-label={floorLabel(group.floor)}>
+          <span className="gv-apt-floor__label">{typeof group.floor === "number" || group.floor === null ? t("field.floor") : ""}</span>
+          <span className={typeof group.floor === "number" ? "gv-apt-floor__num" : "gv-apt-floor__num gv-apt-floor__num--word"}>
+            {group.floor === null ? "—" : group.floor === "ground" ? t("apartments.floorGround") : group.floor === "top" ? t("apartments.floorTop") : group.floor}
+          </span>
         </h3>
         <ul className={`gv-apt-list gv-apt-list--available`}>
           {group.apartments.map((apartment) => {
             const isSold = apartment.status === "sold";
             const isSelected = selection.has(apartment.id);
-            const isCompared = compare.includes(apartment.id);
-            const compareFull = !isCompared && compare.length >= MAX_COMPARE;
             const typeLabel = apartmentTypeLabel(t, apartment);
             const hasRooms = Number.isFinite(apartment.rooms) && apartment.rooms > 0;
             const facts: Array<[string, string]> = [
@@ -103,11 +117,6 @@ export function ApartmentsScreen({
                   </dl>
                   {showPrices && <p className="gv-apt__price">{isSold ? "—" : formatPrice(apartment.price, language)}</p>}
                   <footer className="gv-apt__actions">
-                    {apartment.planUrl && (
-                      <span className="gv-apt__plan">
-                        <FileSearch size={16} aria-hidden="true" /> {t("field.plan")}
-                      </span>
-                    )}
                     {!isSold && (
                       <button
                         type="button"
@@ -123,20 +132,6 @@ export function ApartmentsScreen({
                         <Star size={18} fill={isSelected ? "currentColor" : "none"} />
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className={isCompared ? "row-icon active" : "row-icon"}
-                      aria-pressed={isCompared}
-                      disabled={compareFull}
-                      aria-label={t("apartment.compare")}
-                      title={compareFull ? t("compare.limit") : t("apartment.compare")}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onToggleCompare(apartment.id);
-                      }}
-                    >
-                      <Columns3 size={18} />
-                    </button>
                   </footer>
                 </article>
               </li>

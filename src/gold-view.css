@@ -1470,6 +1470,12 @@ html[dir="rtl"] .gv .location-live__panel {
   opacity: 1;
 }
 
+.gv-apt-floor__num--word {
+  font-size: 0.85rem;
+  text-align: center;
+  line-height: 1.2;
+}
+
 @media (max-width: 560px) {
   .gv-apt-section .gv-apt-floor {
     grid-template-columns: 52px minmax(0, 1fr);
