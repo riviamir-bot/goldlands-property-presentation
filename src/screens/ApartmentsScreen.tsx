@@ -24,7 +24,7 @@ interface FloorGroup {
   apartments: Apartment[];
 }
 
-/** Groups apartments by floor (ascending); apartments without a valid floor go last. */
+/** Groups apartments by floor, top floor first like a building; apartments without a valid floor go last. */
 function groupByFloor(apartments: Apartment[]): FloorGroup[] {
   const byFloor = new Map<number | null, Apartment[]>();
   for (const apartment of apartments) {
@@ -32,7 +32,7 @@ function groupByFloor(apartments: Apartment[]): FloorGroup[] {
     byFloor.set(key, [...(byFloor.get(key) ?? []), apartment]);
   }
   return [...byFloor.entries()]
-    .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : a - b))
+    .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : b - a))
     .map(([floor, items]) => ({
       floor,
       apartments: [...items].sort((x, y) => String(x.number ?? "").localeCompare(String(y.number ?? ""), undefined, { numeric: true })),
@@ -66,8 +66,9 @@ export function ApartmentsScreen({
       {apartments.length > 0 ? (
         groupByFloor(apartments).map((group) => (
         <div key={group.floor ?? "none"} className="gv-apt-floor">
-        <h3 className="gv-apt-floor__title">
-          {group.floor === null ? t("apartments.floorUnknown") : t("apartments.floorHeading", { n: group.floor })}
+        <h3 className="gv-apt-floor__title" aria-label={group.floor === null ? t("apartments.floorUnknown") : t("apartments.floorHeading", { n: group.floor })}>
+          <span className="gv-apt-floor__label">{t("field.floor")}</span>
+          <span className="gv-apt-floor__num">{group.floor === null ? "—" : group.floor}</span>
         </h3>
         <ul className={`gv-apt-list gv-apt-list--available`}>
           {group.apartments.map((apartment) => {
