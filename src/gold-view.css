@@ -1369,47 +1369,71 @@ html[dir="rtl"] .gv .location-live__panel {
 }
 
 .gv-apt-section .gv-apt-floor .gv-apt-item {
-  flex: 0 0 168px;
+  flex: 0 0 min(380px, 88%);
   scroll-snap-align: start;
 }
 
+/* Long, low strip: title and price on top, details underneath, actions on the side */
 .gv-apt-section .gv-apt-floor .gv-apt {
-  gap: 6px;
-  padding: 10px 12px;
-  border-radius: 14px;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  grid-template-areas:
+    "head price actions"
+    "number facts actions";
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  padding: 8px 12px;
+  border-radius: 12px;
 }
 
 .gv-apt-section .gv-apt-floor .gv-apt__head {
-  gap: 6px;
+  grid-area: head;
+  justify-content: flex-start;
+  gap: 8px;
 }
 
 .gv-apt-section .gv-apt-floor .gv-apt__head h3,
 .gv-apt-section .gv-apt-floor .gv-apt__number {
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .gv-apt-section .gv-apt-floor .gv-apt__number {
-  margin: -2px 0 0;
+  grid-area: number;
+  margin: 0;
 }
 
 .gv-apt-section .gv-apt-floor .gv-apt__facts {
-  grid-template-columns: 1fr;
-  gap: 2px;
+  grid-area: facts;
+  grid-template-columns: auto auto;
+  gap: 10px;
+  justify-self: end;
 }
 
 .gv-apt-section .gv-apt-floor .gv-apt__facts div {
   flex-direction: row;
-  gap: 6px;
-  font-size: 0.82rem;
+  gap: 4px;
+  font-size: 0.78rem;
 }
 
 .gv-apt-section .gv-apt-floor .gv-apt__price {
+  grid-area: price;
+  justify-self: end;
   font-size: 1rem;
 }
 
 .gv-apt-section .gv-apt-floor .gv-apt__actions {
+  grid-area: actions;
+  margin: 0;
+  padding: 0 0 0 0;
+  padding-inline-start: 10px;
+  border-top: 0;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.12);
   gap: 4px;
-  padding-top: 6px;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt__plan {
+  font-size: 0.78rem;
 }
 
 @media (max-width: 560px) {
