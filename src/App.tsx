@@ -157,6 +157,7 @@ export default function App() {
     onOpenApartment: setOpenApartmentId,
     onToggleSelection: meeting.toggleSelection,
     onToggleCompare: meeting.toggleCompare,
+    onOpenCompare: () => setIsCompareOpen(true),
   };
 
   const summary = projectSummary(selectedProject, t, language);

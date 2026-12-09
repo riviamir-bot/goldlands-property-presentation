@@ -1325,6 +1325,167 @@ html[dir="rtl"] .gv .location-live__panel {
   gap: 8px;
 }
 
+/* Building-style rows: one row per floor, top floor first */
+.gv-apt-section .gv-apt-floor {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--gv-glass-line);
+}
+
+.gv-apt-floor__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 0;
+  border-radius: 14px;
+  background: var(--gv-sheen);
+  border: 1px solid var(--gv-glass-line);
+}
+
+.gv-apt-floor__label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.gv-apt-floor__num {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt-list {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x proximity;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt-item {
+  flex: 0 0 min(440px, 92%);
+  scroll-snap-align: start;
+}
+
+/* Long, low strip: title and price on top, details underneath, actions on the side */
+.gv-apt-section .gv-apt-floor .gv-apt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "head price actions"
+    "number facts actions";
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt__head {
+  grid-area: head;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt__head h3,
+.gv-apt-section .gv-apt-floor .gv-apt__number {
+  font-size: 1rem;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt__number {
+  grid-area: number;
+  margin: 0;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt__facts {
+  grid-area: facts;
+  grid-template-columns: auto auto;
+  gap: 10px;
+  justify-self: end;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt__facts div {
+  flex-direction: row;
+  gap: 4px;
+  font-size: 0.78rem;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt__price {
+  grid-area: price;
+  justify-self: end;
+  font-size: 1rem;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt__actions {
+  grid-area: actions;
+  margin: 0;
+  padding: 0 0 0 0;
+  padding-inline-start: 10px;
+  border-top: 0;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.12);
+  gap: 4px;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt__plan {
+  font-size: 0.78rem;
+}
+
+.gv-apt-section .gv-apt-floor .gv-apt__head h3,
+.gv-apt-section .gv-apt-floor .gv-apt__number,
+.gv-apt-section .gv-apt-floor .gv-apt__facts div,
+.gv-apt-section .gv-apt-floor .gv-apt__price,
+.gv-apt-section .gv-apt-floor .gv-apt__plan {
+  white-space: nowrap;
+}
+
+/* Hovering a floor lights it up so the floors read clearly */
+.gv-apt-section .gv-apt-floor {
+  border-radius: 14px;
+  transition: background-color 0.15s ease;
+}
+
+.gv-apt-floor__title {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.gv-apt-section .gv-apt-floor:hover {
+  background: rgba(200, 165, 90, 0.08);
+}
+
+.gv-apt-section .gv-apt-floor:hover .gv-apt-floor__title {
+  background: var(--gv-gold);
+  border-color: var(--gv-gold);
+  color: #1b1b1b;
+}
+
+.gv-apt-section .gv-apt-floor:hover .gv-apt-floor__label,
+.gv-apt-section .gv-apt-floor:hover .gv-apt-floor__num {
+  color: #1b1b1b;
+  opacity: 1;
+}
+
+.gv-apt-floor__num--word {
+  font-size: 0.85rem;
+  text-align: center;
+  line-height: 1.2;
+}
+
+@media (max-width: 560px) {
+  .gv-apt-section .gv-apt-floor {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .gv-apt-floor__num {
+    font-size: 1.3rem;
+  }
+}
+
 .gv-apt-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -1727,4 +1888,37 @@ body.gv-has-chat .gv--framed > main {
   width: auto;
   padding-inline: 12px;
   font-size: 0.85rem;
+}
+
+/* Sold apartments: everything grey and semi-transparent, no red badge */
+.gv .gv-apt--sold {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.gv .gv-apt--sold .status-badge--sold {
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Always-visible bar once apartments are marked for comparison */
+.gv-apt-comparebar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--gv-gold);
+  border-radius: 14px;
+  background: rgba(30, 30, 32, 0.92);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.gv-apt-comparebar__text {
+  font-weight: 600;
 }
