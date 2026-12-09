@@ -1900,3 +1900,25 @@ body.gv-has-chat .gv--framed > main {
   color: rgba(255, 255, 255, 0.75);
   background: rgba(255, 255, 255, 0.14);
 }
+
+/* Always-visible bar once apartments are marked for comparison */
+.gv-apt-comparebar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--gv-gold);
+  border-radius: 14px;
+  background: rgba(30, 30, 32, 0.92);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.gv-apt-comparebar__text {
+  font-weight: 600;
+}

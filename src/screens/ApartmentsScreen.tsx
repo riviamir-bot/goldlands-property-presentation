@@ -77,17 +77,6 @@ export function ApartmentsScreen({
           <h2>{heading}</h2>
         </div>
         <div className="gv-apt-head__tools">
-          {compare.length > 0 && (
-            <button
-              type="button"
-              className="gv-meeting-bar__button gv-meeting-bar__button--primary"
-              onClick={() => (compare.length > 1 ? onOpenCompare() : undefined)}
-              title={compare.length > 1 ? undefined : t("apartments.comparePickMore")}
-            >
-              <Columns3 size={16} aria-hidden="true" />
-              <span>{compare.length > 1 ? t("compare.button", { count: compare.length }) : t("apartments.comparePickMore")}</span>
-            </button>
-          )}
           <span className="count-pill">{t("count.apartments", { count: apartments.length })}</span>
         </div>
       </div>
@@ -174,6 +163,19 @@ export function ApartmentsScreen({
       ) : (
         <div className="empty-state compact-empty-state">
           <h3>{empty}</h3>
+        </div>
+      )}
+      {compare.length > 0 && (
+        <div className="gv-apt-comparebar" role="region" aria-label={t("compare.title")}>
+          <span className="gv-apt-comparebar__text">
+            {compare.length > 1 ? t("compare.selected", { count: compare.length }) : t("apartments.comparePickMore")}
+          </span>
+          {compare.length > 1 && (
+            <button type="button" className="gv-meeting-bar__button gv-meeting-bar__button--primary" onClick={onOpenCompare}>
+              <Columns3 size={16} aria-hidden="true" />
+              <span>{t("compare.button", { count: compare.length })}</span>
+            </button>
+          )}
         </div>
       )}
     </section>
