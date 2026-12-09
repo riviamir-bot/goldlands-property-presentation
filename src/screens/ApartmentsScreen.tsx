@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { Columns3, Star } from "lucide-react";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import { formatNumber, formatPrice } from "../utils/format";
@@ -13,6 +13,7 @@ export interface ApartmentTableProps {
   onOpenApartment: (apartmentId: string) => void;
   onToggleSelection: (apartmentId: string) => void;
   onToggleCompare: (apartmentId: string) => void;
+  onOpenCompare: () => void;
 }
 
 type ApartmentsScreenProps = ApartmentTableProps;
@@ -59,6 +60,7 @@ export function ApartmentsScreen({
   onOpenApartment,
   onToggleSelection,
   onToggleCompare,
+  onOpenCompare,
 }: ApartmentsScreenProps) {
   const { t, language } = useI18n();
   const heading = t("apartments.heading");
@@ -74,7 +76,20 @@ export function ApartmentsScreen({
           <span className="eyebrow">{eyebrow}</span>
           <h2>{heading}</h2>
         </div>
-        <span className="count-pill">{t("count.apartments", { count: apartments.length })}</span>
+        <div className="gv-apt-head__tools">
+          {compare.length > 0 && (
+            <button
+              type="button"
+              className="gv-meeting-bar__button gv-meeting-bar__button--primary"
+              onClick={() => (compare.length > 1 ? onOpenCompare() : undefined)}
+              title={compare.length > 1 ? undefined : t("apartments.comparePickMore")}
+            >
+              <Columns3 size={16} aria-hidden="true" />
+              <span>{compare.length > 1 ? t("compare.button", { count: compare.length }) : t("apartments.comparePickMore")}</span>
+            </button>
+          )}
+          <span className="count-pill">{t("count.apartments", { count: apartments.length })}</span>
+        </div>
       </div>
 
       {apartments.length > 0 ? (
@@ -90,6 +105,8 @@ export function ApartmentsScreen({
           {group.apartments.map((apartment) => {
             const isSold = apartment.status === "sold";
             const isSelected = selection.has(apartment.id);
+            const isCompared = compare.includes(apartment.id);
+            const compareFull = !isCompared && compare.length >= MAX_COMPARE;
             const typeLabel = apartmentTypeLabel(t, apartment);
             const hasRooms = Number.isFinite(apartment.rooms) && apartment.rooms > 0;
             const facts: Array<[string, string]> = [
@@ -132,6 +149,20 @@ export function ApartmentsScreen({
                         <Star size={18} fill={isSelected ? "currentColor" : "none"} />
                       </button>
                     )}
+                    <button
+                      type="button"
+                      className={isCompared ? "row-icon active" : "row-icon"}
+                      aria-pressed={isCompared}
+                      disabled={compareFull}
+                      aria-label={t("apartment.compare")}
+                      title={compareFull ? t("compare.limit") : t("apartment.compare")}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onToggleCompare(apartment.id);
+                      }}
+                    >
+                      <Columns3 size={18} />
+                    </button>
                   </footer>
                 </article>
               </li>

@@ -26,7 +26,7 @@ export function CompareDialog({ apartments, showPrices, onClear, onClose }: Comp
   }, [onClose]);
 
   const rows: Array<[string, (apartment: Apartment) => React.ReactNode]> = [
-    [t("field.floor"), (a) => a.floor],
+    [t("field.floor"), (a) => (a.floor > 0 ? a.floor : a.apartmentType === "garden" || a.floor === 0 ? t("apartments.floorGround") : "—")],
     [t("field.rooms"), (a) => formatNumber(a.rooms)],
     [t("field.area"), (a) => formatNumber(a.apartmentArea, t("unit.sqm"))],
     [t("field.balcony"), (a) => formatNumber(a.balconyArea, t("unit.sqm"))],
