@@ -19,6 +19,26 @@ type ApartmentsScreenProps = ApartmentTableProps;
 
 export const MAX_COMPARE = 3;
 
+interface FloorGroup {
+  floor: number | null;
+  apartments: Apartment[];
+}
+
+/** Groups apartments by floor (ascending); apartments without a valid floor go last. */
+function groupByFloor(apartments: Apartment[]): FloorGroup[] {
+  const byFloor = new Map<number | null, Apartment[]>();
+  for (const apartment of apartments) {
+    const key = Number.isFinite(apartment.floor) && apartment.floor > 0 ? apartment.floor : null;
+    byFloor.set(key, [...(byFloor.get(key) ?? []), apartment]);
+  }
+  return [...byFloor.entries()]
+    .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : a - b))
+    .map(([floor, items]) => ({
+      floor,
+      apartments: [...items].sort((x, y) => String(x.number ?? "").localeCompare(String(y.number ?? ""), undefined, { numeric: true })),
+    }));
+}
+
 export function ApartmentsScreen({
   apartments,
   showPrices,
@@ -44,8 +64,13 @@ export function ApartmentsScreen({
       </div>
 
       {apartments.length > 0 ? (
+        groupByFloor(apartments).map((group) => (
+        <div key={group.floor ?? "none"} className="gv-apt-floor">
+        <h3 className="gv-apt-floor__title">
+          {group.floor === null ? t("apartments.floorUnknown") : t("apartments.floorHeading", { n: group.floor })}
+        </h3>
         <ul className={`gv-apt-list gv-apt-list--available`}>
-          {apartments.map((apartment) => {
+          {group.apartments.map((apartment) => {
             const isSold = apartment.status === "sold";
             const isSelected = selection.has(apartment.id);
             const isCompared = compare.includes(apartment.id);
@@ -126,6 +151,8 @@ export function ApartmentsScreen({
             );
           })}
         </ul>
+        </div>
+        ))
       ) : (
         <div className="empty-state compact-empty-state">
           <h3>{empty}</h3>

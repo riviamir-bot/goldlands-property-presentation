@@ -1325,6 +1325,23 @@ html[dir="rtl"] .gv .location-live__panel {
   gap: 8px;
 }
 
+.gv-apt-floor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gv-apt-floor + .gv-apt-floor {
+  margin-top: 8px;
+}
+
+.gv-apt-floor__title {
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--gv-glass-line);
+  font-size: 1.05rem;
+}
+
 .gv-apt-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
