@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { Apartment, Project } from "../../src/types";
 import type { ShareLinkRow, ShareScope } from "./types.js";
 import { authenticate, renderObject, SIGNED_URL_TTL_SECONDS, type MarketingData } from "./loadPresentation.js";
-import { mapApartment, mapProject, PLAN_BUCKET } from "./mapping.js";
+import { isClientVisibleApartment, mapApartment, mapProject, PLAN_BUCKET } from "./mapping.js";
 import { applyProjectContent } from "./projectContent.js";
 import { applyVisibility, buildSharedDetails, documentLinks, hiddenTopics, needsDocuments } from "./visibility.js";
 import { EXCLUDED_PROJECT_IDS } from "./mapping.js";
@@ -112,7 +112,7 @@ export async function createShareLink(
 
   const offered = new Set(
     (await data.listApartments([request.projectId]))
-      .filter((row) => !row.deleted_at && row.project_id === request.projectId && mapApartment(row).status !== "sold" && mapApartment(row).status !== "notMarketing")
+      .filter((row) => isClientVisibleApartment(row) && row.project_id === request.projectId && mapApartment(row).status !== "sold" && mapApartment(row).status !== "notMarketing")
       .map((row) => row.id),
   );
   if (!request.apartmentIds.every((id) => offered.has(id))) return fail(400, "חלק מהדירות שנבחרו אינן זמינות עוד. רעננו ונסו שוב.");
@@ -241,7 +241,7 @@ export async function loadSharedPresentation(
   // Apartments hidden from the client view in the marketing system are not shown on links either.
   const activeRows = hidden.has("apartments")
     ? []
-    : apartmentRows.filter((row) => !row.deleted_at && row.project_id === project.id);
+    : apartmentRows.filter((row) => isClientVisibleApartment(row) && row.project_id === project.id);
   // A link with no chosen apartments is a project link: it shows every apartment still on the market, as of now.
   const selectedRows =
     link.apartment_ids.length === 0

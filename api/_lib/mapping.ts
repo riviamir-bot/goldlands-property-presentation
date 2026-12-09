@@ -104,6 +104,11 @@ export function mapApartmentType(stored: string | null | undefined, planFilename
   return TYPE_FROM_TEXT.find(([pattern]) => pattern.test(name))?.[1] ?? "regular";
 }
 
+/** Apartments flagged hidden_from_clients stay in the marketing system but never reach clients. */
+export function isClientVisibleApartment(row: { deleted_at?: string | null; hidden_from_clients?: boolean | null }) {
+  return !row.deleted_at && row.hidden_from_clients !== true;
+}
+
 export function mapApartment(row: MarketingApartmentRow, urlFor?: SignedUrlLookup): Apartment {
   const status = mapApartmentStatus(row.status);
   const price = status === "sold" ? 0 : numberOrZero(row.price);

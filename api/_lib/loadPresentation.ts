@@ -1,6 +1,6 @@
 import type { Apartment, Project } from "../../src/types";
 import { resolveUser, type MarketingReader, type PresentationUser, type ProjectScope } from "./access.js";
-import { EXCLUDED_PROJECT_IDS, mapApartment, mapProject, PLAN_BUCKET } from "./mapping.js";
+import { EXCLUDED_PROJECT_IDS, isClientVisibleApartment, mapApartment, mapProject, PLAN_BUCKET } from "./mapping.js";
 import { applyProjectContent, mapTranslations } from "./projectContent.js";
 import { applyVisibility, buildSharedDetails, documentLinks, hiddenTopics } from "./visibility.js";
 import type {
@@ -162,7 +162,7 @@ export async function loadPresentation(data: MarketingData, bearer: string | und
   const hiddenByProject = new Map(projectRows.map((row) => [row.id, hiddenTopics(row.presentation_hidden_topics)]));
   const shownByProject = new Map(projectRows.map((row) => [row.id, hiddenTopics(row.presentation_shown_topics)]));
   const apartmentRows = apartmentRowsRaw
-    .filter((row) => !row.deleted_at && inScope.has(row.project_id))
+    .filter((row) => isClientVisibleApartment(row) && inScope.has(row.project_id))
     .filter((row) => !hiddenByProject.get(row.project_id)?.has("apartments"))
     .sort(compareApartments);
 
