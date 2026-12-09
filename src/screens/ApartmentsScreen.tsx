@@ -24,7 +24,7 @@ interface FloorGroup {
   apartments: Apartment[];
 }
 
-/** Groups apartments by floor, top floor first like a building; apartments without a valid floor go last. */
+/** Groups apartments by floor, lowest floor first; apartments without a valid floor go last. */
 function groupByFloor(apartments: Apartment[]): FloorGroup[] {
   const byFloor = new Map<number | null, Apartment[]>();
   for (const apartment of apartments) {
@@ -32,7 +32,7 @@ function groupByFloor(apartments: Apartment[]): FloorGroup[] {
     byFloor.set(key, [...(byFloor.get(key) ?? []), apartment]);
   }
   return [...byFloor.entries()]
-    .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : b - a))
+    .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : a - b))
     .map(([floor, items]) => ({
       floor,
       apartments: [...items].sort((x, y) => String(x.number ?? "").localeCompare(String(y.number ?? ""), undefined, { numeric: true })),
