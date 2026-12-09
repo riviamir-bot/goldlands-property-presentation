@@ -39,6 +39,7 @@ const allApartments = [
   apartment("a2", "p1", 1, "10"),
   apartment("a4", "p2", 1, "1"),
   apartment("a-del", "p1", 1, "1", { deleted_at: "2026-01-01" }),
+  apartment("a-hid", "p1", 1, "16", { hidden_from_clients: true }),
 ];
 
 function fake(options: {
@@ -122,6 +123,12 @@ describe("loadPresentation", () => {
     expect(ids).not.toContain("gone");
     expect(ids).not.toContain(EXCLUDED_PROJECT_IDS[0]);
     expect(res.body.apartments.map((a) => a.id)).not.toContain("a-del");
+  });
+
+  it("drops apartments flagged hidden_from_clients", async () => {
+    const res = await loadPresentation(fake(), "Bearer x");
+    if (res.status !== 200) throw new Error("expected 200");
+    expect(res.body.apartments.map((a) => a.id)).not.toContain("a-hid");
   });
 
   it("drops projects hidden from the client presentation in the marketing system", async () => {
