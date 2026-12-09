@@ -78,7 +78,6 @@ export function ApartmentsScreen({
             const compareFull = !isCompared && compare.length >= MAX_COMPARE;
             const typeLabel = apartmentTypeLabel(t, apartment);
             const hasRooms = Number.isFinite(apartment.rooms) && apartment.rooms > 0;
-            const keyFacts: Array<[string, string]> = [[t("field.floor"), String(apartment.floor || "—")]];
             const facts: Array<[string, string]> = [
               [t("field.area"), formatNumber(apartment.apartmentArea, t("unit.sqm"))],
               [t("field.balcony"), formatNumber(apartment.balconyArea, t("unit.sqm"))],
@@ -94,14 +93,6 @@ export function ApartmentsScreen({
                     <StatusBadge status={apartment.status} />
                   </header>
                   {(hasRooms || typeLabel) && <p className="gv-apt__number">{typeLabel && hasRooms ? `${t("apartment.roomsHeading", { n: apartment.rooms })} · ` : ""}{t("apartment.numbered", { n: apartment.number || "—" })}</p>}
-                  <dl className="gv-apt__facts gv-apt__facts--key">
-                    {keyFacts.map(([label, value]) => (
-                      <div key={label}>
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
                   <dl className="gv-apt__facts">
                     {facts.map(([label, value]) => (
                       <div key={label}>
