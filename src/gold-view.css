@@ -1361,16 +1361,12 @@ html[dir="rtl"] .gv .location-live__panel {
 
 .gv-apt-section .gv-apt-floor .gv-apt-list {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  scroll-snap-type: x proximity;
 }
 
 .gv-apt-section .gv-apt-floor .gv-apt-item {
-  flex: 0 0 min(440px, 92%);
-  scroll-snap-align: start;
+  flex: 0 0 min(440px, 100%);
 }
 
 /* Long, low strip: title and price on top, details underneath, actions on the side */
