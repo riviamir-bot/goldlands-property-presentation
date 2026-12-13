@@ -125,7 +125,7 @@
 }
 
 .gv {
-  --gv-header-h: 92px;
+  --gv-header-h: 60px;
 }
 
 .gv-header {
@@ -147,7 +147,7 @@
 
 @media (min-width: 720px) {
   .gv {
-    --gv-header-h: 108px;
+    --gv-header-h: 68px;
   }
 
   .gv-header .brand-logo__image--compact {
@@ -155,17 +155,69 @@
   }
 }
 
-.gv-header .gv-project-name {
-  color: #ffffff;
+/* Project banner: logo beside the title, same width as the page content */
+.gv-banner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(1000px - 32px, 100% - 32px);
+  margin: 0 auto 8px;
+  padding: 8px 14px;
+  border: 1.5px solid #b8944e;
+  border-radius: 18px;
+  background: var(--gv-sheen), var(--gv-glass);
+  box-shadow: var(--gv-edge);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.gv-banner--light {
+  background: linear-gradient(180deg, #fdfaf2, #f4ecdc);
+  color: var(--gv-ink);
+}
+
+.gv-banner__text {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.gv-banner h1 {
+  margin: 0;
+  font-size: 1.15rem;
   font-weight: 700;
+}
+
+.gv-banner p {
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.75;
 }
 
 .gv-project-logo {
   display: block;
-  height: calc(var(--gv-header-h) - 16px);
+  flex: none;
+  height: 64px;
   width: auto;
-  max-width: 60%;
+  max-width: 35%;
   object-fit: contain;
+}
+
+@media (min-width: 720px) {
+  .gv-banner {
+    width: min(1000px - 64px, 100% - 64px);
+  }
+
+  .gv-project-logo {
+    height: 80px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .gv-banner {
+    width: min(1480px - 112px, 100% - 112px);
+  }
 }
 
 .gv-project-name {
@@ -184,29 +236,6 @@
 
 .gv-home__all {
   align-self: flex-start;
-}
-
-.gv-home__title {
-  text-align: center;
-  padding: 12px 16px;
-  border: 1px solid var(--gv-glass-line);
-  border-radius: 18px;
-  background: var(--gv-sheen), var(--gv-glass);
-  box-shadow: var(--gv-edge);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-
-.gv-home__title h1 {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-.gv-home__title p {
-  margin: 0;
-  color: var(--gv-muted);
-  font-size: 0.95rem;
 }
 
 .gv-tiles {
