@@ -309,9 +309,9 @@ export async function loadSharedPresentation(
     .filter((apartment) => apartment.status !== "notMarketing");
 
   const viewedAt = now.toISOString();
-  const lastViewed = link.last_viewed_at ? Date.parse(link.last_viewed_at) : 0;
   if (countView) await data.markShareLinkViewed(link.id, link.view_count + 1, viewedAt);
-  if (countView && now.getTime() - lastViewed >= EVENT_THROTTLE_MS) {
+  // Every client open is kept with its time, for the share links report.
+  if (countView) {
     await data.insertUsageEvent({ projectId: project.id, userId: null, eventType: "share_link_viewed", shareLinkId: link.id });
   }
 

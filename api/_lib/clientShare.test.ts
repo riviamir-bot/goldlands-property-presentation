@@ -195,12 +195,12 @@ describe("loadSharedPresentation", () => {
     expect((await loadSharedPresentation(fake(), "short", now)).status).toBe(404);
   });
 
-  it("counts every view and logs at most one view event per half hour", async () => {
+  it("counts and logs every client view, however close together", async () => {
     const data = fake({ link: { token } });
     await loadSharedPresentation(data, token, now);
     await loadSharedPresentation(data, token, new Date(now.getTime() + 60_000));
     expect(data.links[0].view_count).toBe(2);
-    expect(data.events.filter((event) => event.eventType === "share_link_viewed")).toHaveLength(1);
+    expect(data.events.filter((event) => event.eventType === "share_link_viewed")).toHaveLength(2);
   });
 });
 
