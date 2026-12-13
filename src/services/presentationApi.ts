@@ -63,8 +63,10 @@ export interface ShareLead {
 
 export async function searchShareLeads(token: string, query: string, fetchImpl: typeof fetch = fetch): Promise<ShareLead[]> {
   try {
-    const response = await fetchImpl(`/api/share-links?q=${encodeURIComponent(query)}`, {
-      headers: { Authorization: `Bearer ${token}` },
+    const response = await fetchImpl("/api/share-links", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ search: query }),
       cache: "no-store",
     });
     if (!response.ok) return [];
