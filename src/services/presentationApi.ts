@@ -48,6 +48,42 @@ export interface ShareLinkInput {
   /** Which projects the client may open from the link. "selected" also needs projectIds. */
   scope: "project" | "all" | "selected";
   projectIds?: string[];
+  leadId?: string;
+  clientEmail?: string;
+}
+
+export interface ShareLead {
+  leadId: string;
+  projectId: string;
+  projectName: string;
+  name: string;
+  phone: string;
+  email: string;
+}
+
+export async function searchShareLeads(token: string, query: string, fetchImpl: typeof fetch = fetch): Promise<ShareLead[]> {
+  try {
+    const response = await fetchImpl("/api/share-links", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ search: query }),
+      cache: "no-store",
+    });
+    if (!response.ok) return [];
+    const body = (await response.json()) as { leads?: ShareLead[] };
+    return Array.isArray(body.leads) ? body.leads : [];
+  } catch {
+    return [];
+  }
+}
+
+/** True in a browser where a marketer is signed in: opening a link there is not a client view. */
+function isStaffBrowser() {
+  try {
+    return Boolean(globalThis.localStorage?.getItem("goldlands-presentation-auth"));
+  } catch {
+    return false;
+  }
 }
 
 async function errorMessage(response: Response, fallback: string) {
@@ -79,7 +115,7 @@ export async function fetchSharedPresentation(
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ kind: "ok"; payload: SharedPresentationPayload } | { kind: "expired" } | { kind: "error" }> {
   try {
-    const response = await fetchImpl(`/api/share?token=${encodeURIComponent(shareToken)}`, { cache: "no-store" });
+    const response = await fetchImpl(`/api/share?token=${encodeURIComponent(shareToken)}${isStaffBrowser() ? "&preview=1" : ""}`, { cache: "no-store" });
     if (response.status === 404 || response.status === 410) return { kind: "expired" };
     if (!response.ok) return { kind: "error" };
     return { kind: "ok", payload: (await response.json()) as SharedPresentationPayload };

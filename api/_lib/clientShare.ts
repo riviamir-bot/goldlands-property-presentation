@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Apartment, Project } from "../../src/types";
 import type { ShareLinkRow, ShareScope } from "./types.js";
-import { authenticate, renderObject, SIGNED_URL_TTL_SECONDS, type MarketingData } from "./loadPresentation.js";
+import { authenticate, renderObject, SIGNED_URL_TTL_SECONDS, type LeadMatch, type MarketingData } from "./loadPresentation.js";
 import { isClientVisibleApartment, mapApartment, mapProject, PLAN_BUCKET } from "./mapping.js";
 import { applyProjectContent } from "./projectContent.js";
 import { applyVisibility, buildSharedDetails, documentLinks, hiddenTopics, needsDocuments } from "./visibility.js";
@@ -19,6 +19,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** New links have 12 characters (72 random bits); links sent before have 43, and keep working. */
 const TOKEN = /^(?:[A-Za-z0-9_-]{12}|[A-Za-z0-9_-]{43})$/;
 const MAX_SCOPE_PROJECTS = 20;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_LEAD_RESULTS = 8;
 const SCOPES: readonly ShareScope[] = ["project", "all", "selected"];
 const LANGUAGES = ["he", "en", "fr"] as const;
 type ShareLanguage = (typeof LANGUAGES)[number];
@@ -52,6 +54,9 @@ interface ShareRequest {
   scope: ShareScope;
   /** Extra projects for scope "selected": never the link's own project, no duplicates. */
   scopeProjectIds: string[];
+  /** The lead the marketer picked, and the client email to keep with the link. */
+  leadId: string | null;
+  clientEmail: string | null;
 }
 
 function parseShareRequest(value: unknown): ShareRequest | null {
@@ -73,7 +78,13 @@ function parseShareRequest(value: unknown): ShareRequest | null {
     scopeProjectIds = Array.from(new Set(projectIds as string[])).filter((id) => id !== projectId);
     if (scopeProjectIds.length === 0) return null;
   }
-  return { projectId, apartmentIds: Array.from(new Set(apartmentIds as string[])), showPrices: true, language: language as ShareLanguage, scope: scope as ShareScope, scopeProjectIds };
+  const leadId = input.leadId === undefined || input.leadId === null ? null : input.leadId;
+  if (leadId !== null && (typeof leadId !== "string" || !UUID.test(leadId))) return null;
+  const rawEmail = input.clientEmail === undefined || input.clientEmail === null ? "" : input.clientEmail;
+  if (typeof rawEmail !== "string") return null;
+  const clientEmail = rawEmail.trim().toLowerCase() || null;
+  if (clientEmail && (clientEmail.length > 254 || !EMAIL.test(clientEmail))) return null;
+  return { leadId, clientEmail, projectId, apartmentIds: Array.from(new Set(apartmentIds as string[])), showPrices: true, language: language as ShareLanguage, scope: scope as ShareScope, scopeProjectIds };
 }
 
 /** Creates a client summary link. Only the SHA-256 of the token is stored; the token itself appears once, in the URL. */
@@ -117,6 +128,19 @@ export async function createShareLink(
   );
   if (!request.apartmentIds.every((id) => offered.has(id))) return fail(400, "חלק מהדירות שנבחרו אינן זמינות עוד. רעננו ונסו שוב.");
 
+  // The lead must be one the marketer may see. Without a pick, a single lead with this email is linked by itself.
+  let lead: LeadMatch | null = null;
+  if (request.leadId) {
+    lead = (await data.findLead?.(request.leadId, auth.scope)) ?? null;
+    if (!lead) return fail(400, "הלקוח שנבחר אינו זמין.");
+  } else if (request.clientEmail) {
+    const matches = (await data.searchLeads?.(request.clientEmail, auth.scope, MAX_LEAD_RESULTS)) ?? [];
+    const exact = matches.filter((match) => match.email.toLowerCase() === request.clientEmail);
+    const inProject = exact.filter((match) => match.projectId === request.projectId);
+    lead = inProject.length === 1 ? inProject[0] : exact.length === 1 ? exact[0] : null;
+  }
+  const clientEmail = request.clientEmail ?? (lead?.email.trim().toLowerCase() || null);
+
   const token = newToken();
   const expiresAt = new Date(now.getTime() + SHARE_TTL_DAYS * 86_400_000).toISOString();
   const { id } = await data.insertShareLink({
@@ -129,10 +153,26 @@ export async function createShareLink(
     scope: request.scope,
     scope_project_ids: request.scope === "selected" ? request.scopeProjectIds : [],
     expires_at: expiresAt,
+    // Sent only when known, so links without a client keep working on a database without these columns.
+    ...(lead ? { client_lead_id: lead.leadId, client_name: lead.name.slice(0, 200) } : {}),
+    ...(clientEmail ? { client_email: clientEmail.slice(0, 254) } : {}),
   });
   await data.insertUsageEvent({ projectId: request.projectId, userId: auth.user.id, eventType: "share_link_created", shareLinkId: id });
 
   return { status: 201, body: { url: `${baseUrl}/s/${token}`, expiresAt } };
+}
+
+/** Leads a signed-in marketer may attach to a link, found by name, phone or email. */
+export async function searchShareLeads(
+  data: MarketingData,
+  bearer: string | undefined,
+  query: unknown,
+): Promise<{ status: 200; body: { leads: LeadMatch[] } } | Failure<401 | 403>> {
+  const auth = await authenticate(data, bearer);
+  if (!auth.ok) return fail(auth.status, auth.body.error);
+  const text = typeof query === "string" ? query.trim().slice(0, 80) : "";
+  if (text.length < 2) return { status: 200, body: { leads: [] } };
+  return { status: 200, body: { leads: (await data.searchLeads?.(text, auth.scope, MAX_LEAD_RESULTS)) ?? [] } };
 }
 
 export interface SharedPresentationPayload {
@@ -217,6 +257,8 @@ export async function loadSharedPresentation(
   data: MarketingData,
   token: string,
   now = new Date(),
+  /** False when a signed-in marketer opens the link: it is not a client view. */
+  countView = true,
 ): Promise<{ status: 200; body: SharedPresentationPayload } | Failure<404 | 410>> {
   if (!TOKEN.test(token)) return fail(404, "הקישור לא נמצא.");
   const link = await data.findShareLink(hashToken(token));
@@ -268,8 +310,8 @@ export async function loadSharedPresentation(
 
   const viewedAt = now.toISOString();
   const lastViewed = link.last_viewed_at ? Date.parse(link.last_viewed_at) : 0;
-  await data.markShareLinkViewed(link.id, link.view_count + 1, viewedAt);
-  if (now.getTime() - lastViewed >= EVENT_THROTTLE_MS) {
+  if (countView) await data.markShareLinkViewed(link.id, link.view_count + 1, viewedAt);
+  if (countView && now.getTime() - lastViewed >= EVENT_THROTTLE_MS) {
     await data.insertUsageEvent({ projectId: project.id, userId: null, eventType: "share_link_viewed", shareLinkId: link.id });
   }
 

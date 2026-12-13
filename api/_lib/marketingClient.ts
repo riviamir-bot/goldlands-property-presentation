@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { MarketingData, StorageObjectRef } from "./loadPresentation.js";
+import type { LeadMatch, MarketingData, StorageObjectRef } from "./loadPresentation.js";
+import { leadSearchFilter } from "./leadSearch.js";
 import type { ContactData, ContactInboxRow, ContactProjectRow } from "./contact.js";
 import type { ChatData } from "./chat.js";
 import { cleanSecret } from "./safety.js";
@@ -32,6 +33,22 @@ const VISIBILITY_COLUMN_SETS = [
   "",
 ];
 const DOCUMENT_COLUMNS = "id, project_id, document_type, filename, storage_bucket, storage_path, created_at";
+
+const LEAD_COLUMNS = "id, project_id, clients!inner(full_name, phone, email), projects(name)";
+type LeadRow = {
+  id: string;
+  project_id: string | null;
+  clients: { full_name: string | null; phone: string | null; email: string | null } | null;
+  projects: { name: string | null } | null;
+};
+const toLeadMatch = (row: LeadRow): LeadMatch => ({
+  leadId: row.id,
+  projectId: row.project_id ?? "",
+  projectName: row.projects?.name ?? "",
+  name: row.clients?.full_name ?? "",
+  phone: row.clients?.phone ?? "",
+  email: row.clients?.email ?? "",
+});
 
 export class MarketingConfigurationError extends Error {
   constructor() {
@@ -198,6 +215,23 @@ export function createMarketingData(): MarketingData {
         .gte("created_at", since);
       if (error) throw new Error(error.message);
       return (count ?? 0) > 0;
+    },
+
+    async findLead(leadId, scope) {
+      let query = client.from("leads").select(LEAD_COLUMNS).eq("id", leadId).is("deleted_at", null);
+      if (scope !== null) query = query.in("project_id", scope);
+      const row = unwrap(await query.maybeSingle(), null) as LeadRow | null;
+      return row ? toLeadMatch(row) : null;
+    },
+
+    async searchLeads(text, scope, limit) {
+      if (scope !== null && scope.length === 0) return [];
+      const filter = leadSearchFilter(text);
+      if (!filter) return [];
+      let query = client.from("leads").select(LEAD_COLUMNS).is("deleted_at", null)
+        .or(filter, { referencedTable: "clients" }).order("created_at", { ascending: false }).limit(limit);
+      if (scope !== null) query = query.in("project_id", scope);
+      return (unwrap(await query, []) as unknown as LeadRow[]).map(toLeadMatch);
     },
 
     async insertShareLink(row) {

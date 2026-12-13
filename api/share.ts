@@ -7,5 +7,5 @@ import { createMarketingData } from "./_lib/marketingClient.js";
 export default function handler(request: VercelRequest, response: VercelResponse) {
   response.setHeader("X-Robots-Tag", "noindex, nofollow");
   const token = typeof request.query.token === "string" ? request.query.token : "";
-  return respond(request, response, "GET", "share", () => loadSharedPresentation(createMarketingData(), token));
+  return respond(request, response, "GET", "share", () => loadSharedPresentation(createMarketingData(), token, new Date(), request.query.preview !== "1"));
 }

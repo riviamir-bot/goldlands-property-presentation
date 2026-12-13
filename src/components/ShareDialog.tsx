@@ -3,6 +3,7 @@ import { Check, Copy, MessageCircle, X } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 import { LANGUAGES, translate, type Language } from "../i18n/strings";
 import { createShareLink } from "../services/presentationApi";
+import { ShareClientPicker, type ShareClient } from "./ShareClientPicker";
 import type { Apartment, Project } from "../types";
 import { formatNumber } from "../utils/format";
 import { whatsappUrl } from "../utils/handoff";
@@ -27,6 +28,7 @@ export function ShareDialog({ project, apartments, otherProjects, withToken, onC
   const [phone, setPhone] = useState("");
   const [state, setState] = useState<{ kind: "idle" | "creating" } | { kind: "ready"; url: string } | { kind: "error"; message: string }>({ kind: "idle" });
   const [copied, setCopied] = useState(false);
+  const [client, setClient] = useState<ShareClient>({ query: "", lead: null, email: "" });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -51,7 +53,7 @@ export function ShareDialog({ project, apartments, otherProjects, withToken, onC
     }
     setState({ kind: "creating" });
     const result = await withToken((token) =>
-      createShareLink(token, { projectId: project.id, apartmentIds: apartments.map((a) => a.id), showPrices: true, language: shareLanguage, ...scopeInput.input }),
+      createShareLink(token, { projectId: project.id, apartmentIds: apartments.map((a) => a.id), showPrices: true, language: shareLanguage, leadId: client.lead?.leadId, clientEmail: client.email.trim() || undefined, ...scopeInput.input }),
     );
     if (result?.kind === "ok") setState({ kind: "ready", url: result.url });
     else setState({ kind: "error", message: (result?.kind === "error" && result.message) || t("share.error") });
@@ -125,6 +127,15 @@ export function ShareDialog({ project, apartments, otherProjects, withToken, onC
                   ))}
                 </select>
               </label>
+
+              <ShareClientPicker
+                value={client}
+                withToken={withToken}
+                onChange={(next) => {
+                  setClient(next);
+                  if (next.lead && next.lead !== client.lead && next.lead.phone) setPhone(next.lead.phone);
+                }}
+              />
 
               <label className="share-dialog__field">
                 <span>{t("share.phone")}</span>
