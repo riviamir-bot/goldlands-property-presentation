@@ -1971,3 +1971,39 @@ body.gv-has-chat .gv--framed > main {
 .gv-apt-comparebar__text {
   font-weight: 600;
 }
+
+/* Banner: the title is centred on the whole banner, not on the space left beside the logo */
+@media (min-width: 720px) {
+  .gv .gv-banner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .gv-banner .gv-project-logo {
+    grid-column: 1;
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  .gv-banner .gv-banner__text {
+    grid-column: 2;
+  }
+
+  /* Inside a section the banner is slimmer, leaving the height to the content */
+  .gv--framed > .gv-banner {
+    padding-block: 4px;
+  }
+
+  .gv--framed > .gv-banner .gv-project-logo {
+    height: 56px;
+  }
+
+  /* Renders gallery: the thumbnails stay on screen under the picture, without scrolling */
+  .gv .gv-section-view .gallery-screen:not(.apt-media, .gallery-screen--fullscreen) .gallery-frame {
+    height: clamp(240px, calc(100dvh - 505px), 720px);
+  }
+
+  .gv .gv-section-view .gallery-screen:not(.apt-media, .gallery-screen--fullscreen) .gallery-hint {
+    display: none;
+  }
+}
