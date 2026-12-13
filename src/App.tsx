@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Columns3, FileText, Link2, Send } from "lucide-react";
 import { ApartmentDrawer } from "./components/ApartmentDrawer";
 import { CompareDialog } from "./components/CompareDialog";
-import { GlassBackdrop, GvHeader, SectionBar, TileGrid, type GlassTile } from "./components/GoldViewParts";
+import { GlassBackdrop, GvHeader, ProjectBanner, SectionBar, TileGrid, type GlassTile } from "./components/GoldViewParts";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { ShareDialog } from "./components/ShareDialog";
 import { usePresentationSession, signInMessages } from "./hooks/usePresentationSession";
@@ -194,7 +194,7 @@ export default function App() {
       {chat}
       <div className="gv gv--framed gv--meeting" dir={dir}>
         <GlassBackdrop image={selectedProject.heroImage} dim={Boolean(current)} />
-        <GvHeader project={selectedProject} onBrandClick={() => go("", "")} />
+        <GvHeader project={current ? selectedProject : undefined} onBrandClick={() => go("", "")} />
         {notice}
         {!current ? (
           <main className="gv-home">
@@ -203,6 +203,7 @@ export default function App() {
                 <BackIcon size={20} aria-hidden="true" />
                 {t("gv.allProjects")}
               </button>
+              <ProjectBanner project={selectedProject} />
               <TileGrid label={selectedProject.name} tiles={tiles} onOpen={(id) => go(selectedProjectId, id)} />
             </div>
           </main>

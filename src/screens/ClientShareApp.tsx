@@ -10,6 +10,7 @@ import {
   LegalFooter,
   Panel,
   GvHeader,
+  ProjectBanner,
   SectionBar,
   TileGrid,
  
@@ -227,12 +228,13 @@ export function ClientShareApp({ token }: { token: string }) {
     {chat}
     <div className="gv gv--framed" dir={dir}>
       <GlassBackdrop image={project.heroImage} dim={Boolean(current)} />
-      <GvHeader project={project} />
+      <GvHeader project={current ? project : undefined} />
 
       {!current ? (
         <main className="gv-home">
 
           <div className="gv-home__body">
+            <ProjectBanner project={project} />
             <TileGrid label={project.name} tiles={tiles} />
             <a className="gv-cta" href="#contact">
               <strong>{t("gv.cta.title")}</strong>

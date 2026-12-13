@@ -41,6 +41,7 @@ export function ProjectLogo({ project }: { project: Project }) {
 
 /** Top of every Gold View screen: GOLDLANDS, and under it the project banner (logo and title) that stays on all project pages. */
 export function GvHeader({ project, onBrandClick }: { project?: Project; onBrandClick?: () => void }) {
+  // On the project home screen no project is passed: the banner sits above the tiles there instead.
   return (
     <>
       <header className="gv-header" dir="rtl">
@@ -52,7 +53,7 @@ export function GvHeader({ project, onBrandClick }: { project?: Project; onBrand
   );
 }
 
-function ProjectBanner({ project }: { project: Project }) {
+export function ProjectBanner({ project }: { project: Project }) {
   const { t, language } = useI18n();
   const summary = projectSummary(project, t, language);
   return (
