@@ -173,8 +173,15 @@
 }
 
 .gv-banner--light {
-  background: linear-gradient(180deg, #fdfaf2, #f4ecdc);
+  /* Slightly see-through: champagne on the logo side, fading to ivory */
+  background: linear-gradient(to right, rgba(253, 250, 242, 0.94) 0%, rgba(248, 241, 224, 0.86) 50%, rgba(236, 222, 190, 0.8) 100%);
   color: var(--gv-ink);
+}
+
+/* On the project home screen the banner is part of the lower block, the same width as the tiles */
+.gv-home__body > .gv-banner {
+  width: 100%;
+  margin: 0;
 }
 
 .gv-banner__text {
