@@ -12,7 +12,7 @@ import {
   GvHeader,
   SectionBar,
   TileGrid,
-  projectSummary,
+ 
   type GlassTile,
 } from "../components/GoldViewParts";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
@@ -220,7 +220,6 @@ export function ClientShareApp({ token }: { token: string }) {
   });
   const known = section === "contact" || tiles.some((tile) => tile.id === section);
   const current = known ? section : "";
-  const summary = projectSummary(project, t, language);
   const titleOf = (id: string) => (id === "contact" ? t("gv.contact.title") : (tiles.find((tile) => tile.id === id)?.title ?? ""));
 
   return (
@@ -234,10 +233,6 @@ export function ClientShareApp({ token }: { token: string }) {
         <main className="gv-home">
 
           <div className="gv-home__body">
-            <div className="gv-home__title">
-              <h1 dir="auto">{project.location || project.name}</h1>
-              {summary && <p dir="auto">{summary}</p>}
-            </div>
             <TileGrid label={project.name} tiles={tiles} />
             <a className="gv-cta" href="#contact">
               <strong>{t("gv.cta.title")}</strong>

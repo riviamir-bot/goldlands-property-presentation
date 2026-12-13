@@ -21,20 +21,48 @@ export function factValue(project: Project, label: string) {
   return project.facts?.find((fact) => fact.label.trim() === label)?.value ?? "";
 }
 
+/** Project logos drawn in dark colours get a light banner; logos with white lettering stay on the dark glass. */
+const DARK_LOGO_PROJECTS = new Set([
+  "00d6a62b-e824-4b2a-a841-de2af840c84a",
+  "0ae2e699-4c14-4d88-a0ae-46c7e9768d92",
+  "3888b8cc-3af5-4c63-a84c-d5abe146da6f",
+  "530ad0a3-0419-4b47-8abc-a5be8844a056",
+  "7a50f821-d3b7-4c14-a512-340730023ee2",
+  "bef0becc-dcde-44a9-adc7-a977f6a8de40",
+  "fce2d2e9-cfbb-46a7-be94-f1d6363d596a"
+]);
+
 /** The project's own logo, kept in public/project-logos/<project id>.png. Falls back to the project name. */
 export function ProjectLogo({ project }: { project: Project }) {
   const [failed, setFailed] = useState(false);
-  if (failed) return <span className="gv-project-name">{project.name}</span>;
+  if (failed) return null;
   return <img className="gv-project-logo" src={`/project-logos/${project.id}.png`} alt={project.name} onError={() => setFailed(true)} />;
 }
 
-/** Top bar on every Gold View screen: project logo and GOLDLANDS, each on its own side, in their original colours. */
+/** Top of every Gold View screen: GOLDLANDS, and under it the project banner (logo and title) that stays on all project pages. */
 export function GvHeader({ project, onBrandClick }: { project?: Project; onBrandClick?: () => void }) {
   return (
-    <header className="gv-header" dir="rtl">
-      {project ? <ProjectLogo project={project} /> : <span />}
-      <BrandLogo compact surface="gold" onClick={onBrandClick} />
-    </header>
+    <>
+      <header className="gv-header" dir="rtl">
+        <span />
+        <BrandLogo compact surface="gold" onClick={onBrandClick} />
+      </header>
+      {project && <ProjectBanner project={project} />}
+    </>
+  );
+}
+
+function ProjectBanner({ project }: { project: Project }) {
+  const { t, language } = useI18n();
+  const summary = projectSummary(project, t, language);
+  return (
+    <div className={`gv-banner${DARK_LOGO_PROJECTS.has(project.id) ? " gv-banner--light" : ""}`}>
+      <ProjectLogo key={project.id} project={project} />
+      <div className="gv-banner__text">
+        <h1 dir="auto">{project.location || project.name}</h1>
+        {summary && <p dir="auto">{summary}</p>}
+      </div>
+    </div>
   );
 }
 

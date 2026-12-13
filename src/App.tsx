@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Columns3, FileText, Link2, Send } from "lucide-react";
 import { ApartmentDrawer } from "./components/ApartmentDrawer";
 import { CompareDialog } from "./components/CompareDialog";
-import { GlassBackdrop, GvHeader, SectionBar, TileGrid, projectSummary, type GlassTile } from "./components/GoldViewParts";
+import { GlassBackdrop, GvHeader, SectionBar, TileGrid, type GlassTile } from "./components/GoldViewParts";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { ShareDialog } from "./components/ShareDialog";
 import { usePresentationSession, signInMessages } from "./hooks/usePresentationSession";
@@ -160,7 +160,6 @@ export default function App() {
     onOpenCompare: () => setIsCompareOpen(true),
   };
 
-  const summary = projectSummary(selectedProject, t, language);
   const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
   const current = tiles.some((tile) => tile.id === view) ? view : "";
   const title = tiles.find((tile) => tile.id === current)?.title ?? "";
@@ -204,10 +203,6 @@ export default function App() {
                 <BackIcon size={20} aria-hidden="true" />
                 {t("gv.allProjects")}
               </button>
-              <div className="gv-home__title">
-                <h1 dir="auto">{selectedProject.location || selectedProject.name}</h1>
-                {summary && <p dir="auto">{summary}</p>}
-              </div>
               <TileGrid label={selectedProject.name} tiles={tiles} onOpen={(id) => go(selectedProjectId, id)} />
             </div>
           </main>
