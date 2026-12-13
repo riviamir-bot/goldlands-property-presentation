@@ -2007,3 +2007,11 @@ body.gv-has-chat .gv--framed > main {
     display: none;
   }
 }
+
+/* Computer screens: the project picker is drawn at 75%, so more projects fit at normal browser zoom */
+@media (min-width: 1100px) {
+  .gv-projects__bar,
+  .gv-projects__main {
+    zoom: 0.75;
+  }
+}
