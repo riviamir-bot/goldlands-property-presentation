@@ -33,6 +33,16 @@ export function renderObject(bucket: string, path: string): StorageObjectRef {
   return RESIZABLE_IMAGE.test(path) ? { bucket, path, resizeWidth: RENDER_DISPLAY_WIDTH } : { bucket, path };
 }
 
+/** A lead as offered to the marketer in the share window. */
+export interface LeadMatch {
+  leadId: string;
+  projectId: string;
+  projectName: string;
+  name: string;
+  phone: string;
+  email: string;
+}
+
 export interface MarketingData extends MarketingReader {
   /** Returns the auth user id for a valid access token, otherwise null. */
   verifyToken(token: string): Promise<string | null>;
@@ -50,7 +60,12 @@ export interface MarketingData extends MarketingReader {
   /** The only writes: presentation usage events and client summary links. */
   insertUsageEvent(event: { projectId: string; userId: string | null; eventType: UsageEventType; shareLinkId?: string | null }): Promise<void>;
   hasRecentUsageEvent(input: { userId: string; projectId: string; eventType: UsageEventType; since: string }): Promise<boolean>;
+  findLead?(leadId: string, scope: string[] | null): Promise<LeadMatch | null>;
+  searchLeads?(query: string, scope: string[] | null, limit: number): Promise<LeadMatch[]>;
   insertShareLink(row: {
+    client_lead_id?: string;
+    client_name?: string;
+    client_email?: string;
     token_hash: string;
     project_id: string;
     created_by: string;

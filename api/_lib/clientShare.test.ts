@@ -341,3 +341,44 @@ describe("client discovery follows the link's scope", () => {
     expect(res.status === 200 && res.body.scope).toBe("project");
   });
 });
+
+describe("client attached to a link", () => {
+  const LEAD = "bbbbbbbb-0000-4000-8000-000000000001";
+  const lead = { leadId: LEAD, projectId: PROJECT, projectName: "ערבי נחל", name: "לקוח בדיקה", phone: "0500000000", email: "Client@Example.com" };
+  const withLeads = (matches = [lead]) => {
+    const data = fake();
+    data.findLead = async (id) => matches.find((item) => item.leadId === id) ?? null;
+    data.searchLeads = async () => matches;
+    return data;
+  };
+  const create = (data: Fake, extra: Record<string, unknown>) => createShareLink(data, "Bearer good", body(extra), "https://app.example", now);
+  const saved = (data: Fake) => data.links[0] as unknown as Record<string, unknown>;
+
+  it("keeps the picked lead, its name and email", async () => {
+    const data = withLeads();
+    expect((await create(data, { leadId: LEAD })).status).toBe(201);
+    expect(saved(data)).toMatchObject({ client_lead_id: LEAD, client_name: "לקוח בדיקה", client_email: "client@example.com" });
+  });
+  it("links a typed email to its only lead, and otherwise keeps just the email", async () => {
+    const one = withLeads();
+    await create(one, { clientEmail: "client@example.com" });
+    expect(saved(one).client_lead_id).toBe(LEAD);
+    const two = withLeads([lead, { ...lead, leadId: "bbbbbbbb-0000-4000-8000-000000000002" }]);
+    await create(two, { clientEmail: "client@example.com" });
+    expect(saved(two)).not.toHaveProperty("client_lead_id");
+    expect(saved(two).client_email).toBe("client@example.com");
+  });
+  it("rejects a lead outside the marketer's scope and a bad email, and adds nothing without a client", async () => {
+    expect((await create(withLeads([]), { leadId: LEAD })).status).toBe(400);
+    expect((await create(fake(), { clientEmail: "not-an-email" })).status).toBe(400);
+    const data = fake();
+    await create(data, {});
+    expect(Object.keys(saved(data)).filter((key) => key.startsWith("client_"))).toEqual([]);
+  });
+  it("does not count a marketer's own open", async () => {
+    const data = fake({ link: {} });
+    await loadSharedPresentation(data, "t".repeat(43), now, false);
+    expect(data.links[0].view_count).toBe(0);
+    expect(data.events).toEqual([]);
+  });
+});
