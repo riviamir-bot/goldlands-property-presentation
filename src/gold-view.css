@@ -1369,17 +1369,18 @@ html[dir="rtl"] .gv .location-live__panel {
   flex: 0 0 min(440px, 100%);
 }
 
-/* Long, low strip: title and price on top, details underneath, actions on the side */
+/* Long strip, three lines so nothing collides: title and price, apartment details, areas; actions on the side */
 .gv-apt-section .gv-apt-floor .gv-apt {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas:
     "head price actions"
-    "number facts actions";
+    "number number actions"
+    "facts facts actions";
   align-items: center;
   column-gap: 14px;
-  row-gap: 2px;
-  padding: 8px 12px;
+  row-gap: 4px;
+  padding: 10px 12px;
   border-radius: 12px;
 }
 
@@ -1402,8 +1403,8 @@ html[dir="rtl"] .gv .location-live__panel {
 .gv-apt-section .gv-apt-floor .gv-apt__facts {
   grid-area: facts;
   grid-template-columns: auto auto;
-  gap: 10px;
-  justify-self: end;
+  gap: 16px;
+  justify-self: start;
 }
 
 .gv-apt-section .gv-apt-floor .gv-apt__facts div {
@@ -1438,6 +1439,22 @@ html[dir="rtl"] .gv .location-live__panel {
 .gv-apt-section .gv-apt-floor .gv-apt__price,
 .gv-apt-section .gv-apt-floor .gv-apt__plan {
   white-space: nowrap;
+}
+
+/* Phones: the price gets its own line so it never runs into the title */
+@media (max-width: 560px) {
+  .gv-apt-section .gv-apt-floor .gv-apt {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "head actions"
+      "number actions"
+      "price actions"
+      "facts actions";
+  }
+
+  .gv-apt-section .gv-apt-floor .gv-apt__price {
+    justify-self: start;
+  }
 }
 
 /* Hovering a floor lights it up so the floors read clearly */

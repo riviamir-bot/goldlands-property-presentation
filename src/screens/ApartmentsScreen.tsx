@@ -98,6 +98,9 @@ export function ApartmentsScreen({
             const compareFull = !isCompared && compare.length >= MAX_COMPARE;
             const typeLabel = apartmentTypeLabel(t, apartment);
             const hasRooms = Number.isFinite(apartment.rooms) && apartment.rooms > 0;
+            const numberLabel = t("apartment.numbered", { n: apartment.number || "—" });
+            // Apartment number always comes before the room count.
+            const details = [typeLabel ? numberLabel : "", hasRooms ? t("apartment.roomsHeading", { n: apartment.rooms }) : ""].filter(Boolean).join(" · ");
             const facts: Array<[string, string]> = [
               [t("field.area"), formatNumber(apartment.apartmentArea, t("unit.sqm"))],
               [t("field.balcony"), formatNumber(apartment.balconyArea, t("unit.sqm"))],
@@ -109,10 +112,10 @@ export function ApartmentsScreen({
                   onClick={() => onOpenApartment(apartment.id)}
                 >
                   <header className="gv-apt__head">
-                    <h3>{typeLabel || (hasRooms ? t("apartment.roomsHeading", { n: apartment.rooms }) : t("apartment.title", { n: apartment.number || "—" }))}</h3>
+                    <h3>{typeLabel || numberLabel}</h3>
                     <StatusBadge status={apartment.status} />
                   </header>
-                  {(hasRooms || typeLabel) && <p className="gv-apt__number">{typeLabel && hasRooms ? `${t("apartment.roomsHeading", { n: apartment.rooms })} · ` : ""}{t("apartment.numbered", { n: apartment.number || "—" })}</p>}
+                  {details && <p className="gv-apt__number">{details}</p>}
                   <dl className="gv-apt__facts">
                     {facts.map(([label, value]) => (
                       <div key={label}>
