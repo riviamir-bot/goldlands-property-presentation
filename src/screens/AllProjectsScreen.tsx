@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { LogOut, MapPin } from "lucide-react";
 import { BrandLogo } from "../components/BrandLogo";
@@ -14,6 +15,8 @@ interface AllProjectsScreenProps {
   notice?: React.ReactNode;
   onSelect: (projectId: string) => void;
   onSignOut?: () => void;
+  /** Marketer-only controls; the client link never passes any. */
+  tools?: ReactNode;
 }
 
 /** Building cut out of its render (transparent PNG in public/project-cutouts); falls back to the regular render if the file is missing. */
@@ -34,7 +37,7 @@ function ProjectThumb({ projectId, fallback }: { projectId: string; fallback: st
 }
 
 /** The marketer's project picker, in the Gold View look: one card per project over its render. */
-export function AllProjectsScreen({ projects, userName, notice, onSelect, onSignOut }: AllProjectsScreenProps) {
+export function AllProjectsScreen({ projects, userName, notice, onSelect, onSignOut, tools }: AllProjectsScreenProps) {
   const { t, dir } = useI18n();
   const byCity = new Map<string, Project[]>();
   for (const project of projects) {
@@ -49,6 +52,7 @@ export function AllProjectsScreen({ projects, userName, notice, onSelect, onSign
         <BrandLogo compact surface="gold" />
         <div className="gv-projects__tools">
           {userName && <span className="gv-projects__user">{userName}</span>}
+          {tools}
           <LanguageSwitcher />
           {onSignOut && (
             <button type="button" className="gv-meeting-bar__button gv-meeting-bar__button--icon" onClick={onSignOut} aria-label={t("nav.signOut")} title={t("nav.signOut")}>
