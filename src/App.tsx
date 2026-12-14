@@ -42,7 +42,7 @@ export default function App() {
     () => apartments.filter((apartment) => apartment.projectId === selectedProjectId && apartment.status !== "notMarketing"),
     [apartments, selectedProjectId],
   );
-  const openApartments = useMemo(() => listedApartments.filter((apartment) => apartment.status !== "sold"), [listedApartments]);
+  const openApartments = useMemo(() => listedApartments.filter((apartment) => apartment.status !== "sold" && apartment.status !== "unavailable"), [listedApartments]);
   const hasPlans = listedApartments.some((apartment) => apartment.planAttached && apartment.planUrl);
   const hasPdfPlans = listedApartments.some((apartment) => planKind(apartment) === "pdf");
   useEffect(() => {

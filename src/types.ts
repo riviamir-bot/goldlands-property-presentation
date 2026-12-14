@@ -50,7 +50,7 @@ export interface ClientShareConfig {
   url: string;
 }
 
-export type ApartmentStatus = "available" | "option" | "reserved" | "sold" | "notMarketing";
+export type ApartmentStatus = "available" | "option" | "reserved" | "sold" | "unavailable" | "notMarketing";
 
 export type GalleryCategory = "exterior" | "interior" | "lobby" | "surroundings";
 

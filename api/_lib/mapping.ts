@@ -110,8 +110,9 @@ export function isClientVisibleApartment(row: { deleted_at?: string | null; hidd
 }
 
 export function mapApartment(row: MarketingApartmentRow, urlFor?: SignedUrlLookup): Apartment {
-  const status = mapApartmentStatus(row.status);
-  const price = status === "sold" ? 0 : numberOrZero(row.price);
+  const status = row.status === "available" && row.notes?.split("|", 1)[0].trim() === "אינה זמינה"
+    ? "unavailable" : mapApartmentStatus(row.status);
+  const price = status === "sold" || status === "unavailable" ? 0 : numberOrZero(row.price);
 
   const planUrl = row.plan_storage_path && urlFor ? urlFor(PLAN_BUCKET, row.plan_storage_path) : undefined;
 

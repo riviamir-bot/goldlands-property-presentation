@@ -123,7 +123,7 @@ export async function createShareLink(
 
   const offered = new Set(
     (await data.listApartments([request.projectId]))
-      .filter((row) => isClientVisibleApartment(row) && row.project_id === request.projectId && mapApartment(row).status !== "sold" && mapApartment(row).status !== "notMarketing")
+      .filter((row) => isClientVisibleApartment(row) && row.project_id === request.projectId && mapApartment(row).status !== "sold" && mapApartment(row).status !== "unavailable" && mapApartment(row).status !== "notMarketing")
       .map((row) => row.id),
   );
   if (!request.apartmentIds.every((id) => offered.has(id))) return fail(400, "חלק מהדירות שנבחרו אינן זמינות עוד. רעננו ונסו שוב.");
@@ -289,7 +289,7 @@ export async function loadSharedPresentation(
     link.apartment_ids.length === 0
       ? activeRows.filter((row) => {
           const status = mapApartment(row).status;
-          return status !== "sold" && status !== "notMarketing";
+          return status !== "sold" && status !== "unavailable" && status !== "notMarketing";
         })
       : link.apartment_ids
           .map((id) => activeRows.find((row) => row.id === id))

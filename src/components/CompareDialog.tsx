@@ -32,7 +32,7 @@ export function CompareDialog({ apartments, showPrices, onClear, onClose }: Comp
     [t("field.balcony"), (a) => formatNumber(a.balconyArea, t("unit.sqm"))],
     [t("field.status"), (a) => <StatusBadge status={a.status} />],
   ];
-  if (showPrices) rows.push([t("field.price"), (a) => (a.status === "sold" ? "—" : formatPrice(a.price, language))]);
+  if (showPrices) rows.push([t("field.price"), (a) => ((a.status === "sold" || a.status === "unavailable") ? "—" : formatPrice(a.price, language))]);
   const hasPlans = apartments.some((apartment) => apartment.planUrl);
 
   return (

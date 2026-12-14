@@ -270,7 +270,7 @@ export function ClientShareApp({ token }: { token: string }) {
                       <div><dt>{t("field.area")}</dt><dd>{formatNumber(apartment.apartmentArea, t("unit.sqm"))}</dd></div>
                       <div><dt>{t("field.balcony")}</dt><dd>{formatNumber(apartment.balconyArea, t("unit.sqm"))}</dd></div>
                     </dl>
-                    {showPrices && apartment.status !== "sold" && apartment.price > 0 && (
+                    {showPrices && apartment.status !== "sold" && apartment.status !== "unavailable" && apartment.price > 0 && (
                       <p className="gv-apartment__price">{formatPrice(apartment.price, language)}</p>
                     )}
                     <ApartmentMedia apartment={apartment} project={project} />

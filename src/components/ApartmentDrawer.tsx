@@ -48,7 +48,7 @@ export function ApartmentDrawer({
     [t("field.balcony"), formatNumber(apartment.balconyArea, t("unit.sqm"))],
     [t("field.status"), <StatusBadge key="s" status={apartment.status} />],
   ];
-  if (showPrices && apartment.status !== "sold") rows.push([t("field.price"), formatPrice(apartment.price, language)]);
+  if (showPrices && apartment.status !== "sold" && apartment.status !== "unavailable") rows.push([t("field.price"), formatPrice(apartment.price, language)]);
 
   return (
     <div className="drawer-backdrop" onClick={onClose} role="presentation">
@@ -76,7 +76,7 @@ export function ApartmentDrawer({
         </div>
 
         <footer className="apartment-drawer__actions">
-          {apartment.status !== "sold" && (
+          {apartment.status !== "sold" && apartment.status !== "unavailable" && (
             <button className={isSelected ? "gold-button" : "ghost-button"} type="button" onClick={onToggleSelection} aria-pressed={isSelected}>
               <Star size={16} fill={isSelected ? "currentColor" : "none"} />
               {isSelected ? t("apartment.unselect") : t("apartment.select")}
