@@ -2016,3 +2016,9 @@ body.gv-has-chat .gv--framed > main {
     zoom: 0.75;
   }
 }
+
+/* Meeting note window */
+.gv-note__form { display: grid; gap: 12px; }
+.gv-note__text { width: 100%; resize: vertical; font: inherit; font-size: 16px; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+.gv-note__form select { font: inherit; font-size: 16px; min-height: 44px; border-radius: var(--radius); }
+.gv-note__change { border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; min-height: 44px; }

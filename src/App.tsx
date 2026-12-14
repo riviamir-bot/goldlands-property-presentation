@@ -6,6 +6,8 @@ import { ApartmentDrawer } from "./components/ApartmentDrawer";
 import { CompareDialog } from "./components/CompareDialog";
 import { GlassBackdrop, GvHeader, ProjectBanner, SectionBar, TileGrid, type GlassTile } from "./components/GoldViewParts";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
+import { MeetingNote } from "./components/MeetingNote";
+import { storeMeetingLead } from "./utils/meetingLead";
 import { ShareDialog } from "./components/ShareDialog";
 import { usePresentationSession, signInMessages } from "./hooks/usePresentationSession";
 import { usePresentationState } from "./hooks/usePresentationState";
@@ -75,6 +77,7 @@ export default function App() {
 
   const handleSignOut = async () => {
     await signOut();
+    storeMeetingLead("");
     replace("", "");
   };
 
@@ -139,6 +142,7 @@ export default function App() {
         notice={notice}
         onSelect={selectProject}
         onSignOut={() => void handleSignOut()}
+        tools={<MeetingNote iconOnly projects={projects} withToken={withToken} />}
       />
       </>
     );
@@ -185,6 +189,7 @@ export default function App() {
         <Link2 size={18} aria-hidden="true" />
         <span>{t("share.projectLinkShort")}</span>
       </button>
+      <MeetingNote key={selectedProject.id} project={selectedProject} projects={projects} withToken={withToken} />
       <LanguageSwitcher />
     </nav>
   );

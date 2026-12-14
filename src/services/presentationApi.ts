@@ -137,3 +137,23 @@ export async function logProjectOpened(token: string, projectId: string, fetchIm
     // ignored
   }
 }
+
+/** Meeting notes: find or open the client's lead and save a note on it. */
+export async function meetingNoteRequest<T = unknown>(
+  token: string,
+  body: Record<string, string>,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ kind: "ok"; body: T } | { kind: "error"; message: string }> {
+  try {
+    const response = await fetchImpl("/api/meeting-notes", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+    if (!response.ok) return { kind: "error", message: await errorMessage(response, "") };
+    return { kind: "ok", body: (await response.json()) as T };
+  } catch {
+    return { kind: "error", message: "" };
+  }
+}

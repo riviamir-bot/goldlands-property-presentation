@@ -5,6 +5,9 @@ import { LanguageProvider } from "./i18n/LanguageContext";
 import { ClientShareApp } from "./screens/ClientShareApp";
 import { shareTokenFromPath } from "./utils/handoff";
 import "./styles.css";
+import { captureMeetingLead } from "./utils/meetingLead";
+
+captureMeetingLead();
 
 const shareToken = shareTokenFromPath(window.location.pathname);
 

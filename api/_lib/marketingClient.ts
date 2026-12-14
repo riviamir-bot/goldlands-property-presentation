@@ -3,6 +3,7 @@ import type { LeadMatch, MarketingData, StorageObjectRef } from "./loadPresentat
 import { leadSearchFilter } from "./leadSearch.js";
 import type { ContactData, ContactInboxRow, ContactProjectRow } from "./contact.js";
 import type { ChatData } from "./chat.js";
+import type { MeetingNoteData } from "./meetingNotes.js";
 import { cleanSecret } from "./safety.js";
 import type {
   MarketingProjectContentRow,
@@ -299,6 +300,34 @@ export function createMarketingData(): MarketingData {
       ]);
 
       return signed;
+    },
+  };
+}
+
+/** The one write to leads: a meeting note. Stored in the marketing system's own note-history format. */
+export function createMeetingNoteData(): MeetingNoteData {
+  const client = getClient();
+  return {
+    async addLeadNote({ leadId, userId, note, at }) {
+      const lead = unwrap(
+        await client
+          .from("leads")
+          .select("phone_call_notes, follow_up_instructions, whatsapp_response_text, notes")
+          .eq("id", leadId)
+          .single(),
+        null,
+      ) as Record<string, string | null> | null;
+      if (!lead) throw new Error("lead_not_found");
+      // The lead card reads the first of these that has text, so earlier notes are carried over, never hidden.
+      const earlier = (lead.phone_call_notes || lead.follow_up_instructions || lead.whatsapp_response_text || lead.notes || "").trim();
+      const history = [`[${at}] ${note}`, earlier].filter(Boolean).join("\n");
+      const update = await client.from("leads").update({ phone_call_notes: history }).eq("id", leadId);
+      if (update.error) throw new Error(update.error.message);
+      const event = await client
+        .from("lead_follow_up_events")
+        .insert({ lead_id: leadId, created_by: userId, event_type: "note", note });
+      // The note is already saved on the lead; a failed log line must not make the marketer send it twice.
+      if (event.error) console.error("[meeting-notes] activity log failed", event.error.message);
     },
   };
 }
