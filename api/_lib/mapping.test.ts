@@ -213,3 +213,9 @@ describe("mapApartmentType", () => {
     expect(mapApartmentType(undefined, undefined)).toBe("regular");
   });
 });
+
+it("keeps unavailable apartments distinct from sales and omits private notes", () => {
+  const row = { ...aptRow, notes: "אינה זמינה | private", price: 123 };
+  expect(mapApartment({ ...row, status: "available" })).toMatchObject({ status: "unavailable", price: 0, notes: "" });
+  expect(mapApartment({ ...row, status: "sold" }).status).toBe("sold");
+});

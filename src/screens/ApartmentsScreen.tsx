@@ -92,7 +92,7 @@ export function ApartmentsScreen({
         </h3>
         <ul className={`gv-apt-list gv-apt-list--available`}>
           {group.apartments.map((apartment) => {
-            const isSold = apartment.status === "sold";
+            const isSold = (apartment.status === "sold" || apartment.status === "unavailable");
             const isSelected = selection.has(apartment.id);
             const isCompared = compare.includes(apartment.id);
             const compareFull = !isCompared && compare.length >= MAX_COMPARE;

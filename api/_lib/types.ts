@@ -50,6 +50,7 @@ export interface MarketingApartmentRow {
   status: string | null;
   deleted_at: string | null;
   /** Internal-only apartments (e.g. 16 and 17 when only the combined 16-17 is marketed). */
+  notes?: string | null;
   hidden_from_clients?: boolean | null;
   plan_storage_path?: string | null;
   plan_filename?: string | null;

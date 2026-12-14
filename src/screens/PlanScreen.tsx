@@ -68,7 +68,7 @@ export function PlanScreen({ apartments, initialApartmentId, showPrices }: PlanS
               <StatusBadge status={active.status} />
             </dd>
           </div>
-          {showPrices && active.status !== "sold" && (
+          {showPrices && active.status !== "sold" && active.status !== "unavailable" && (
             <div>
               <dt>{t("field.price")}</dt>
               <dd>{formatPrice(active.price, language)}</dd>
