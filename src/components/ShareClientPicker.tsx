@@ -15,7 +15,7 @@ interface Props {
   onChange: (next: ShareClient) => void;
 }
 
-/** Optional: attach the link to a lead (search by name, phone or email) and keep the client's email. */
+/** Required: attach the link to a lead (search by name, phone or email) and keep the client's email. */
 export function ShareClientPicker({ value, withToken, onChange }: Props) {
   const { t } = useI18n();
   const [results, setResults] = useState<ShareLead[]>([]);
