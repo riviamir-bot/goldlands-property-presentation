@@ -18,6 +18,7 @@ const A1 = "aaaaaaaa-0000-4000-8000-000000000001";
 const A2 = "aaaaaaaa-0000-4000-8000-000000000002";
 const SOLD = "aaaaaaaa-0000-4000-8000-000000000003";
 const OFF = "aaaaaaaa-0000-4000-8000-000000000004";
+const LEAD = "bbbbbbbb-0000-4000-8000-000000000001";
 const now = new Date("2026-11-22T12:00:00Z");
 
 const project: MarketingProjectRow = {
@@ -69,11 +70,12 @@ function fake(options: { projects?: Array<Partial<MarketingProjectRow> & { id: s
       const link = links.find((item) => item.id === id);
       if (link) Object.assign(link, { view_count: viewCount, last_viewed_at: at });
     },
+    findLead: async (id) => (id === LEAD ? { leadId: LEAD, projectId: PROJECT, projectName: "ערבי נחל", name: "לקוח בדיקה", phone: "0500000000", email: "client@example.com" } : null),
     getAgentContact: async () => ({ name: "דנה לוי", phone: "0501234567" }),
   };
 }
 
-const body = (extra: Record<string, unknown> = {}) => ({ projectId: PROJECT, apartmentIds: [A1, A2], showPrices: true, language: "en", ...extra });
+const body = (extra: Record<string, unknown> = {}) => ({ projectId: PROJECT, apartmentIds: [A1, A2], showPrices: true, language: "en", leadId: LEAD, ...extra });
 
 describe("client project discovery", () => {
   it("requires a live link; discovered projects show prices like every client link", async () => {
@@ -343,7 +345,6 @@ describe("client discovery follows the link's scope", () => {
 });
 
 describe("client attached to a link", () => {
-  const LEAD = "bbbbbbbb-0000-4000-8000-000000000001";
   const lead = { leadId: LEAD, projectId: PROJECT, projectName: "ערבי נחל", name: "לקוח בדיקה", phone: "0500000000", email: "Client@Example.com" };
   const withLeads = (matches = [lead]) => {
     const data = fake();
@@ -361,19 +362,18 @@ describe("client attached to a link", () => {
   });
   it("links a typed email to its only lead, and otherwise keeps just the email", async () => {
     const one = withLeads();
-    await create(one, { clientEmail: "client@example.com" });
+    await create(one, { leadId: null, clientEmail: "client@example.com" });
     expect(saved(one).client_lead_id).toBe(LEAD);
     const two = withLeads([lead, { ...lead, leadId: "bbbbbbbb-0000-4000-8000-000000000002" }]);
-    await create(two, { clientEmail: "client@example.com" });
-    expect(saved(two)).not.toHaveProperty("client_lead_id");
-    expect(saved(two).client_email).toBe("client@example.com");
+    expect((await create(two, { leadId: null, clientEmail: "client@example.com" })).status).toBe(400);
   });
-  it("rejects a lead outside the marketer's scope and a bad email, and adds nothing without a client", async () => {
+  it("rejects a lead outside the marketer's scope, a bad email, and a link without a client", async () => {
     expect((await create(withLeads([]), { leadId: LEAD })).status).toBe(400);
     expect((await create(fake(), { clientEmail: "not-an-email" })).status).toBe(400);
     const data = fake();
-    await create(data, {});
-    expect(Object.keys(saved(data)).filter((key) => key.startsWith("client_"))).toEqual([]);
+    expect((await create(data, { leadId: null })).status).toBe(400);
+    expect((await create(withLeads([]), { leadId: null, clientEmail: "nobody@example.com" })).status).toBe(400);
+    expect(data.links).toEqual([]);
   });
   it("does not count a marketer's own open", async () => {
     const data = fake({ link: {} });

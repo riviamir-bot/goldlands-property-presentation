@@ -128,7 +128,7 @@ export async function createShareLink(
   );
   if (!request.apartmentIds.every((id) => offered.has(id))) return fail(400, "חלק מהדירות שנבחרו אינן זמינות עוד. רעננו ונסו שוב.");
 
-  // The lead must be one the marketer may see. Without a pick, a single lead with this email is linked by itself.
+  // The lead must be one the marketer may see. Without a pick, a single lead with this email is linked by itself; otherwise the link is refused.
   let lead: LeadMatch | null = null;
   if (request.leadId) {
     lead = (await data.findLead?.(request.leadId, auth.scope)) ?? null;
@@ -139,7 +139,9 @@ export async function createShareLink(
     const inProject = exact.filter((match) => match.projectId === request.projectId);
     lead = inProject.length === 1 ? inProject[0] : exact.length === 1 ? exact[0] : null;
   }
-  const clientEmail = request.clientEmail ?? (lead?.email.trim().toLowerCase() || null);
+  // Every link belongs to a client, so the share links report can say who it was sent to.
+  if (!lead) return fail(400, "יש לבחור לקוח מהמערכת כדי ליצור קישור.");
+  const clientEmail = request.clientEmail ?? (lead.email.trim().toLowerCase() || null);
 
   const token = newToken();
   const expiresAt = new Date(now.getTime() + SHARE_TTL_DAYS * 86_400_000).toISOString();

@@ -51,9 +51,14 @@ export function ShareDialog({ project, apartments, otherProjects, withToken, onC
       setState({ kind: "error", message: t("share.scope.pickError") });
       return;
     }
+    const lead = client.lead;
+    if (!lead) {
+      setState({ kind: "error", message: t("share.clientRequired") });
+      return;
+    }
     setState({ kind: "creating" });
     const result = await withToken((token) =>
-      createShareLink(token, { projectId: project.id, apartmentIds: apartments.map((a) => a.id), showPrices: true, language: shareLanguage, leadId: client.lead?.leadId, clientEmail: client.email.trim() || undefined, ...scopeInput.input }),
+      createShareLink(token, { projectId: project.id, apartmentIds: apartments.map((a) => a.id), showPrices: true, language: shareLanguage, leadId: lead.leadId, clientEmail: client.email.trim() || undefined, ...scopeInput.input }),
     );
     if (result?.kind === "ok") setState({ kind: "ready", url: result.url });
     else setState({ kind: "error", message: (result?.kind === "error" && result.message) || t("share.error") });
