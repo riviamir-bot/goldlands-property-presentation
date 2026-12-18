@@ -5693,7 +5693,8 @@ a.gold-button {
   background: #000;
 }
 
-.gallery-screen--fullscreen .gallery-frame {
+/* Higher specificity than the phone rule `.gallery-screen .gallery-frame { height: 56vh }` further down. */
+.gallery-screen.gallery-screen--fullscreen .gallery-frame {
   flex: 1;
   height: auto;
   border-radius: 12px;
