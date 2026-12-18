@@ -2022,3 +2022,55 @@ body.gv-has-chat .gv--framed > main {
 .gv-note__text { width: 100%; resize: vertical; font: inherit; font-size: 16px; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
 .gv-note__form select { font: inherit; font-size: 16px; min-height: 44px; border-radius: var(--radius); }
 .gv-note__change { border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; min-height: 44px; }
+
+
+/* Immersive gallery: the media uses the entire available browser viewport.
+   A top-layer dialog also prevents the floating advisor from covering the image. */
+.gv.gallery-fullscreen-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.gallery-fullscreen-dialog::backdrop {
+  background: #000;
+}
+
+.gv.gallery-fullscreen-dialog .gallery-screen--fullscreen {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  gap: 0;
+}
+
+.gv.gallery-fullscreen-dialog .gallery-screen--fullscreen .gallery-frame {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #000;
+}
+
+/* Preserve the complete rendering / plan, without clipping its edges. */
+.gv.gallery-fullscreen-dialog .gallery-frame img {
+  object-fit: contain;
+}
+
+.gv.gallery-fullscreen-dialog :is(.gallery-toolbar button, .zoomable__controls button, .gallery-arrow) {
+  touch-action: manipulation;
+}

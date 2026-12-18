@@ -47,8 +47,23 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
   const [comparing, setComparing] = useState(false);
   const { isFullscreen, toggle } = useFullscreen();
   const trackRef = useRef<HTMLDivElement>(null);
-  const anchorRef = useRef<HTMLSpanElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const current = Math.min(index, Math.max(items.length - 1, 0));
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isFullscreen || !dialog || dialog.open) return;
+    // A modal dialog is in the browser's top layer, above the chat widget and every page overlay.
+    if (typeof dialog.showModal === "function") {
+      try {
+        dialog.showModal();
+      } catch {
+        dialog.open = true;
+      }
+    } else {
+      dialog.open = true;
+    }
+  }, [isFullscreen]);
 
   useEffect(() => {
     setIndex(0);
@@ -98,7 +113,7 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
 
   const content = (
     <section className={rootClass}>
-      {header}
+      {!isFullscreen && header}
 
       <div className="gallery-frame">
         {comparing && comparePlan ? (
@@ -188,7 +203,7 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
         </div>
       </div>
 
-      {items.length > 1 && (
+      {!isFullscreen && items.length > 1 && (
         <div className="gallery-thumbs" aria-label={t("section.gallery")}>
           {items.map((item, itemIndex) => (
             <button
@@ -204,25 +219,28 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
           ))}
         </div>
       )}
-      <p className="gallery-hint">{t("gallery.zoomHint")}</p>
+      {!isFullscreen && <p className="gallery-hint">{t("gallery.zoomHint")}</p>}
     </section>
   );
 
-  // Full screen is drawn outside the scrolling page. On phones (iPhone especially) a fixed layer inside a
-  // scrolling container stays stuck to that container instead of filling the screen.
+  // Escape scrolling containers and stacking contexts (especially in mobile Safari).
+  // Keep the ordinary viewer layout intact when leaving the full-screen presentation.
   if (isFullscreen) {
-    const host = anchorRef.current?.closest<HTMLElement>(".gv") ?? document.body;
-    return (
-      <>
-        <span ref={anchorRef} hidden />
-        {createPortal(content, host)}
-      </>
+    return createPortal(
+      <dialog
+        ref={dialogRef}
+        className="gv gallery-fullscreen-dialog"
+        dir={dir}
+        aria-label={t("gallery.fullscreen")}
+        onCancel={(event) => {
+          event.preventDefault();
+          toggle();
+        }}
+      >
+        {content}
+      </dialog>,
+      document.body,
     );
   }
-  return (
-    <>
-      <span ref={anchorRef} hidden />
-      {content}
-    </>
-  );
+  return content;
 }
