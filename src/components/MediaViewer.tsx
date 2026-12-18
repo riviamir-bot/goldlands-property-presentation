@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Columns2, Maximize2, Minimize2 } from "lucide-react";
 import { CompareSlider } from "./CompareSlider";
 import { PdfPlanImage } from "./PdfPlanImage";
@@ -46,6 +47,7 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
   const [comparing, setComparing] = useState(false);
   const { isFullscreen, toggle } = useFullscreen();
   const trackRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
   const current = Math.min(index, Math.max(items.length - 1, 0));
 
   useEffect(() => {
@@ -94,7 +96,7 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
   const NextIcon = dir === "rtl" ? ChevronLeft : ChevronRight;
   const rootClass = ["gallery-screen", className ?? "", isFullscreen ? "gallery-screen--fullscreen" : ""].filter(Boolean).join(" ");
 
-  return (
+  const content = (
     <section className={rootClass}>
       {header}
 
@@ -204,5 +206,23 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
       )}
       <p className="gallery-hint">{t("gallery.zoomHint")}</p>
     </section>
+  );
+
+  // Full screen is drawn outside the scrolling page. On phones (iPhone especially) a fixed layer inside a
+  // scrolling container stays stuck to that container instead of filling the screen.
+  if (isFullscreen) {
+    const host = anchorRef.current?.closest<HTMLElement>(".gv") ?? document.body;
+    return (
+      <>
+        <span ref={anchorRef} hidden />
+        {createPortal(content, host)}
+      </>
+    );
+  }
+  return (
+    <>
+      <span ref={anchorRef} hidden />
+      {content}
+    </>
   );
 }
