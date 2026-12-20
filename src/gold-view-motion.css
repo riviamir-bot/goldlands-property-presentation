@@ -650,3 +650,29 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
 @media (max-width: 999px) { .gv .gv-apts__group + .gv-apts__group { padding-inline-start: 0; border-inline-start: 0; } .gv .gv-apts__count { margin-inline-start: 0; } }
 .gv .gv-apts { width: 100%; align-self: stretch; }
 .gv .gv-apts__table, .gv .gv-apts__filters { width: 100%; box-sizing: border-box; }
+
+/* ---------- Apartments v3: each floor is its own block ---------- */
+.gv .gv-apts__table { padding: 0; border: 0; background: none; display: flex; flex-direction: column; gap: 14px; }
+.gv .gv-aptgroup { display: flex; flex-direction: column; border: 1px solid rgba(244, 235, 211, 0.14); border-radius: 6px; background: linear-gradient(160deg, rgba(244, 235, 211, 0.10), rgba(244, 235, 211, 0.04)); overflow: hidden; }
+.gv .gv-aptgroup__floor { display: flex; align-items: baseline; gap: 12px; padding: 10px 18px; border-bottom: 1px solid rgba(244, 235, 211, 0.16); background: rgba(244, 235, 211, 0.04); scroll-margin-top: 90px; }
+.gv .gv-aptgroup__floor small { color: #d6cfbd; font-size: 0.95rem; }
+.gv .gv-aptgroup__floor b { font-size: 1.9rem; font-weight: 300; line-height: 1; color: #f4ebd3; }
+.gv .gv-aptgroup__floor span { margin-inline-start: auto; color: #d6cfbd; font-size: 0.9rem; }
+.gv .gv-aptgroup__floor span.has { color: #e0c27a; }
+.gv .gv-aptgroup__rows { flex: 1; min-width: 0; padding: 2px 14px; }
+.gv .gv-aptgroup .gv-aptrow:first-child { border-top: 0; }
+@media (min-width: 1000px) {
+  .gv .gv-aptgroup { flex-direction: row; }
+  .gv .gv-aptgroup__floor { flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 130px; flex: none; padding: 10px; border-bottom: 0; border-inline-end: 1px solid rgba(244, 235, 211, 0.16); }
+  .gv .gv-aptgroup__floor b { font-size: 3.2rem; font-weight: 200; }
+  .gv .gv-aptgroup__floor span { margin-inline-start: 0; }
+  .gv .gv-aptrow--head { margin-inline-start: 130px; padding-inline: 28px 28px; }
+  .gv .gv-aptgroup .gv-aptrow { grid-template-columns: 84px 90px 120px 110px minmax(0, 1fr) 120px 74px 36px; }
+  .gv .gv-aptrow--head { grid-template-columns: 84px 90px 120px 110px minmax(0, 1fr) 120px 74px 36px; }
+  .gv .gv-aptrow--head { display: grid; }
+}
+
+/* ---------- Project cards on the main page: squarer corners, a fine gold frame ---------- */
+.gv-project-card { border-radius: 4px; border: 1px solid rgba(201, 162, 77, 0.35); padding: 8px 8px 14px; }
+.gv-project-card:hover { border-color: rgba(224, 194, 122, 0.8); }
+.gv-project-card__thumb { border-radius: 2px; }

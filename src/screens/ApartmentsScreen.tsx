@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Columns3, Star } from "lucide-react";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
@@ -107,13 +107,7 @@ export function ApartmentsScreen({
       (!availableOnly || apartment.status === "available"),
   );
   const floorGroups = groupByFloor(visible);
-  const rows = floorGroups.flatMap((group) =>
-    group.apartments.map((apartment, index) => ({
-      apartment,
-      floor: group.floor,
-      header: index === 0 ? { id: `gv-floor-${group.floor ?? "none"}`, available: group.apartments.filter((a) => a.status === "available").length } : null,
-    })),
-  );
+  const rows = floorGroups.flatMap((group) => group.apartments);
 
   useEffect(() => {
     if (!focusFloor) return;
@@ -174,7 +168,19 @@ export function ApartmentsScreen({
             <span />
             <span />
           </div>
-          {rows.map(({ apartment, floor, header }, index) => {
+          {floorGroups.map((group) => {
+            const floor = group.floor;
+            const availableHere = group.apartments.filter((a) => a.status === "available").length;
+            return (
+              <div className="gv-aptgroup" key={String(floor ?? "none")}>
+                <div className="gv-aptgroup__floor" id={`gv-floor-${floor ?? "none"}`}>
+                  <small>{t("field.floor")}</small>
+                  <b>{floor === null ? "—" : floorChip(floor)}</b>
+                  <span className={availableHere > 0 ? "has" : ""}>{availableHere > 0 ? t("apartments.floorAvail", { n: availableHere }) : t("apartments.floorNone")}</span>
+                </div>
+                <div className="gv-aptgroup__rows">
+                  {group.apartments.map((apartment) => {
+            const index = rows.indexOf(apartment);
             const isSold = apartment.status === "sold" || apartment.status === "unavailable";
             const isSelected = selection.has(apartment.id);
             const isCompared = compare.includes(apartment.id);
@@ -182,15 +188,8 @@ export function ApartmentsScreen({
             const typeLabel = apartmentTypeLabel(t, apartment);
             const hasRooms = Number.isFinite(apartment.rooms) && apartment.rooms > 0;
             return (
-              <Fragment key={apartment.id}>
-                {header && (
-                  <div className="gv-aptfloor" id={header.id} role="presentation">
-                    <span>{`${t("field.floor")} ${floor === null ? "—" : floorChip(floor)}`}</span>
-                    <i aria-hidden="true" />
-                    <small>{header.available > 0 ? t("apartments.floorAvail", { n: header.available }) : t("apartments.floorNone")}</small>
-                  </div>
-                )}
               <article
+                key={apartment.id}
                 role="listitem"
                 tabIndex={0}
                 className={["gv-aptrow", isSold ? "gv-aptrow--sold" : "", isSelected ? "gv-aptrow--selected" : ""].filter(Boolean).join(" ")}
@@ -245,7 +244,10 @@ export function ApartmentsScreen({
                 </span>
                 <Arrow className="gv-aptrow__go" size={20} strokeWidth={1.4} aria-hidden="true" />
               </article>
-              </Fragment>
+            );
+                  })}
+                </div>
+              </div>
             );
           })}
         </div>
