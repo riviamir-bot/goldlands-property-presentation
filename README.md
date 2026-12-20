@@ -32,6 +32,7 @@ npm run build
 - Contact-form leads are not written directly: they are posted to the marketing system's per-project intake (`gold_view` inbox, else `other`), so its duplicate detection and lead rules apply.
 - No leads, clients, budgets or campaigns; internal notes on projects and apartments never leave the server.
 - Sold apartments are returned without a price.
+- For Arvei Nahal 28, apartment cards show validated compass directions and per-balcony areas from the inventory. A balcony breakdown is shown when its parts add up to the stored total.
 
 ## Features
 

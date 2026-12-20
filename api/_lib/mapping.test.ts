@@ -75,6 +75,42 @@ describe("mapping", () => {
     expect(JSON.stringify(project)).not.toContain("פנימי");
   });
 
+
+  it("shows verified plan facts for Arvei Nahal while keeping the notes private", () => {
+    const row = {
+      ...aptRow,
+      project_id: "7a50f821-d3b7-4c14-a512-340730023ee2",
+      area: 109.04,
+      balcony_area: 13.83,
+      notes: "אינה זמינה | כיווני אוויר: צפון, מערב, מזרח | מרפסות: 11.81 + 2.02 מ״ר | הערה פנימית",
+    };
+    expect(mapApartment(row)).toMatchObject({
+      apartmentArea: 109.04,
+      balconyArea: 13.83,
+      balconyAreas: [11.81, 2.02],
+      direction: "צפון, מערב, מזרח",
+      status: "unavailable",
+      price: 0,
+      notes: "",
+    });
+    const otherProject = mapApartment({ ...row, project_id: aptRow.project_id });
+    expect(otherProject.direction).toBe("");
+    expect(otherProject.balconyAreas).toBeUndefined();
+  });
+
+  it("omits unverified balcony parts and non-direction text", () => {
+    const mapped = mapApartment({
+      ...aptRow,
+      project_id: "7a50f821-d3b7-4c14-a512-340730023ee2",
+      balcony_area: 13.83,
+      notes: "כיווני אוויר: צפון, הערה פנימית | מרפסות: 12.11 + 2.02 מ״ר",
+    });
+    expect(mapped.balconyArea).toBe(13.83);
+    expect(mapped.balconyAreas).toBeUndefined();
+    expect(mapped.direction).toBe("");
+    expect(mapped.notes).toBe("");
+  });
+
   it("uses the featured render as hero, else the first by sort order, else empty", () => {
     expect(mapProject(projectRow, [r2, r1Featured], [], [], urlFor).heroImage).toBe(
       urlFor(r1Featured.storage_bucket, r1Featured.storage_path),

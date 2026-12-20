@@ -26,7 +26,7 @@ import { localizeProject } from "../i18n/localize-project";
 import type { Language } from "../i18n/strings";
 import { fetchSharedPresentation, type SharedPresentationPayload } from "../services/presentationApi";
 import type { Apartment, Project } from "../types";
-import { formatNumber, formatPrice } from "../utils/format";
+import { formatBalconyArea, formatDirection, formatNumber, formatPrice } from "../utils/format";
 import { GalleryScreen } from "./GalleryScreen";
 import { AllProjectsScreen } from "./AllProjectsScreen";
 import { LocationScreen } from "./LocationScreen";
@@ -268,7 +268,8 @@ export function ClientShareApp({ token }: { token: string }) {
                       <div><dt>{t("field.floor")}</dt><dd>{apartment.floor}</dd></div>
                       <div><dt>{t("field.rooms")}</dt><dd>{formatNumber(apartment.rooms)}</dd></div>
                       <div><dt>{t("field.area")}</dt><dd>{formatNumber(apartment.apartmentArea, t("unit.sqm"))}</dd></div>
-                      <div><dt>{t("field.balcony")}</dt><dd>{formatNumber(apartment.balconyArea, t("unit.sqm"))}</dd></div>
+                      <div><dt>{t(apartment.balconyAreas ? "field.balconies" : "field.balcony")}</dt><dd>{formatBalconyArea(apartment.balconyArea, t("unit.sqm"), apartment.balconyAreas)}</dd></div>
+                      {apartment.direction && <div><dt>{t("field.direction")}</dt><dd>{formatDirection(apartment.direction, language)}</dd></div>}
                     </dl>
                     {showPrices && apartment.status !== "sold" && apartment.status !== "unavailable" && apartment.price > 0 && (
                       <p className="gv-apartment__price">{formatPrice(apartment.price, language)}</p>

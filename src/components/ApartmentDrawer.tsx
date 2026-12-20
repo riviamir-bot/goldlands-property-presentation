@@ -4,7 +4,7 @@ import { ApartmentMedia } from "./ApartmentMedia";
 import { StatusBadge } from "./StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import type { Apartment, Project } from "../types";
-import { formatNumber, formatPrice } from "../utils/format";
+import { formatBalconyArea, formatDirection, formatNumber, formatPrice } from "../utils/format";
 import { apartmentTitle } from "../utils/apartmentTitle";
 
 interface ApartmentDrawerProps {
@@ -45,9 +45,10 @@ export function ApartmentDrawer({
     [t("field.floor"), apartment.floor],
     [t("field.rooms"), formatNumber(apartment.rooms)],
     [t("field.area"), formatNumber(apartment.apartmentArea, t("unit.sqm"))],
-    [t("field.balcony"), formatNumber(apartment.balconyArea, t("unit.sqm"))],
+    [t(apartment.balconyAreas ? "field.balconies" : "field.balcony"), formatBalconyArea(apartment.balconyArea, t("unit.sqm"), apartment.balconyAreas)],
     [t("field.status"), <StatusBadge key="s" status={apartment.status} />],
   ];
+  if (apartment.direction) rows.push([t("field.direction"), formatDirection(apartment.direction, language)]);
   if (showPrices && apartment.status !== "sold" && apartment.status !== "unavailable") rows.push([t("field.price"), formatPrice(apartment.price, language)]);
 
   return (
