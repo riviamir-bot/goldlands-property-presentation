@@ -604,3 +604,18 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
 .gv .gv-aptrow__status { min-width: 112px; }
 .gv .feature-block__faqs details { background: none; border: 0; border-top: 1px solid rgba(244, 235, 211, 0.16); border-radius: 0; box-shadow: none; padding: 8px 2px; }
 .gv .feature-block__faqs summary { background: none; border: 0; padding: 0; }
+
+/* ---------- Round 3 ---------- */
+.gv .status-badge--sold, .gv .status-badge--unavailable, .gv .status-badge--notMarketing { border-color: rgba(244, 235, 211, 0.3); color: #b9b2a1; }
+.gv--render .gv-render__apts button { grid-template-columns: 34px minmax(0, 1fr) auto; }
+.gv-render__apts .status-badge { padding: 0 9px; font-size: 0.78rem; }
+
+/* Plans: everything fits one screen; the apartment list scrolls inside its own column */
+.gv-plans { --ph: clamp(420px, calc(100dvh - 330px), 700px); }
+.gv .gv-plans__list { max-height: var(--ph); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(201, 162, 77, 0.5) transparent; }
+.gv .gv-plans__viewer { height: var(--ph); display: flex; }
+.gv .gv-plans__viewer > * { flex: 1; min-width: 0; height: 100%; }
+.gv .gv-plans__viewer .plan-viewer { height: 100%; min-height: 0; }
+.gv .gv-plans__actions { margin-top: 20px; padding-top: 0; }
+@media (min-width: 1000px) { .gv .gv-plans { min-height: 0; align-items: start; } }
+@media (max-width: 999px) { .gv .gv-plans__list { max-height: 260px; } .gv .gv-plans__viewer { height: min(70vh, 520px); } }
