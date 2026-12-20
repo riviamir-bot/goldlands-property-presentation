@@ -219,7 +219,7 @@ export default function App() {
       {chat}
       <div className={`gv gv--framed gv--meeting${renderConfig && !current ? " gv--render" : ""}`} dir={dir}>
         <GlassBackdrop image={selectedProject.heroImage} dim={Boolean(current) || Boolean(renderConfig)} />
-        <GvHeader project={current ? selectedProject : undefined} onBrandClick={() => go("", "")} />
+        <GvHeader onBrandClick={() => go("", "")} />
         {notice}
         {!current ? (
           <main className="gv-home">
@@ -254,11 +254,11 @@ export default function App() {
           </main>
         ) : (
           <main className="gv-section-view">
-            <SectionBar title={title} onBack={back} />
+            <SectionBar title={title} onBack={back} project={selectedProject} />
             <div className="gv-section-body">
               {current === "apartments" && <ApartmentsScreen apartments={listedApartments} {...tableProps} focusFloor={focusFloor} onFocusFloorDone={() => setFocusFloor(null)} />}
               {current === "plans" && (
-                <PlanScreen apartments={listedApartments} initialApartmentId={planApartmentId} showPrices={meeting.showPrices} />
+                <PlanScreen apartments={listedApartments} initialApartmentId={planApartmentId} showPrices={meeting.showPrices} selection={meeting.selection} compare={meeting.compare} onToggleSelection={meeting.toggleSelection} onToggleCompare={meeting.toggleCompare} />
               )}
               {!["apartments", "plans"].includes(current) && <SharedSection id={current} project={selectedProject} apartments={listedApartments} />}
             </div>

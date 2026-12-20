@@ -39,24 +39,29 @@ export function ProjectLogo({ project }: { project: Project }) {
   return <img className="gv-project-logo" src={`/project-logos/${project.id}.png`} alt={project.name} onError={() => setFailed(true)} />;
 }
 
-/** Large project logo (light version when there is one) with the estimated completion under it; used on the home page with a building render. */
-export function ProjectHead({ project }: { project: Project }) {
-  const { t, language } = useI18n();
+/** The project's logo in its light version (gold and ivory, no background); falls back to the ordinary logo, then to the name. */
+function LightLogo({ project, className }: { project: Project; className: string }) {
   const [src, setSrc] = useState(`/project-logos/${project.id}-light.png`);
   const [failed, setFailed] = useState(false);
   const light = src.endsWith("-light.png");
+  if (failed) return <span className="gv-head__name" dir="auto">{project.name}</span>;
+  return (
+    <img
+      className={`${className}${light ? "" : " gv-head__logo--chip"}`}
+      src={src}
+      alt={project.name}
+      onError={() => (light ? setSrc(`/project-logos/${project.id}.png`) : setFailed(true))}
+    />
+  );
+}
+
+/** Large project logo with the estimated completion under it; used on the home page with a building render. */
+export function ProjectHead({ project }: { project: Project }) {
+  const { t, language } = useI18n();
   const completion = formatMonthYear(project.details?.constructionCompletionDate ?? "", language) || factValue(project, "צפי סיום עבודה");
   return (
     <div className="gv-head">
-      {!failed && (
-        <img
-          className={`gv-head__logo${light ? "" : " gv-head__logo--chip"}`}
-          src={src}
-          alt={project.name}
-          onError={() => (light ? setSrc(`/project-logos/${project.id}.png`) : setFailed(true))}
-        />
-      )}
-      {failed && <h1 className="gv-head__name" dir="auto">{project.name}</h1>}
+      <LightLogo project={project} className="gv-head__logo" />
       {completion && <p className="gv-head__date" dir="auto">{`${t("gv.completion")} ${completion}`}</p>}
     </div>
   );
@@ -131,7 +136,7 @@ export function TileGrid({ label, tiles, onOpen }: { label: string; tiles: Glass
   );
 }
 
-export function SectionBar({ title, onBack, children }: { title: string; onBack: () => void; children?: ReactNode }) {
+export function SectionBar({ title, onBack, project, children }: { title: string; onBack: () => void; project?: Project; children?: ReactNode }) {
   const { t, dir } = useI18n();
   const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
   return (
@@ -141,6 +146,7 @@ export function SectionBar({ title, onBack, children }: { title: string; onBack:
         {t("nav.back")}
       </button>
       <h1 dir="auto">{title}</h1>
+      {project && <LightLogo project={project} className="gv-section-bar__logo" />}
       {children && <div className="gv-section-bar__end">{children}</div>}
     </header>
   );
@@ -204,29 +210,15 @@ export function AboutSection({ project }: { project: Project }) {
     [t("overview.website"), shared?.links?.website],
   ].filter((entry): entry is [string, string] => Boolean(entry[1]));
   return (
-    <>
-      <Panel>
+    <div className="gv-about">
+      <div className="gv-about__text">
         {project.tagline && (
           <p className="gv-lead" dir="auto">
             {project.tagline}
           </p>
         )}
         <Paragraphs text={project.description} />
-      </Panel>
-      {allFacts.length > 0 && (
-        <Panel>
-          <dl className="gv-facts">
-            {allFacts.map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd dir="auto">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Panel>
-      )}
-      {links.length > 0 && (
-        <Panel>
+        {links.length > 0 && (
           <div className="gv-links">
             {links.map(([label, url]) => (
               <a key={label} className="gv-cta gv-cta--compact" href={url} target="_blank" rel="noreferrer">
@@ -234,15 +226,30 @@ export function AboutSection({ project }: { project: Project }) {
               </a>
             ))}
           </div>
-        </Panel>
+        )}
+        {project.developerAbout && (
+          <>
+            <h2>{t("overview.aboutDeveloper")}</h2>
+            <Paragraphs text={project.developerAbout} />
+          </>
+        )}
+      </div>
+      {allFacts.length > 0 && (
+        <dl className="gv-facts">
+          {allFacts.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd dir="auto">{value}</dd>
+            </div>
+          ))}
+        </dl>
       )}
-      {project.developerAbout && (
-        <Panel>
-          <h2>{t("overview.aboutDeveloper")}</h2>
-          <Paragraphs text={project.developerAbout} />
-        </Panel>
+      {project.heroImage && (
+        <div className="gv-about__img">
+          <img src={project.heroImage} alt={project.name} loading="lazy" />
+        </div>
       )}
-    </>
+    </div>
   );
 }
 

@@ -103,14 +103,21 @@ export function SharedSection({ id, project, apartments }: { id: string; project
   if (id === "gallery") return <GalleryScreen project={project} apartments={apartments} />;
   if (id === "spec") {
     return (
-      <>
-        <TechnicalSpecAccordion defaultOpenIds={[]} sections={project.technicalSpecSections ?? []} variant="screen" />
-        {project.legalDisclaimer && (
-          <p className="gv-disclaimer" dir="auto">
-            {project.legalDisclaimer}
-          </p>
+      <div className="gv-spec">
+        <div className="gv-spec__list">
+          <TechnicalSpecAccordion defaultOpenIds={[]} sections={project.technicalSpecSections ?? []} variant="screen" />
+          {project.legalDisclaimer && (
+            <p className="gv-disclaimer" dir="auto">
+              {project.legalDisclaimer}
+            </p>
+          )}
+        </div>
+        {project.heroImage && (
+          <div className="gv-spec__img">
+            <img src={project.heroImage} alt={project.name} loading="lazy" />
+          </div>
         )}
-      </>
+      </div>
     );
   }
   if (id.startsWith("feature-")) {
@@ -228,7 +235,7 @@ export function ClientShareApp({ token }: { token: string }) {
     {chat}
     <div className="gv gv--framed" dir={dir}>
       <GlassBackdrop image={project.heroImage} dim={Boolean(current)} />
-      <GvHeader project={current ? project : undefined} />
+      <GvHeader />
 
       {!current ? (
         <main className="gv-home">
@@ -254,7 +261,7 @@ export function ClientShareApp({ token }: { token: string }) {
         </main>
       ) : (
         <main className="gv-section-view">
-          <SectionBar title={titleOf(current)} onBack={close} />
+          <SectionBar title={titleOf(current)} onBack={close} project={project} />
           <div className="gv-section-body">
             {current === "apartments" ? (
               <div className="gv-apartments">

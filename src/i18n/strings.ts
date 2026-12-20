@@ -9,6 +9,11 @@ export const LANGUAGES: ReadonlyArray<{ id: Language; label: string; dir: "rtl" 
 /** Hebrew is the source; every other language must define exactly the same keys (enforced by a test). */
 export const he = {
   "nav.back": "חזרה",
+  "filter.title": "סינון",
+  "filter.all": "הכל",
+  "filter.rooms": "חדרים",
+  "filter.availableOnly": "פנויות",
+  "filter.availableCount": "{available} דירות פנויות מתוך {total}",
   "nav.next": "המשך",
   "nav.finish": "סיום",
   "nav.signOut": "התנתקות",
@@ -295,6 +300,11 @@ type Dictionary = Record<MessageKey, string>;
 
 export const en: Dictionary = {
   "nav.back": "Back",
+  "filter.title": "Filter",
+  "filter.all": "All",
+  "filter.rooms": "Rooms",
+  "filter.availableOnly": "Available",
+  "filter.availableCount": "{available} available of {total}",
   "nav.next": "Next",
   "nav.finish": "Done",
   "nav.signOut": "Sign out",
@@ -578,6 +588,11 @@ export const en: Dictionary = {
 
 export const fr: Dictionary = {
   "nav.back": "Retour",
+  "filter.title": "Filtrer",
+  "filter.all": "Tous",
+  "filter.rooms": "Pièces",
+  "filter.availableOnly": "Disponibles",
+  "filter.availableCount": "{available} disponibles sur {total}",
   "nav.next": "Suivant",
   "nav.finish": "Terminer",
   "nav.signOut": "Déconnexion",

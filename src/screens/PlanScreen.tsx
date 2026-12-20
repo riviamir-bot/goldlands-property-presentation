@@ -10,9 +10,16 @@ interface PlanScreenProps {
   apartments: Apartment[];
   initialApartmentId: string | null;
   showPrices: boolean;
+  /** Marketer presentation only: pick or compare the open apartment right from its plan. */
+  selection?: Set<string>;
+  compare?: string[];
+  onToggleSelection?: (apartmentId: string) => void;
+  onToggleCompare?: (apartmentId: string) => void;
 }
 
-export function PlanScreen({ apartments, initialApartmentId, showPrices }: PlanScreenProps) {
+const MAX_COMPARE = 3;
+
+export function PlanScreen({ apartments, initialApartmentId, showPrices, selection, compare, onToggleSelection, onToggleCompare }: PlanScreenProps) {
   const { t, language } = useI18n();
   const withPlans = useMemo(() => apartments.filter((apartment) => apartment.planUrl), [apartments]);
   const [activeId, setActiveId] = useState(initialApartmentId);
@@ -28,23 +35,37 @@ export function PlanScreen({ apartments, initialApartmentId, showPrices }: PlanS
     );
   }
 
+  const sold = active.status === "sold" || active.status === "unavailable";
+  const isSelected = selection?.has(active.id) ?? false;
+  const isCompared = compare?.includes(active.id) ?? false;
+  const compareFull = !isCompared && (compare?.length ?? 0) >= MAX_COMPARE;
+
   return (
-    <section className="plan-layout plan-layout--live gv-plan-layout">
-      <div className="plan-layout__viewer">
+    <section className="gv-plans">
+      <ul className="gv-plans__list" aria-label={t("plans.pick")}>
+        {withPlans.map((apartment) => (
+          <li key={apartment.id}>
+            <button type="button" className={apartment.id === active.id ? "gv-plans__item active" : "gv-plans__item"} aria-pressed={apartment.id === active.id} onClick={() => setActiveId(apartment.id)}>
+              <b>{apartment.number || "—"}</b>
+              <span>
+                <strong>{Number.isFinite(apartment.rooms) && apartment.rooms > 0 ? t("apartment.roomsHeading", { n: apartment.rooms }) : apartmentTitle(t, apartment)}</strong>
+                <small>{`${formatNumber(apartment.apartmentArea, t("unit.sqm"))} · ${t("field.floor")} ${apartment.floor}`}</small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="gv-plans__viewer">
         <PlanViewer apartment={active} />
       </div>
-      <aside className="details-card gv-plan-details">
-        <label className="plan-picker">
-          <span className="eyebrow">{t("plans.pick")}</span>
-          <select value={active.id} onChange={(event) => setActiveId(event.currentTarget.value)}>
-            {withPlans.map((apartment) => (
-              <option key={apartment.id} value={apartment.id}>
-                {apartmentTitle(t, apartment)}
-              </option>
-            ))}
-          </select>
-        </label>
+      <aside className="gv-plans__details">
         <h2>{apartmentTitle(t, active)}</h2>
+        {showPrices && !sold && (
+          <div className="gv-plans__price">
+            <span>{t("field.price")}</span>
+            <b>{formatPrice(active.price, language)}</b>
+          </div>
+        )}
         <dl>
           <div>
             <dt>{t("field.floor")}</dt>
@@ -68,13 +89,19 @@ export function PlanScreen({ apartments, initialApartmentId, showPrices }: PlanS
               <StatusBadge status={active.status} />
             </dd>
           </div>
-          {showPrices && active.status !== "sold" && active.status !== "unavailable" && (
-            <div>
-              <dt>{t("field.price")}</dt>
-              <dd>{formatPrice(active.price, language)}</dd>
-            </div>
-          )}
         </dl>
+        {onToggleSelection && onToggleCompare && (
+          <div className="gv-plans__actions">
+            {!sold && (
+              <button type="button" className={isSelected ? "gv-plans__btn gv-plans__btn--gold active" : "gv-plans__btn gv-plans__btn--gold"} aria-pressed={isSelected} onClick={() => onToggleSelection(active.id)}>
+                {isSelected ? t("apartment.unselect") : t("apartment.select")}
+              </button>
+            )}
+            <button type="button" className={isCompared ? "gv-plans__btn active" : "gv-plans__btn"} aria-pressed={isCompared} disabled={compareFull} onClick={() => onToggleCompare(active.id)}>
+              {t("apartment.compare")}
+            </button>
+          </div>
+        )}
       </aside>
     </section>
   );
