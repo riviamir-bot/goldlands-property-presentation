@@ -261,31 +261,31 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
 .gv-render__world.is-draw img { opacity: 0.1; filter: grayscale(1) contrast(1.1); }
 .gv-render__world svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gv-render__draw { pointer-events: none; }
-.gv-ln { fill: none; stroke: #c9a24d; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: gv-dash 1.6s var(--gv-ease-io) forwards; }
-.gv-ln--strong { stroke: #e8cb84; stroke-width: 3; }
-.gv-ln--thin { stroke-width: 1.5; opacity: 0.7; }
+.gv-ln { fill: none; stroke: #c9a24d; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: gv-dash 1.6s var(--gv-ease-io) forwards; }
+.gv-ln--strong { stroke: #e8cb84; stroke-width: 2; }
+.gv-ln--thin { stroke-width: 1; opacity: 0.7; }
 .gv-glass { fill: rgba(201, 162, 77, 0.07); stroke: none; opacity: 0; animation: gv-fade 0.8s 1.2s forwards; }
 @keyframes gv-dash { to { stroke-dashoffset: 0; } }
 @keyframes gv-fade { to { opacity: 1; } }
 .gv-shade { fill: rgba(8, 9, 11, 0.62); pointer-events: none; animation: gv-fade-in 0.5s both; }
 @keyframes gv-fade-in { from { opacity: 0; } }
 .gv-band { fill: transparent; stroke: transparent; cursor: pointer; transition: fill 0.2s, stroke 0.2s, filter 0.2s; }
-.gv-band.is-hover { fill: rgba(224, 194, 122, 0.24); stroke: #f0d68f; stroke-width: 6; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(240, 214, 143, 0.95)) drop-shadow(0 0 22px rgba(224, 194, 122, 0.8)); }
-.gv-edge { fill: rgba(224, 194, 122, 0.14); stroke: #f0d68f; stroke-width: 6; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 6px rgba(240, 214, 143, 0.95)) drop-shadow(0 0 24px rgba(224, 194, 122, 0.85)); }
+.gv-band.is-hover { fill: rgba(224, 194, 122, 0.1); stroke: rgba(240, 214, 143, 0.9); stroke-width: 2; stroke-linejoin: round; }
+.gv-edge { fill: rgba(224, 194, 122, 0.07); stroke: rgba(240, 214, 143, 0.95); stroke-width: 2; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 3px rgba(224, 194, 122, 0.35)); }
 .gv-rail__title { fill: #e0c27a; font-size: 34px; font-weight: 600; paint-order: stroke; stroke: rgba(8, 9, 11, 0.7); stroke-width: 5px; }
 .gv-rail__line { stroke: rgba(201, 162, 77, 0.25); stroke-width: 2; }
 .gv-rail { cursor: pointer; }
-.gv-rail line { stroke: rgba(201, 162, 77, 0.6); stroke-width: 2.5; transition: stroke 0.25s; }
+.gv-rail line { stroke: rgba(201, 162, 77, 0.6); stroke-width: 1.5; transition: stroke 0.25s; }
 .gv-rail text { fill: #c9a24d; font-size: 40px; font-weight: 500; paint-order: stroke; stroke: rgba(8, 9, 11, 0.7); stroke-width: 5px; transition: fill 0.25s; }
 .gv-rail:hover text { fill: #f0d68f; }
-.gv-rail.is-on line { stroke: #e0c27a; stroke-width: 3.5; }
+.gv-rail.is-on line { stroke: #e0c27a; stroke-width: 2; }
 .gv-rail.is-on text { fill: #e0c27a; font-weight: 700; font-size: 50px; }
 .gv-pin { cursor: pointer; animation: gv-fade-in 0.5s both; }
-.gv-pin__dot { fill: #e0c27a; stroke: rgba(8, 9, 11, 0.65); stroke-width: 3; filter: drop-shadow(0 0 8px rgba(224, 194, 122, 0.9)); }
+.gv-pin__dot { fill: #e0c27a; stroke: rgba(8, 9, 11, 0.65); stroke-width: 3; filter: drop-shadow(0 0 3px rgba(224, 194, 122, 0.5)); }
 .gv-pin.is-sold .gv-pin__dot { fill: rgba(15, 16, 19, 0.6); stroke: rgba(237, 230, 214, 0.55); stroke-width: 2.5; filter: none; }
 .gv-pin__ring { fill: none; stroke: #e0c27a; stroke-width: 2.5; opacity: 0; animation: gv-ping 2.4s ease-out infinite; }
 @keyframes gv-ping { 0% { opacity: 0.9; r: 12px; } 100% { opacity: 0; r: 36px; } }
-.gv-pin__label { fill: rgba(12, 13, 16, 0.82); stroke: #e0c27a; stroke-width: 2.5; }
+.gv-pin__label { fill: rgba(12, 13, 16, 0.82); stroke: #e0c27a; stroke-width: 1.5; }
 .gv-pin.is-sold .gv-pin__label { stroke: rgba(237, 230, 214, 0.4); }
 .gv-pin text { fill: #f4ebd3; font-size: 40px; font-weight: 600; text-anchor: middle; pointer-events: none; }
 .gv-pin.is-sold text { fill: rgba(237, 230, 214, 0.6); }
@@ -333,7 +333,7 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
   .gv--render .gv-home { width: min(1300px, 94vw); }
   .gv-home__body--render { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 64px); align-items: center; flex: 1; min-height: 0; margin-top: 0; padding-block: 0 12px; }
   .gv-home__info { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .gv--render .gv-render__stage { width: min(100%, calc((100dvh - 230px) * 0.98)); }
+  .gv--render .gv-render__stage { width: min(100%, calc((100dvh - 330px) * 0.98)); }
   .gv--render .gv-counters { padding: 8px 0 12px; justify-content: flex-start; }
 }
 .gv-home__body--render { margin-top: 0; }
@@ -345,13 +345,22 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
 }
 
 /* Floor number beside the building, like "Level 14" in the reference reel */
-.gv-floorlabel line { stroke: #e0c27a; stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: gv-dash 0.7s var(--gv-ease-io) forwards; }
-.gv-floorlabel text { text-anchor: end; paint-order: stroke; stroke: rgba(8, 9, 11, 0.55); stroke-width: 6px; animation: gv-label-in 0.7s var(--gv-ease) 0.15s backwards; }
-.gv-floorlabel__small { fill: #e0c27a; font-size: 38px; font-weight: 400; letter-spacing: 1px; }
-.gv-floorlabel__num { fill: #f4ebd3; font-size: 170px; font-weight: 200; }
-@keyframes gv-label-in { from { opacity: 0; transform: translateX(26px); } }
-.gv-render__big { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; animation: gv-label-in 0.6s var(--gv-ease) backwards; }
-.gv-render__big small { color: #e0c27a; font-size: 0.95rem; }
-.gv-render__big b { font-size: 2.6rem; font-weight: 200; line-height: 1; color: #f4ebd3; }
-.gv-render__big span { color: var(--muted); font-size: 0.85rem; }
+.gv-floorlabel line { stroke: rgba(244, 235, 211, 0.8); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: gv-dash 0.7s var(--gv-ease-io) forwards; }
+.gv-floorlabel text { text-anchor: end; paint-order: stroke; stroke: rgba(8, 9, 11, 0.45); stroke-width: 4px; animation: gv-label-in 0.7s var(--gv-ease) 0.15s backwards; }
+.gv-floorlabel__num { fill: #f4ebd3; font-size: 54px; font-weight: 200; }
+/* glass panel like the reference */
+.gv--render .gv-render__panel { padding: 14px 18px; border: 1px solid rgba(244, 235, 211, 0.16); border-radius: 8px; background: rgba(244, 235, 211, 0.07); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.gv-render__panel h2 { font-weight: 300; color: #f4ebd3; }
+.gv--render .gv-render__touch { display: block; font-size: 0.78rem; margin: 0 0 8px; }
+.gv-render__slider { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 4px 0 10px; background: transparent; cursor: pointer; direction: ltr; }
+.gv-render__slider::-webkit-slider-runnable-track { height: 1px; background: rgba(244, 235, 211, 0.45); }
+.gv-render__slider::-moz-range-track { height: 1px; background: rgba(244, 235, 211, 0.45); }
+.gv-render__slider::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; margin-top: -5px; border-radius: 50%; background: #e0c27a; border: 0; }
+.gv-render__slider::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: #e0c27a; border: 0; }
+.gv-render__big b { font-size: 3.2rem; font-weight: 200; }
 @media (prefers-reduced-motion: reduce) { .gv-floorlabel line, .gv-floorlabel text, .gv-render__big { animation: none; stroke-dashoffset: 0; } .gv-render__world.is-flying { animation: none; } }
+.gv--render .gv-render__big { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "n s" "n r"; align-items: center; column-gap: 14px; margin: 0 0 4px; }
+.gv--render .gv-render__big small { grid-area: s; align-self: end; font-size: 0.85rem; }
+.gv--render .gv-render__big b { grid-area: n; font-size: 3rem; line-height: 1; }
+.gv--render .gv-render__big span { grid-area: r; align-self: start; font-size: 0.8rem; }
+.gv--render .gv-render__slider { margin: 0 0 6px; }

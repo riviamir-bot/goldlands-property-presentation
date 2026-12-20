@@ -153,9 +153,8 @@ export function BuildingRender({
               const yc = bandCenter(config, selected, 370);
               return (
                 <g className="gv-floorlabel" key={selected}>
-                  <line x1="360" x2="250" y1={yc} y2={yc} pathLength={1} />
-                  <text className="gv-floorlabel__small" x="236" y={yc - 62}>{t("gv.facade.floor")}</text>
-                  <text className="gv-floorlabel__num" x="236" y={yc + 52}>{railLabel(selected)}</text>
+                  <text className="gv-floorlabel__num" x="290" y={yc + 15}>{railLabel(selected)}</text>
+                  <line x1="302" x2="346" y1={yc} y2={yc} pathLength={1} />
                 </g>
               );
             })()}
@@ -192,17 +191,24 @@ export function BuildingRender({
         <div className="gv-render__scrub" onPointerDown={(e) => { scrubbing.current = true; e.currentTarget.setPointerCapture(e.pointerId); scrub(e); }} onPointerMove={(e) => scrubbing.current && scrub(e)} onPointerUp={() => (scrubbing.current = false)} onPointerCancel={() => (scrubbing.current = false)} />
       </div>
       <div className="gv-render__panel">
-        {!selected ? (
-          <>
-            <h2>{t("gv.facade.choose")}</h2>
-            <p className="gv-render__touch">{t("gv.facade.scrub")}</p>
-          </>
-        ) : (
+        <h2>{t("gv.facade.choose")}</h2>
+        <p className="gv-render__touch">{t("gv.facade.scrub")}</p>
+        <input
+          className="gv-render__slider"
+          type="range"
+          min={0}
+          max={Math.max(0, keys.length - 1)}
+          step={1}
+          value={selected ? keys.length - 1 - keys.indexOf(selected) : 0}
+          aria-label={t("gv.facade.floor")}
+          onChange={(e) => setSelected(keys[keys.length - 1 - Number(e.target.value)] ?? null)}
+        />
+        {!selected ? null : (
           <>
             <div className="gv-render__big" key={selected}>
               <small>{t("gv.facade.floor")}</small>
               <b>{railLabel(selected)}</b>
-              <span>{selected === "ground" || selected === "8" ? floorTitle(selected) : ""}</span>
+              <span>{[...new Set(list.map((a) => a.rooms))].sort((x, y) => x - y).map((n) => t("overview.roomsN", { n })).join(" · ")}</span>
             </div>
             <ul className="gv-render__apts">
               {list.map((apartment, index) => {
