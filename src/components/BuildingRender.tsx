@@ -96,11 +96,16 @@ export function BuildingRender({
       onOpenApartment(apartment.id);
       return;
     }
+    const before = mode;
+    setMode("photo"); // fly into the render itself, like walking up to the glass
     setFlying({ x: (x / config.width) * 100, y: (y / config.height) * 100 });
     window.setTimeout(() => {
       onOpenApartment(apartment.id);
-      window.setTimeout(() => setFlying(null), 400);
-    }, 520);
+      window.setTimeout(() => {
+        setFlying(null);
+        setMode(before);
+      }, 600);
+    }, 1050);
   };
 
   const pinX = (key: string, index: number, count: number) => (key === "8" ? 560 : (config.pins[String(Math.min(count, 2))] ?? [600])[index % 2] ?? 600);
@@ -144,6 +149,16 @@ export function BuildingRender({
               />
             ))}
             {selected && <polygon className="gv-edge" points={config.bands[selected]} />}
+            {selected && (() => {
+              const yc = bandCenter(config, selected, 370);
+              return (
+                <g className="gv-floorlabel" key={selected}>
+                  <line x1="360" x2="250" y1={yc} y2={yc} pathLength={1} />
+                  <text className="gv-floorlabel__small" x="236" y={yc - 62}>{t("gv.facade.floor")}</text>
+                  <text className="gv-floorlabel__num" x="236" y={yc + 52}>{railLabel(selected)}</text>
+                </g>
+              );
+            })()}
             <text className="gv-rail__title" x="1000" y="120">{t("gv.facade.floor")}</text>
             <line className="gv-rail__line" x1="1010" x2="1010" y1="150" y2="1100" />
             {keys.map((key) => {
@@ -184,7 +199,11 @@ export function BuildingRender({
           </>
         ) : (
           <>
-            <h2>{floorTitle(selected)}</h2>
+            <div className="gv-render__big" key={selected}>
+              <small>{t("gv.facade.floor")}</small>
+              <b>{railLabel(selected)}</b>
+              <span>{selected === "ground" || selected === "8" ? floorTitle(selected) : ""}</span>
+            </div>
             <ul className="gv-render__apts">
               {list.map((apartment, index) => {
                 const x = pinX(selected, index, list.length);

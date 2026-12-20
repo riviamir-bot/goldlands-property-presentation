@@ -253,7 +253,10 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
 .gv-render__modes button.is-on { background: #c9a24d; border-color: #c9a24d; color: #17181b; }
 .gv-render__stage { position: relative; width: min(100%, 520px); margin: 0 auto; overflow: hidden; border-radius: 6px; background: #0b0c0f; }
 .gv-render__world { position: relative; aspect-ratio: 1243 / 1266; transform-origin: var(--ox, 50%) var(--oy, 50%); transition: transform 0.8s var(--gv-ease-io), opacity 0.8s; }
-.gv-render__world.is-flying { transform: scale(3.4); opacity: 0; }
+.gv-render__world.is-flying { animation: gv-fly 1.15s var(--gv-ease-io) forwards; }
+.gv-render__world.is-flying img { transition: opacity 0.35s, filter 0.35s; }
+.gv-render__world.is-flying .gv-render__ui > :not(.gv-edge):not(.gv-shade) { opacity: 0; transition: opacity 0.3s; }
+@keyframes gv-fly { 0% { transform: scale(1); opacity: 1; filter: none; } 55% { transform: scale(2.6); opacity: 1; filter: none; } 100% { transform: scale(7.5); opacity: 0; filter: blur(6px); } }
 .gv-render__world img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 0.9s, filter 0.9s; }
 .gv-render__world.is-draw img { opacity: 0.1; filter: grayscale(1) contrast(1.1); }
 .gv-render__world svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -340,3 +343,15 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
   .gv--render .gv-render { order: 2; }
   .gv--render .gv-tiles { order: 3; }
 }
+
+/* Floor number beside the building, like "Level 14" in the reference reel */
+.gv-floorlabel line { stroke: #e0c27a; stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: gv-dash 0.7s var(--gv-ease-io) forwards; }
+.gv-floorlabel text { text-anchor: end; paint-order: stroke; stroke: rgba(8, 9, 11, 0.55); stroke-width: 6px; animation: gv-label-in 0.7s var(--gv-ease) 0.15s backwards; }
+.gv-floorlabel__small { fill: #e0c27a; font-size: 38px; font-weight: 400; letter-spacing: 1px; }
+.gv-floorlabel__num { fill: #f4ebd3; font-size: 170px; font-weight: 200; }
+@keyframes gv-label-in { from { opacity: 0; transform: translateX(26px); } }
+.gv-render__big { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; animation: gv-label-in 0.6s var(--gv-ease) backwards; }
+.gv-render__big small { color: #e0c27a; font-size: 0.95rem; }
+.gv-render__big b { font-size: 2.6rem; font-weight: 200; line-height: 1; color: #f4ebd3; }
+.gv-render__big span { color: var(--muted); font-size: 0.85rem; }
+@media (prefers-reduced-motion: reduce) { .gv-floorlabel line, .gv-floorlabel text, .gv-render__big { animation: none; stroke-dashoffset: 0; } .gv-render__world.is-flying { animation: none; } }
