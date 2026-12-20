@@ -202,35 +202,53 @@ export default function App() {
     </nav>
   );
 
+  const renderConfig = FACADES[selectedProjectId];
+  const homeBack = (
+    <button type="button" className="gv-back gv-home__all" onClick={() => go("", "")}>
+      <BackIcon size={20} aria-hidden="true" />
+      {t("gv.allProjects")}
+    </button>
+  );
+  const homeBanner = <ProjectBanner project={selectedProject} />;
+  const homeCounters = <ProjectCounters key={selectedProjectId} apartments={listedApartments} />;
+  const homeTiles = <TileGrid label={selectedProject.name} tiles={tiles} onOpen={(id) => go(selectedProjectId, id)} />;
+
   return (
     <>
       {chat}
-      <div className="gv gv--framed gv--meeting" dir={dir}>
-        <GlassBackdrop image={selectedProject.heroImage} dim={Boolean(current)} />
+      <div className={`gv gv--framed gv--meeting${renderConfig && !current ? " gv--render" : ""}`} dir={dir}>
+        <GlassBackdrop image={selectedProject.heroImage} dim={Boolean(current) || Boolean(renderConfig)} />
         <GvHeader project={current ? selectedProject : undefined} onBrandClick={() => go("", "")} />
         {notice}
         {!current ? (
           <main className="gv-home">
-            <div className="gv-home__body">
-              <button type="button" className="gv-back gv-home__all" onClick={() => go("", "")}>
-                <BackIcon size={20} aria-hidden="true" />
-                {t("gv.allProjects")}
-              </button>
-              <ProjectBanner project={selectedProject} />
-              <ProjectCounters key={selectedProjectId} apartments={listedApartments} />
-              {FACADES[selectedProjectId] ? (
-                <BuildingRender config={FACADES[selectedProjectId]} apartments={listedApartments} showPrices={meeting.showPrices} alt={selectedProject.name} onOpenApartment={setOpenApartmentId} />
+            <div className={`gv-home__body${renderConfig ? " gv-home__body--render" : ""}`}>
+              {renderConfig ? (
+                <>
+                  <div className="gv-home__info">
+                    {homeBack}
+                    {homeBanner}
+                    {homeCounters}
+                    {homeTiles}
+                  </div>
+                  <BuildingRender config={renderConfig} apartments={listedApartments} showPrices={meeting.showPrices} alt={selectedProject.name} onOpenApartment={setOpenApartmentId} />
+                </>
               ) : (
-                <BuildingFacade
-                  floors={homeFacade}
-                  hint={t("apartments.heading")}
-                  onPick={(key) => {
-                    setFocusFloor(key);
-                    go(selectedProjectId, "apartments");
-                  }}
-                />
+                <>
+                  {homeBack}
+                  {homeBanner}
+                  {homeCounters}
+                  <BuildingFacade
+                    floors={homeFacade}
+                    hint={t("apartments.heading")}
+                    onPick={(key) => {
+                      setFocusFloor(key);
+                      go(selectedProjectId, "apartments");
+                    }}
+                  />
+                  {homeTiles}
+                </>
               )}
-              <TileGrid label={selectedProject.name} tiles={tiles} onOpen={(id) => go(selectedProjectId, id)} />
             </div>
           </main>
         ) : (
