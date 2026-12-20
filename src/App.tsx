@@ -13,7 +13,8 @@ import { usePresentationSession, signInMessages } from "./hooks/usePresentationS
 import { usePresentationState } from "./hooks/usePresentationState";
 import { useI18n } from "./i18n/LanguageContext";
 import { AllProjectsScreen } from "./screens/AllProjectsScreen";
-import { ApartmentsScreen, MAX_COMPARE } from "./screens/ApartmentsScreen";
+import { ApartmentsScreen, MAX_COMPARE, buildFacadeFloors } from "./screens/ApartmentsScreen";
+import { BuildingFacade } from "./components/BuildingFacade";
 import { LoginScreen } from "./screens/LoginScreen";
 import { SharedSection, projectTiles } from "./screens/ClientShareApp";
 import { PlanScreen } from "./screens/PlanScreen";
@@ -30,6 +31,7 @@ export default function App() {
   /** Where the marketer is: project ("" = all projects) and section ("" = the project's tiles). Kept in the browser history so the phone's back gesture moves between screens. */
   const { projectId: selectedProjectId, view, go, replace, back } = useHistoryNav();
   const [planApartmentId, setPlanApartmentId] = useState<string | null>(null);
+  const [focusFloor, setFocusFloor] = useState<string | null>(null);
   const [openApartmentId, setOpenApartmentId] = useState<string | null>(null);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
@@ -48,6 +50,7 @@ export default function App() {
   );
   const openApartments = useMemo(() => listedApartments.filter((apartment) => apartment.status !== "sold" && apartment.status !== "unavailable"), [listedApartments]);
   const hasPlans = listedApartments.some((apartment) => apartment.planAttached && apartment.planUrl);
+  const homeFacade = useMemo(() => buildFacadeFloors(listedApartments, t), [listedApartments, t]);
   const hasPdfPlans = listedApartments.some((apartment) => planKind(apartment) === "pdf");
   useEffect(() => {
     if (hasPdfPlans) warmPdfEngine(); // load the PDF engine in the background so the first plan opens sooner
@@ -211,6 +214,14 @@ export default function App() {
                 {t("gv.allProjects")}
               </button>
               <ProjectBanner project={selectedProject} />
+              <BuildingFacade
+                floors={homeFacade}
+                hint={t("apartments.heading")}
+                onPick={(key) => {
+                  setFocusFloor(key);
+                  go(selectedProjectId, "apartments");
+                }}
+              />
               <TileGrid label={selectedProject.name} tiles={tiles} onOpen={(id) => go(selectedProjectId, id)} />
             </div>
           </main>
@@ -218,7 +229,7 @@ export default function App() {
           <main className="gv-section-view">
             <SectionBar title={title} onBack={back} />
             <div className="gv-section-body">
-              {current === "apartments" && <ApartmentsScreen apartments={listedApartments} {...tableProps} />}
+              {current === "apartments" && <ApartmentsScreen apartments={listedApartments} {...tableProps} focusFloor={focusFloor} onFocusFloorDone={() => setFocusFloor(null)} />}
               {current === "plans" && (
                 <PlanScreen apartments={listedApartments} initialApartmentId={planApartmentId} showPrices={meeting.showPrices} />
               )}

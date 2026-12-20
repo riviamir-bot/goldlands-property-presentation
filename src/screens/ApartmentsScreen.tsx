@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Columns3, Star } from "lucide-react";
 import { BuildingFacade } from "../components/BuildingFacade";
 import { StatusBadge } from "../components/StatusBadge";
@@ -17,7 +18,7 @@ export interface ApartmentTableProps {
   onOpenCompare: () => void;
 }
 
-type ApartmentsScreenProps = ApartmentTableProps;
+type ApartmentsScreenProps = ApartmentTableProps & { focusFloor?: string | null; onFocusFloorDone?: () => void };
 
 export const MAX_COMPARE = 3;
 
@@ -39,7 +40,7 @@ function floorKey(apartment: Apartment): FloorKey {
   return null;
 }
 
-function groupByFloor(apartments: Apartment[]): FloorGroup[] {
+export function groupByFloor(apartments: Apartment[]): FloorGroup[] {
   const byFloor = new Map<FloorKey, Apartment[]>();
   for (const apartment of apartments) {
     const key = floorKey(apartment);
@@ -53,6 +54,28 @@ function groupByFloor(apartments: Apartment[]): FloorGroup[] {
     }));
 }
 
+type TFn = ReturnType<typeof useI18n>["t"];
+
+export function buildFacadeFloors(apartments: Apartment[], t: TFn) {
+  return groupByFloor(apartments).map((group) => ({
+    key: String(group.floor ?? "none"),
+    label: group.floor === null ? "—" : group.floor === "ground" ? t("apartments.floorGround") : group.floor === "top" ? t("apartments.floorTop") : String(group.floor),
+    total: group.apartments.length,
+    available: group.apartments.filter((apartment) => apartment.status === "available").length,
+  }));
+}
+
+/** Scroll to a floor's row and let it glow for a moment. */
+export function flashFloorRow(key: string) {
+  const row = document.getElementById(`gv-floor-${key}`);
+  if (!row) return;
+  row.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  row.classList.remove("gv-flash");
+  void row.offsetWidth;
+  row.classList.add("gv-flash");
+  window.setTimeout(() => row.classList.remove("gv-flash"), 2600);
+}
+
 export function ApartmentsScreen({
   apartments,
   showPrices,
@@ -62,6 +85,8 @@ export function ApartmentsScreen({
   onToggleSelection,
   onToggleCompare,
   onOpenCompare,
+  focusFloor,
+  onFocusFloorDone,
 }: ApartmentsScreenProps) {
   const { t, language } = useI18n();
   const heading = t("apartments.heading");
@@ -71,22 +96,16 @@ export function ApartmentsScreen({
     floor === null ? t("apartments.floorUnknown") : floor === "ground" ? t("apartments.floorGround") : floor === "top" ? t("apartments.floorTop") : t("apartments.floorHeading", { n: floor });
 
   const floorGroups = groupByFloor(apartments);
-  const facadeFloors = floorGroups.map((group) => ({
-    key: String(group.floor ?? "none"),
-    label: group.floor === null ? "—" : group.floor === "ground" ? t("apartments.floorGround") : group.floor === "top" ? t("apartments.floorTop") : String(group.floor),
-    total: group.apartments.length,
-    available: group.apartments.filter((apartment) => apartment.status === "available").length,
-  }));
-  /** From the building picture: scroll to the floor's row and let it glow for a moment. */
-  const pickFloor = (key: string) => {
-    const row = document.getElementById(`gv-floor-${key}`);
-    if (!row) return;
-    row.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-    row.classList.remove("gv-flash");
-    void row.offsetWidth;
-    row.classList.add("gv-flash");
-    window.setTimeout(() => row.classList.remove("gv-flash"), 2600);
-  };
+  const facadeFloors = buildFacadeFloors(apartments, t);
+  const pickFloor = flashFloorRow;
+  useEffect(() => {
+    if (!focusFloor) return;
+    const timer = window.setTimeout(() => {
+      flashFloorRow(focusFloor);
+      onFocusFloorDone?.();
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [focusFloor, onFocusFloorDone]);
 
   return (
     <section className="gv-apt-section">
