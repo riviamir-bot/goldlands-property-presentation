@@ -313,12 +313,12 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
 .gv--render .gv-banner h1 { font-size: 1.5rem; font-weight: 500; }
 .gv--render .gv-banner p { opacity: 0.85; }
 .gv--render .gv-banner .gv-project-logo { padding: 6px 12px; border-radius: 12px; background: #f4ede0; height: 54px; }
-.gv--render .gv-tiles { gap: 0 24px; }
-.gv--render .gv-tile { min-height: 0; padding: 10px 2px; border: 0; border-bottom: 1px solid rgba(214, 178, 94, 0.3); border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.gv--render .gv-tiles { gap: 10px; }
+.gv--render .gv-tile { min-height: 0; padding: 12px 14px; border: 1px solid rgba(201, 162, 77, 0.55); border-radius: 10px; background: rgba(8, 9, 11, 0.28); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s; }
 .gv--render .gv-tile::after { display: none; }
-.gv--render .gv-tile:hover { transform: none; box-shadow: none; background: rgba(214, 178, 94, 0.08); }
+.gv--render .gv-tile:hover { transform: none; border-color: #e0c27a; background: rgba(214, 178, 94, 0.1); box-shadow: 0 0 18px -6px rgba(224, 194, 122, 0.7); }
 .gv--render .gv-render { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; animation: none; gap: 6px; align-items: center; }
-.gv--render .gv-render__stage { background: rgba(8, 9, 11, 0.5); border-radius: 0; -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+.gv--render .gv-render__stage { background: rgba(8, 9, 11, 0.55); border: 1px solid rgba(201, 162, 77, 0.55); border-radius: 10px; }
 .gv--render .gv-render__panel { width: 100%; max-width: 560px; min-height: 92px; }
 .gv--render .gv-render__apts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
 .gv--render .gv-render__apts button { grid-template-columns: 34px 1fr auto; gap: 8px; }
