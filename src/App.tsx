@@ -15,6 +15,8 @@ import { useI18n } from "./i18n/LanguageContext";
 import { AllProjectsScreen } from "./screens/AllProjectsScreen";
 import { ApartmentsScreen, MAX_COMPARE, buildFacadeFloors } from "./screens/ApartmentsScreen";
 import { BuildingFacade } from "./components/BuildingFacade";
+import { BuildingRender } from "./components/BuildingRender";
+import { FACADES } from "./data/facades";
 import { ProjectCounters } from "./components/ProjectCounters";
 import { LoginScreen } from "./screens/LoginScreen";
 import { SharedSection, projectTiles } from "./screens/ClientShareApp";
@@ -216,14 +218,18 @@ export default function App() {
               </button>
               <ProjectBanner project={selectedProject} />
               <ProjectCounters key={selectedProjectId} apartments={listedApartments} />
-              <BuildingFacade
-                floors={homeFacade}
-                hint={t("apartments.heading")}
-                onPick={(key) => {
-                  setFocusFloor(key);
-                  go(selectedProjectId, "apartments");
-                }}
-              />
+              {FACADES[selectedProjectId] ? (
+                <BuildingRender config={FACADES[selectedProjectId]} apartments={listedApartments} showPrices={meeting.showPrices} alt={selectedProject.name} onOpenApartment={setOpenApartmentId} />
+              ) : (
+                <BuildingFacade
+                  floors={homeFacade}
+                  hint={t("apartments.heading")}
+                  onPick={(key) => {
+                    setFocusFloor(key);
+                    go(selectedProjectId, "apartments");
+                  }}
+                />
+              )}
               <TileGrid label={selectedProject.name} tiles={tiles} onOpen={(id) => go(selectedProjectId, id)} />
             </div>
           </main>

@@ -225,3 +225,81 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
 .gv-counters__item span { color: var(--muted); font-size: 0.85rem; }
 @keyframes gv-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .gv-counters__item { animation: none; } }
+
+/* ---------- Building render: photo that redraws itself as a gold architectural drawing ---------- */
+.gv-render {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--gv-glass-line);
+  border-radius: 20px;
+  background: var(--gv-sheen), var(--gv-glass);
+  box-shadow: var(--gv-edge);
+  animation: gv-rise 0.9s var(--gv-ease) 0.2s backwards;
+}
+.gv-render__modes { display: flex; gap: 6px; justify-content: center; }
+.gv-render__modes button {
+  padding: 5px 16px;
+  border: 1px solid rgba(224, 194, 122, 0.45);
+  border-radius: 999px;
+  background: rgba(12, 13, 16, 0.55);
+  color: rgba(255, 255, 255, 0.78);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
+}
+.gv-render__modes button.is-on { background: #c9a24d; border-color: #c9a24d; color: #17181b; }
+.gv-render__stage { position: relative; width: min(100%, 520px); margin: 0 auto; overflow: hidden; border-radius: 6px; background: #0b0c0f; }
+.gv-render__world { position: relative; aspect-ratio: 1243 / 1266; transform-origin: var(--ox, 50%) var(--oy, 50%); transition: transform 0.8s var(--gv-ease-io), opacity 0.8s; }
+.gv-render__world.is-flying { transform: scale(3.4); opacity: 0; }
+.gv-render__world img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 0.9s, filter 0.9s; }
+.gv-render__world.is-draw img { opacity: 0.1; filter: grayscale(1) contrast(1.1); }
+.gv-render__world svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gv-render__draw { pointer-events: none; }
+.gv-ln { fill: none; stroke: #c9a24d; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: gv-dash 1.6s var(--gv-ease-io) forwards; }
+.gv-ln--strong { stroke: #e8cb84; stroke-width: 3; }
+.gv-ln--thin { stroke-width: 1.5; opacity: 0.7; }
+.gv-glass { fill: rgba(201, 162, 77, 0.07); stroke: none; opacity: 0; animation: gv-fade 0.8s 1.2s forwards; }
+@keyframes gv-dash { to { stroke-dashoffset: 0; } }
+@keyframes gv-fade { to { opacity: 1; } }
+.gv-shade { fill: rgba(8, 9, 11, 0.62); pointer-events: none; animation: gv-fade-in 0.5s both; }
+@keyframes gv-fade-in { from { opacity: 0; } }
+.gv-band { fill: transparent; stroke: transparent; cursor: pointer; transition: fill 0.2s, stroke 0.2s, filter 0.2s; }
+.gv-band.is-hover { fill: rgba(224, 194, 122, 0.24); stroke: #f0d68f; stroke-width: 6; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(240, 214, 143, 0.95)) drop-shadow(0 0 22px rgba(224, 194, 122, 0.8)); }
+.gv-edge { fill: rgba(224, 194, 122, 0.14); stroke: #f0d68f; stroke-width: 6; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 6px rgba(240, 214, 143, 0.95)) drop-shadow(0 0 24px rgba(224, 194, 122, 0.85)); }
+.gv-rail__title { fill: #e0c27a; font-size: 34px; font-weight: 600; paint-order: stroke; stroke: rgba(8, 9, 11, 0.7); stroke-width: 5px; }
+.gv-rail__line { stroke: rgba(201, 162, 77, 0.25); stroke-width: 2; }
+.gv-rail { cursor: pointer; }
+.gv-rail line { stroke: rgba(201, 162, 77, 0.6); stroke-width: 2.5; transition: stroke 0.25s; }
+.gv-rail text { fill: #c9a24d; font-size: 40px; font-weight: 500; paint-order: stroke; stroke: rgba(8, 9, 11, 0.7); stroke-width: 5px; transition: fill 0.25s; }
+.gv-rail:hover text { fill: #f0d68f; }
+.gv-rail.is-on line { stroke: #e0c27a; stroke-width: 3.5; }
+.gv-rail.is-on text { fill: #e0c27a; font-weight: 700; font-size: 50px; }
+.gv-pin { cursor: pointer; animation: gv-fade-in 0.5s both; }
+.gv-pin__dot { fill: #e0c27a; stroke: rgba(8, 9, 11, 0.65); stroke-width: 3; filter: drop-shadow(0 0 8px rgba(224, 194, 122, 0.9)); }
+.gv-pin.is-sold .gv-pin__dot { fill: rgba(15, 16, 19, 0.6); stroke: rgba(237, 230, 214, 0.55); stroke-width: 2.5; filter: none; }
+.gv-pin__ring { fill: none; stroke: #e0c27a; stroke-width: 2.5; opacity: 0; animation: gv-ping 2.4s ease-out infinite; }
+@keyframes gv-ping { 0% { opacity: 0.9; r: 12px; } 100% { opacity: 0; r: 36px; } }
+.gv-pin__label { fill: rgba(12, 13, 16, 0.82); stroke: #e0c27a; stroke-width: 2.5; }
+.gv-pin.is-sold .gv-pin__label { stroke: rgba(237, 230, 214, 0.4); }
+.gv-pin text { fill: #f4ebd3; font-size: 40px; font-weight: 600; text-anchor: middle; pointer-events: none; }
+.gv-pin.is-sold text { fill: rgba(237, 230, 214, 0.6); }
+.gv-render__scrub { position: absolute; top: 0; bottom: 0; left: 77%; right: 0; touch-action: none; cursor: ns-resize; z-index: 3; }
+.gv-render__panel h2 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 400; color: var(--gold-light); }
+.gv-render__touch { margin: 0; color: var(--muted); font-size: 0.85rem; }
+@media (hover: hover) { .gv-render__touch { display: none; } }
+.gv-render__apts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.gv-render__apts li { border-top: 1px solid rgba(214, 178, 94, 0.22); animation: gv-rise 0.6s var(--gv-ease) backwards; }
+.gv-render__apts button { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 12px 4px; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.gv-render__apts button:hover .gv-render__num { color: #f0d68f; }
+.gv-render__num { font-size: 1.6rem; font-weight: 300; color: var(--gold-light); transition: color 0.3s; }
+.gv-render__apts strong { display: block; font-weight: 600; }
+.gv-render__apts small { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .gv-ln { animation: none; stroke-dashoffset: 0; }
+  .gv-glass { animation: none; opacity: 1; }
+  .gv-pin__ring, .gv-pin, .gv-shade, .gv-render__apts li { animation: none; }
+  .gv-render__world, .gv-render__world img { transition: none; }
+}
