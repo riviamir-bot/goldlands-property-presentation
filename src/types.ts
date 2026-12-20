@@ -237,6 +237,7 @@ export interface Apartment {
   rooms: number;
   apartmentArea: number;
   balconyArea: number;
+  balconyAreas?: number[];
   gardenArea: number;
   parking: string;
   storage: string;

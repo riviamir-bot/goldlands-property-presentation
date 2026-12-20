@@ -22,6 +22,25 @@ export function formatNumber(value: number, unit?: string) {
   return unit ? `${value} ${unit}` : String(value);
 }
 
+export function formatBalconyArea(total: number, unit: string, parts?: readonly number[]) {
+  return parts?.length ? `${parts.join(" + ")} ${unit}` : formatNumber(total, unit);
+}
+
+const DIRECTION_TRANSLATIONS = {
+  צפון: { en: "North", fr: "Nord" },
+  דרום: { en: "South", fr: "Sud" },
+  מערב: { en: "West", fr: "Ouest" },
+  מזרח: { en: "East", fr: "Est" },
+} as const;
+
+export function formatDirection(value: string, language: "he" | "en" | "fr") {
+  if (language === "he") return value;
+  return value
+    .split(", ")
+    .map((direction) => DIRECTION_TRANSLATIONS[direction as keyof typeof DIRECTION_TRANSLATIONS]?.[language] ?? direction)
+    .join(", ");
+}
+
 const LOCALES = { he: "he-IL", en: "en-GB", fr: "fr-FR" } as const;
 
 /** "September 2027" style date for an ISO date (YYYY-MM-DD); empty input gives an empty string. */

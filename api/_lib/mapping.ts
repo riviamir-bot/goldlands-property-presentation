@@ -109,7 +109,24 @@ export function isClientVisibleApartment(row: { deleted_at?: string | null; hidd
   return !row.deleted_at && row.hidden_from_clients !== true;
 }
 
+const ARVEI_NAHAL_PROJECT_ID = "7a50f821-d3b7-4c14-a512-340730023ee2";
+const DIRECTIONS_NOTE = /^כיווני אוויר: ((?:צפון|דרום|מערב|מזרח)(?:, (?:צפון|דרום|מערב|מזרח)){0,3})$/;
+const BALCONIES_NOTE = /^מרפסות: (\d+(?:\.\d{1,2})?) \+ (\d+(?:\.\d{1,2})?) מ״ר$/;
+
+/** Only vetted apartment facts may be taken from the internal inventory notes. */
+function readApartmentPlanFacts(notes: string | null | undefined, balconyArea: number) {
+  const fields = (notes ?? "").split(/[|\r\n]+/).map((field) => field.trim());
+  const direction = fields.find((field) => DIRECTIONS_NOTE.test(field))?.match(DIRECTIONS_NOTE)?.[1] ?? "";
+  const balconyMatch = fields.find((field) => BALCONIES_NOTE.test(field))?.match(BALCONIES_NOTE);
+  const balconyAreas = balconyMatch ? [Number(balconyMatch[1]), Number(balconyMatch[2])] : [];
+  const matchesTotal = balconyAreas.length === 2 && balconyAreas.every((area) => area > 0)
+    && Math.round((balconyAreas[0] + balconyAreas[1]) * 100) === Math.round(balconyArea * 100);
+  return { direction, balconyAreas: matchesTotal ? balconyAreas : undefined };
+}
+
 export function mapApartment(row: MarketingApartmentRow, urlFor?: SignedUrlLookup): Apartment {
+  const balconyArea = numberOrZero(row.balcony_area);
+  const planFacts = row.project_id === ARVEI_NAHAL_PROJECT_ID ? readApartmentPlanFacts(row.notes, balconyArea) : undefined;
   const status = row.status === "available" && row.notes?.split("|", 1)[0].trim() === "אינה זמינה"
     ? "unavailable" : mapApartmentStatus(row.status);
   const price = status === "sold" || status === "unavailable" ? 0 : numberOrZero(row.price);
@@ -124,11 +141,12 @@ export function mapApartment(row: MarketingApartmentRow, urlFor?: SignedUrlLooku
     floor: numberOrZero(row.floor),
     rooms: numberOrZero(row.rooms),
     apartmentArea: numberOrZero(row.area),
-    balconyArea: numberOrZero(row.balcony_area),
+    balconyArea,
+    ...(planFacts?.balconyAreas ? { balconyAreas: planFacts.balconyAreas } : {}),
     gardenArea: 0,
     parking: "",
     storage: "",
-    direction: "",
+    direction: planFacts?.direction ?? "",
     price,
     specialPrice: 0,
     status,

@@ -4,7 +4,7 @@ import { PlanViewer } from "./PlanViewer";
 import { StatusBadge } from "./StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import type { Apartment } from "../types";
-import { formatNumber, formatPrice } from "../utils/format";
+import { formatBalconyArea, formatDirection, formatNumber, formatPrice } from "../utils/format";
 import { apartmentTitle } from "../utils/apartmentTitle";
 
 interface CompareDialogProps {
@@ -29,9 +29,10 @@ export function CompareDialog({ apartments, showPrices, onClear, onClose }: Comp
     [t("field.floor"), (a) => (a.floor > 0 ? a.floor : a.apartmentType === "garden" || a.floor === 0 ? t("apartments.floorGround") : "—")],
     [t("field.rooms"), (a) => formatNumber(a.rooms)],
     [t("field.area"), (a) => formatNumber(a.apartmentArea, t("unit.sqm"))],
-    [t("field.balcony"), (a) => formatNumber(a.balconyArea, t("unit.sqm"))],
+    [t(apartments.some((a) => a.balconyAreas) ? "field.balconies" : "field.balcony"), (a) => formatBalconyArea(a.balconyArea, t("unit.sqm"), a.balconyAreas)],
     [t("field.status"), (a) => <StatusBadge status={a.status} />],
   ];
+  if (apartments.some((a) => a.direction)) rows.push([t("field.direction"), (a) => formatDirection(a.direction, language) || "—"]);
   if (showPrices) rows.push([t("field.price"), (a) => ((a.status === "sold" || a.status === "unavailable") ? "—" : formatPrice(a.price, language))]);
   const hasPlans = apartments.some((apartment) => apartment.planUrl);
 

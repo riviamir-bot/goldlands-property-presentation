@@ -1,7 +1,7 @@
 import { Columns3, Star } from "lucide-react";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
-import { formatNumber, formatPrice } from "../utils/format";
+import { formatBalconyArea, formatDirection, formatNumber, formatPrice } from "../utils/format";
 import { apartmentTypeLabel } from "../utils/apartmentTitle";
 import type { Apartment } from "../types";
 
@@ -103,8 +103,9 @@ export function ApartmentsScreen({
             const details = [typeLabel ? numberLabel : "", hasRooms ? t("apartment.roomsHeading", { n: apartment.rooms }) : ""].filter(Boolean).join(" · ");
             const facts: Array<[string, string]> = [
               [t("field.area"), formatNumber(apartment.apartmentArea, t("unit.sqm"))],
-              [t("field.balcony"), formatNumber(apartment.balconyArea, t("unit.sqm"))],
+              [t(apartment.balconyAreas ? "field.balconies" : "field.balcony"), formatBalconyArea(apartment.balconyArea, t("unit.sqm"), apartment.balconyAreas)],
             ];
+            if (apartment.direction) facts.push([t("field.direction"), formatDirection(apartment.direction, language)]);
             return (
               <li key={apartment.id} className="gv-apt-item">
                 <article
