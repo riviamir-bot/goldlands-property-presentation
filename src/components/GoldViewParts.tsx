@@ -86,7 +86,7 @@ export function projectSummary(project: Project, t: ReturnType<typeof useI18n>["
 export function TileGrid({ label, tiles, onOpen }: { label: string; tiles: GlassTile[]; onOpen?: (id: string) => void }) {
   return (
     <nav className="gv-tiles" aria-label={label}>
-      {tiles.map(({ id, icon: Icon, title, hint }) => {
+      {tiles.map(({ id, icon: Icon, title, hint }, index) => {
         const content = (
           <>
             <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
@@ -95,11 +95,11 @@ export function TileGrid({ label, tiles, onOpen }: { label: string; tiles: Glass
           </>
         );
         return onOpen ? (
-          <button key={id} type="button" className="gv-tile" onClick={() => onOpen(id)}>
+          <button key={id} type="button" className="gv-tile" style={{ ["--i" as string]: index }} onClick={() => onOpen(id)}>
             {content}
           </button>
         ) : (
-          <a key={id} className="gv-tile" href={`#${id}`}>
+          <a key={id} className="gv-tile" style={{ ["--i" as string]: index }} href={`#${id}`}>
             {content}
           </a>
         );

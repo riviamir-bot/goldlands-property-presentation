@@ -1,0 +1,219 @@
+/* Gold View motion layer.
+   Additive and visual only: it adds movement on top of gold-view.css and never changes layout or colours.
+   Every effect is switched off for people who ask their device for reduced motion (last block). */
+
+:root {
+  --gv-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --gv-ease-io: cubic-bezier(0.65, 0, 0.2, 1);
+  --gv-gold-glow: rgba(214, 178, 94, 0.55);
+}
+
+/* ---------- Screen to screen: a slow zoom through the page (View Transitions API, see utils/viewTransition.ts) ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.75s;
+  animation-timing-function: var(--gv-ease-io);
+  animation-fill-mode: both;
+}
+html[data-gv-nav="forward"]::view-transition-old(root) { animation-name: gv-out-forward; }
+html[data-gv-nav="forward"]::view-transition-new(root) { animation-name: gv-in-forward; }
+html[data-gv-nav="back"]::view-transition-old(root) { animation-name: gv-out-back; }
+html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back; }
+
+@keyframes gv-out-forward { to { opacity: 0; transform: scale(1.07); filter: blur(8px); } }
+@keyframes gv-in-forward { from { opacity: 0; transform: scale(0.96); filter: blur(4px); } }
+@keyframes gv-out-back { to { opacity: 0; transform: scale(0.95); filter: blur(4px); } }
+@keyframes gv-in-back { from { opacity: 0; transform: scale(1.06); filter: blur(8px); } }
+
+/* Browsers without View Transitions still get a soft entrance for the section. */
+@supports not (view-transition-name: none) {
+  .gv-section-body,
+  .gv-home__body {
+    animation: gv-rise 0.7s var(--gv-ease) backwards;
+  }
+}
+
+@keyframes gv-rise {
+  from { opacity: 0; transform: translateY(26px); }
+}
+
+/* ---------- The render behind every screen breathes slowly ---------- */
+.gv-backdrop:not(.gv-backdrop--dim) img {
+  animation: gv-drift 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes gv-drift {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.09) translate3d(-1.2%, -1%, 0); }
+}
+.gv-backdrop img { transition: filter 0.9s var(--gv-ease-io), transform 0.9s var(--gv-ease-io); }
+
+/* ---------- Project cards (all projects) ---------- */
+.gv-projects__main h1 { animation: gv-rise 0.9s var(--gv-ease) backwards; }
+.gv-projects__city > h2 { animation: gv-rise 0.9s var(--gv-ease) 0.1s backwards; }
+
+.gv-project-card {
+  animation: gv-rise 0.9s var(--gv-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms + 180ms);
+  position: relative;
+  transition: background-color 0.4s, transform 0.6s var(--gv-ease), box-shadow 0.6s var(--gv-ease), border-color 0.5s;
+}
+.gv-project-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--line-strong);
+  box-shadow: var(--gv-edge), 0 26px 50px -24px var(--gv-gold-glow);
+}
+.gv-project-card:active { transform: translateY(-2px) scale(0.985); }
+.gv-project-card__thumb img { transition: transform 1.4s var(--gv-ease); }
+.gv-project-card:hover .gv-project-card__thumb img { transform: scale(1.07); }
+
+/* ---------- Tiles of a project ---------- */
+.gv-home__body > .gv-banner { animation: gv-rise 0.9s var(--gv-ease) backwards; }
+
+.gv-tile {
+  position: relative;
+  overflow: hidden;
+  animation: gv-rise 0.85s var(--gv-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 80ms + 220ms);
+  transition: background-color 0.4s, transform 0.6s var(--gv-ease), box-shadow 0.6s var(--gv-ease), border-color 0.5s;
+}
+.gv-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(240, 216, 148, 0.22) 50%, transparent 65%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+.gv-tile:hover { transform: translateY(-5px); border-color: var(--line-strong); box-shadow: var(--gv-edge), 0 22px 44px -22px var(--gv-gold-glow); }
+.gv-tile:hover::after { transform: translateX(130%); transition: transform 1s var(--gv-ease); }
+.gv-tile:active { transform: translateY(-1px) scale(0.98); }
+.gv-tile > svg { transition: transform 0.7s var(--gv-ease), color 0.4s; }
+.gv-tile:hover > svg { transform: translateY(-3px) scale(1.12); color: var(--gold-light); }
+
+/* ---------- Section screens ---------- */
+.gv-section-bar h1 { animation: gv-rise 0.8s var(--gv-ease) 0.12s backwards; }
+.gv-back { transition: transform 0.4s var(--gv-ease), color 0.3s; }
+.gv-back:hover { transform: translateX(4px); }
+[dir="rtl"] .gv-back:hover { transform: translateX(-4px); }
+
+/* ---------- Apartments by floor ---------- */
+.gv-apt-section .gv-apt-floor {
+  animation: gv-rise 0.85s var(--gv-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 100ms + 450ms);
+}
+.gv-apt {
+  transition: transform 0.5s var(--gv-ease), box-shadow 0.5s var(--gv-ease), border-color 0.4s;
+}
+.gv-apt:not(.gv-apt--sold):hover { transform: translateY(-3px); box-shadow: 0 18px 30px -20px var(--gv-gold-glow); }
+.gv-apt:active { transform: scale(0.99); }
+.gv-apt-floor.gv-flash { animation: gv-flash 2.4s ease; }
+@keyframes gv-flash {
+  0%, 100% { box-shadow: none; background: transparent; }
+  25%, 60% { box-shadow: 0 0 0 1px var(--line-strong), 0 0 34px -6px var(--gv-gold-glow); background: rgba(214, 178, 94, 0.1); }
+}
+
+/* ---------- Building selector (interactive facade) ---------- */
+.gv-facade-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px 14px;
+  border: 1px solid var(--gv-glass-line);
+  border-radius: 20px;
+  background: var(--gv-sheen), var(--gv-glass);
+  box-shadow: var(--gv-edge);
+  animation: gv-rise 0.9s var(--gv-ease) 0.2s backwards;
+}
+.gv-facade {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 360px);
+  padding-top: 8px;
+  border-top: 3px solid var(--gold);
+  border-bottom: 3px solid var(--gold-deep);
+  background: rgba(255, 255, 255, 0.03);
+}
+.gv-facade__floor {
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid rgba(214, 178, 94, 0.14);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: start;
+  cursor: pointer;
+  animation: gv-floor-up 0.8s var(--gv-ease) backwards;
+  animation-delay: calc(var(--n, 0) * 110ms + 350ms);
+  transition: background-color 0.4s, color 0.4s, opacity 0.4s;
+}
+.gv-facade__floor:last-child { border-bottom: 0; }
+.gv-facade__windows { display: flex; gap: 6px; }
+.gv-facade__windows i {
+  width: 22px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--gold-light);
+  box-shadow: 0 0 10px -2px var(--gv-gold-glow);
+  transition: transform 0.5s var(--gv-ease), box-shadow 0.5s;
+}
+.gv-facade__windows i.is-off { background: rgba(255, 255, 255, 0.14); box-shadow: none; }
+.gv-facade:has(.gv-facade__floor:hover) .gv-facade__floor:not(:hover) { opacity: 0.5; }
+.gv-facade__floor:hover { background: linear-gradient(90deg, rgba(214, 178, 94, 0.2), rgba(214, 178, 94, 0.04)); color: var(--text); }
+.gv-facade__floor:hover .gv-facade__windows i:not(.is-off) { transform: scaleY(1.25); box-shadow: 0 0 16px 0 var(--gv-gold-glow); }
+.gv-facade__floor:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.gv-facade__floor b { font-weight: 600; color: var(--gold-light); }
+.gv-facade__info { min-height: 1.3em; color: var(--muted); font-size: 0.85rem; text-align: center; transition: color 0.3s; }
+@keyframes gv-floor-up { from { opacity: 0; transform: translateY(26px); } }
+
+/* ---------- Apartment drawer and dialogs ---------- */
+.drawer-backdrop { animation: gv-fade 0.45s ease backwards; }
+.apartment-drawer { animation: gv-drawer 0.65s var(--gv-ease) backwards; }
+.compare-dialog { animation: gv-pop 0.6s var(--gv-ease) backwards; }
+@keyframes gv-fade { from { opacity: 0; } }
+@keyframes gv-drawer { from { transform: translateX(60px); opacity: 0; } }
+@keyframes gv-pop { from { transform: translateY(24px) scale(0.96); opacity: 0; } }
+.apartment-drawer__body > * { animation: gv-rise 0.7s var(--gv-ease) backwards; }
+.apartment-drawer__body > *:nth-child(1) { animation-delay: 0.25s; }
+.apartment-drawer__body > *:nth-child(2) { animation-delay: 0.33s; }
+.apartment-drawer__body > *:nth-child(3) { animation-delay: 0.41s; }
+.apartment-drawer__body > *:nth-child(4) { animation-delay: 0.49s; }
+
+/* ---------- Gallery ---------- */
+.gallery-slide img { animation: gv-gallery-in 0.9s var(--gv-ease) backwards; }
+@keyframes gv-gallery-in { from { opacity: 0; transform: scale(1.04); } }
+.gallery-thumb { transition: transform 0.5s var(--gv-ease), opacity 0.4s, box-shadow 0.5s; }
+.gallery-thumb.active { transform: translateY(-4px); box-shadow: 0 14px 22px -14px var(--gv-gold-glow); }
+.gallery-group { transition: background-color 0.3s, color 0.3s, transform 0.4s var(--gv-ease); }
+.gallery-group:hover { transform: translateY(-2px); }
+
+/* ---------- Plans: the drawing is revealed by a golden scan line ---------- */
+.plan-layout__viewer { position: relative; animation: gv-plan-reveal 1.6s var(--gv-ease-io) 0.2s backwards; }
+.plan-layout__viewer::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, transparent, var(--gold-light), transparent);
+  box-shadow: 0 0 22px 2px var(--gv-gold-glow);
+  pointer-events: none;
+  animation: gv-scan 1.6s var(--gv-ease-io) 0.2s forwards;
+  opacity: 0;
+}
+@keyframes gv-plan-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+[dir="rtl"] .plan-layout__viewer { animation-name: gv-plan-reveal-rtl; }
+@keyframes gv-plan-reveal-rtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gv-scan { 0% { opacity: 1; inset-inline-start: 0; } 90% { opacity: 1; } 100% { opacity: 0; inset-inline-start: calc(100% - 3px); } }
+
+/* ---------- Reduced motion: everything above stands still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

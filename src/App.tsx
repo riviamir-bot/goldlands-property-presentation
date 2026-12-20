@@ -21,6 +21,8 @@ import { warmPdfEngine } from "./components/usePlanImage";
 import { planKind } from "./utils/plans";
 import { localizeProjects } from "./i18n/localize-project";
 import "./gold-view.css";
+import "./gold-view-motion.css";
+import { navigateWithTransition } from "./utils/viewTransition";
 
 export default function App() {
   const { t, dir, language } = useI18n();
@@ -291,7 +293,7 @@ function useHistoryNav() {
 
   useEffect(() => {
     if (!readEntry(window.history.state)) window.history.replaceState({ ...(window.history.state ?? {}), gv: current.current }, "");
-    const onPop = (event: PopStateEvent) => setEntry(readEntry(event.state) ?? { projectId: "", view: "", depth: 0 });
+    const onPop = (event: PopStateEvent) => navigateWithTransition("back", () => setEntry(readEntry(event.state) ?? { projectId: "", view: "", depth: 0 }));
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -302,7 +304,7 @@ function useHistoryNav() {
     const next = { projectId, view, depth: from.depth + 1 };
     window.history.pushState({ gv: next }, "");
     current.current = next;
-    setEntry(next);
+    navigateWithTransition("forward", () => setEntry(next));
   }, []);
 
   const replace = useCallback((projectId: string, view: string) => {

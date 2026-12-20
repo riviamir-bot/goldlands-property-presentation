@@ -75,8 +75,8 @@ export function AllProjectsScreen({ projects, userName, notice, onSelect, onSign
             <section key={city || "-"} className="gv-projects__city" aria-label={city || t("nav.allProjects")}>
               {city && <h2>{city}</h2>}
               <div className="gv-projects__grid">
-                {items.map((project) => (
-                  <button key={project.id} type="button" className="gv-project-card" onClick={() => onSelect(project.id)}>
+                {items.map((project, index) => (
+                  <button key={project.id} type="button" className="gv-project-card" style={{ ["--i" as string]: index }} onClick={() => onSelect(project.id)}>
                     <ProjectThumb projectId={project.id} fallback={project.heroImage} />
                     <span className="gv-project-card__label">
                       <strong dir="auto">{project.name}</strong>

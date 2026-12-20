@@ -1,4 +1,5 @@
 import { Columns3, Star } from "lucide-react";
+import { BuildingFacade } from "../components/BuildingFacade";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import { formatNumber, formatPrice } from "../utils/format";
@@ -69,6 +70,24 @@ export function ApartmentsScreen({
   const floorLabel = (floor: FloorKey) =>
     floor === null ? t("apartments.floorUnknown") : floor === "ground" ? t("apartments.floorGround") : floor === "top" ? t("apartments.floorTop") : t("apartments.floorHeading", { n: floor });
 
+  const floorGroups = groupByFloor(apartments);
+  const facadeFloors = floorGroups.map((group) => ({
+    key: String(group.floor ?? "none"),
+    label: group.floor === null ? "—" : group.floor === "ground" ? t("apartments.floorGround") : group.floor === "top" ? t("apartments.floorTop") : String(group.floor),
+    total: group.apartments.length,
+    available: group.apartments.filter((apartment) => apartment.status === "available").length,
+  }));
+  /** From the building picture: scroll to the floor's row and let it glow for a moment. */
+  const pickFloor = (key: string) => {
+    const row = document.getElementById(`gv-floor-${key}`);
+    if (!row) return;
+    row.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    row.classList.remove("gv-flash");
+    void row.offsetWidth;
+    row.classList.add("gv-flash");
+    window.setTimeout(() => row.classList.remove("gv-flash"), 2600);
+  };
+
   return (
     <section className="gv-apt-section">
       <div className="gv-apt-head">
@@ -81,9 +100,11 @@ export function ApartmentsScreen({
         </div>
       </div>
 
+      {facadeFloors.length > 0 && <BuildingFacade floors={facadeFloors} hint={heading} onPick={pickFloor} />}
+
       {apartments.length > 0 ? (
-        groupByFloor(apartments).map((group) => (
-        <div key={group.floor ?? "none"} className="gv-apt-floor">
+        floorGroups.map((group, groupIndex) => (
+        <div key={group.floor ?? "none"} id={`gv-floor-${group.floor ?? "none"}`} className="gv-apt-floor" style={{ ["--i" as string]: groupIndex }}>
         <h3 className="gv-apt-floor__title" aria-label={floorLabel(group.floor)}>
           <span className="gv-apt-floor__label">{typeof group.floor === "number" || group.floor === null ? t("field.floor") : ""}</span>
           <span className={typeof group.floor === "number" ? "gv-apt-floor__num" : "gv-apt-floor__num gv-apt-floor__num--word"}>
