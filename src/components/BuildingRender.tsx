@@ -42,6 +42,7 @@ export function BuildingRender({
   const stage = useRef<HTMLDivElement>(null);
   const scrubbing = useRef(false);
 
+  const generic = Boolean(config.generic);
   const byFloor = useMemo(() => {
     const map = new Map<string, Apartment[]>();
     for (const apartment of apartments) {
@@ -52,20 +53,33 @@ export function BuildingRender({
     return map;
   }, [apartments, config]);
 
+  const keys = useMemo(() => {
+    if (!generic) return RAIL_KEYS.filter((key) => byFloor.has(key));
+    return [...byFloor.keys()].sort((a, b) => (a === "ground" ? 1 : b === "ground" ? -1 : Number(b) - Number(a)));
+  }, [generic, byFloor]);
+
   // After load, light one floor so it is clear the floors can be switched.
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = window.setTimeout(() => {
-      if (!touched.current) setSelected((current) => current ?? (byFloor.has("4") ? "4" : null));
+      if (!touched.current) setSelected((current) => current ?? (byFloor.has("4") ? "4" : generic ? (keys[Math.floor(keys.length / 2)] ?? null) : null));
     }, reduce ? 0 : 1100);
     return () => window.clearTimeout(timer);
-  }, [byFloor]);
+  }, [byFloor, generic, keys]);
 
-  const floorTitle = (key: string) => (key === "ground" ? t("apartments.floorGround") : key === "8" ? t("apartments.floorTop") : t("apartments.floorHeading", { n: key }));
-  const keys = RAIL_KEYS.filter((key) => byFloor.has(key));
+  const floorTitle = (key: string) => (key === "ground" ? t("apartments.floorGround") : key === "8" && !generic ? t("apartments.floorTop") : t("apartments.floorHeading", { n: key }));
   const list = selected ? byFloor.get(selected) ?? [] : [];
 
-  const railCenter = (key: string) => (key === "8" ? 240 : bandCenter(config, key, 1040));
+  const railTop = 150;
+  const railBottom = config.height - 166;
+  const railCenter = (key: string) => {
+    if (generic) {
+      const i = keys.indexOf(key);
+      return keys.length < 2 ? (railTop + railBottom) / 2 : railTop + 30 + ((railBottom - railTop - 60) * i) / (keys.length - 1);
+    }
+    return key === "8" ? 240 : bandCenter(config, key, 1040);
+  };
+  const railX = generic ? config.width - 253 : 0;
 
   const scrub = (event: ReactPointerEvent<HTMLDivElement>) => {
     const box = stage.current?.getBoundingClientRect();
@@ -115,8 +129,8 @@ export function BuildingRender({
         >
           <img src={config.image} alt={alt} width={config.width} height={config.height} draggable={false} />
           <svg className="gv-render__ui" viewBox={`0 0 ${config.width} ${config.height}`}>
-            {selected && <path className="gv-shade" fillRule="evenodd" d={`M0 0H${config.width}V${config.height}H0Z M${config.bands[selected].split(" ").join(" L")}Z`} />}
-            {keys.map((key) => (
+            {selected && !generic && <path className="gv-shade" fillRule="evenodd" d={`M0 0H${config.width}V${config.height}H0Z M${config.bands[selected].split(" ").join(" L")}Z`} />}
+            {!generic && keys.map((key) => (
               <polygon
                 key={key}
                 className={`gv-band${hovered === key && selected !== key ? " is-hover" : ""}`}
@@ -126,9 +140,10 @@ export function BuildingRender({
                 onClick={() => { touched.current = true; setSelected(key); }}
               />
             ))}
-            {selected && <polygon className="gv-edge" points={config.bands[selected]} />}
+            {selected && !generic && <polygon className="gv-edge" points={config.bands[selected]} />}
+            <g transform={`translate(${railX} 0)`}>
             <text className="gv-rail__title" x="1000" y="120">{t("gv.facade.floor")}</text>
-            <line className="gv-rail__line" x1="1010" x2="1010" y1="150" y2="1100" />
+            <line className="gv-rail__line" x1="1010" x2="1010" y1="150" y2={generic ? railBottom : 1100} />
             {keys.map((key) => {
               const cy = railCenter(key);
               const on = selected === key;
@@ -140,7 +155,8 @@ export function BuildingRender({
                 </g>
               );
             })}
-            {selected &&
+            </g>
+            {selected && !generic &&
               list.map((apartment, index) => {
                 const x = pinX(selected, index, list.length);
                 const y = bandCenter(config, selected, x);
@@ -182,10 +198,10 @@ export function BuildingRender({
             </div>
             <ul className="gv-render__apts">
               {list.map((apartment, index) => {
-                const x = pinX(selected, index, list.length);
+                const x = generic ? 0 : pinX(selected, index, list.length);
                 return (
                   <li key={apartment.id} style={{ animationDelay: `${index * 80}ms` }}>
-                    <button type="button" onClick={() => open(apartment, x, bandCenter(config, selected, x))}>
+                    <button type="button" onClick={() => open(apartment, generic ? config.width / 2 : x, generic ? railCenter(selected) : bandCenter(config, selected, x))}>
                       <b className="gv-render__num">{apartment.number}</b>
                       <span>
                         <strong>{t("overview.roomsN", { n: apartment.rooms })}</strong>

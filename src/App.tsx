@@ -10,13 +10,14 @@ import { MeetingNote } from "./components/MeetingNote";
 import { storeMeetingLead } from "./utils/meetingLead";
 import { ShareDialog } from "./components/ShareDialog";
 import { usePresentationSession, signInMessages } from "./hooks/usePresentationSession";
+import { useImageSize } from "./hooks/useImageSize";
 import { usePresentationState } from "./hooks/usePresentationState";
 import { useI18n } from "./i18n/LanguageContext";
 import { AllProjectsScreen } from "./screens/AllProjectsScreen";
 import { ApartmentsScreen, MAX_COMPARE, buildFacadeFloors } from "./screens/ApartmentsScreen";
 import { BuildingFacade } from "./components/BuildingFacade";
 import { BuildingRender } from "./components/BuildingRender";
-import { FACADES } from "./data/facades";
+import { FACADES, genericFacade } from "./data/facades";
 import { ProjectCounters } from "./components/ProjectCounters";
 import { LoginScreen } from "./screens/LoginScreen";
 import { SharedSection, projectTiles } from "./screens/ClientShareApp";
@@ -47,6 +48,7 @@ export default function App() {
   const projects = useMemo(() => localizeProjects(rawProjects ?? [], language), [language, rawProjects]);
   const apartments = state.payload?.apartments ?? [];
   const selectedProject = useMemo(() => projects.find((project) => project.id === selectedProjectId), [projects, selectedProjectId]);
+  const heroSize = useImageSize(selectedProject?.heroImage);
   const listedApartments = useMemo(
     () => apartments.filter((apartment) => apartment.projectId === selectedProjectId && apartment.status !== "notMarketing"),
     [apartments, selectedProjectId],
@@ -202,7 +204,7 @@ export default function App() {
     </nav>
   );
 
-  const renderConfig = FACADES[selectedProjectId];
+  const renderConfig = FACADES[selectedProjectId] ?? (selectedProject.heroImage ? genericFacade(selectedProject.heroImage, heroSize.width, heroSize.height) : undefined);
   const homeBack = (
     <button type="button" className="gv-back gv-home__all" onClick={() => go("", "")}>
       <BackIcon size={20} aria-hidden="true" />

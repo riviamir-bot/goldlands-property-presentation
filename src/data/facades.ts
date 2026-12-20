@@ -1,5 +1,7 @@
 /** A project whose real building render drives the floor picker. Floor lines are hand-calibrated on the render (pixel coordinates of the image), so no database change is needed. */
 export interface FacadeConfig {
+  /** No calibrated floor lines: floors are picked on the rail and the panel only. */
+  generic?: boolean;
   image: string;
   width: number;
   height: number;
@@ -69,4 +71,17 @@ export function bandCenter(config: FacadeConfig, key: string, x: number) {
   const d = config.drawing;
   const k = (y: number) => y + (d.horizonY - y) * (x <= d.cornerX ? d.leftSlope * (d.cornerX - x) : d.rightSlope * (x - d.cornerX));
   return (k(d.slabs[index]) + k(d.slabs[index + 1])) / 2;
+}
+
+/** A project without a calibrated render: its hero image with a plain floor rail. */
+export function genericFacade(image: string, width: number, height: number): FacadeConfig {
+  return {
+    generic: true,
+    image,
+    width,
+    height,
+    bands: new Proxy({}, { get: () => "0,0 1,0 1,1" }) as Record<string, string>,
+    pins: {},
+    drawing: { ...D, slabs: SLABS, rightWindows: [], penthouse: PENTHOUSE },
+  };
 }
