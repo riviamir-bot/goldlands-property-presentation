@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { Columns3, Star } from "lucide-react";
-import { BuildingFacade } from "../components/BuildingFacade";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import { formatNumber, formatPrice } from "../utils/format";
@@ -96,8 +95,6 @@ export function ApartmentsScreen({
     floor === null ? t("apartments.floorUnknown") : floor === "ground" ? t("apartments.floorGround") : floor === "top" ? t("apartments.floorTop") : t("apartments.floorHeading", { n: floor });
 
   const floorGroups = groupByFloor(apartments);
-  const facadeFloors = buildFacadeFloors(apartments, t);
-  const pickFloor = flashFloorRow;
   useEffect(() => {
     if (!focusFloor) return;
     const timer = window.setTimeout(() => {
@@ -118,8 +115,6 @@ export function ApartmentsScreen({
           <span className="count-pill">{t("count.apartments", { count: apartments.length })}</span>
         </div>
       </div>
-
-      {facadeFloors.length > 0 && <BuildingFacade floors={facadeFloors} hint={heading} onPick={pickFloor} />}
 
       {apartments.length > 0 ? (
         floorGroups.map((group, groupIndex) => (

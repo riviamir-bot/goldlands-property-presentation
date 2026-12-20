@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { bandCenter, type FacadeConfig } from "../data/facades";
 import { useI18n } from "../i18n/LanguageContext";
-import { buildDrawing } from "../utils/facadeDrawing";
 import { formatNumber, formatPrice } from "../utils/format";
 import { StatusBadge } from "./StatusBadge";
 import type { Apartment } from "../types";
@@ -33,7 +32,6 @@ export function BuildingRender({
   onOpenApartment: (id: string) => void;
 }) {
   const { t, language } = useI18n();
-  const [mode, setMode] = useState<"photo" | "draw">("photo");
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [flying, setFlying] = useState<{ x: number; y: number } | null>(null);
@@ -51,15 +49,14 @@ export function BuildingRender({
     return map;
   }, [apartments, config]);
 
-  const drawing = useMemo(() => buildDrawing(config), [config]);
-
+  // After load, light one floor so it is clear the floors can be switched.
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = window.setTimeout(() => {
-      if (!touched.current) setMode("draw");
-    }, reduce ? 0 : 1600);
+      if (!touched.current) setSelected((current) => current ?? (byFloor.has("4") ? "4" : null));
+    }, reduce ? 0 : 1100);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [byFloor]);
 
   const floorTitle = (key: string) => (key === "ground" ? t("apartments.floorGround") : key === "8" ? t("apartments.floorTop") : t("apartments.floorHeading", { n: key }));
   const keys = RAIL_KEYS.filter((key) => byFloor.has(key));
@@ -81,6 +78,7 @@ export function BuildingRender({
       }
     }
     if (best && best !== selected) {
+      touched.current = true;
       setSelected(best);
       try {
         navigator.vibrate?.(8);
@@ -96,15 +94,10 @@ export function BuildingRender({
       onOpenApartment(apartment.id);
       return;
     }
-    const before = mode;
-    setMode("photo"); // fly into the render itself, like walking up to the glass
     setFlying({ x: (x / config.width) * 100, y: (y / config.height) * 100 });
     window.setTimeout(() => {
       onOpenApartment(apartment.id);
-      window.setTimeout(() => {
-        setFlying(null);
-        setMode(before);
-      }, 600);
+      window.setTimeout(() => setFlying(null), 600);
     }, 1050);
   };
 
@@ -112,30 +105,12 @@ export function BuildingRender({
 
   return (
     <section className="gv-render" aria-label={t("apartments.heading")}>
-      <div className="gv-render__modes" role="group">
-        <button type="button" className={mode === "photo" ? "is-on" : ""} onClick={() => { touched.current = true; setMode("photo"); }}>
-          {t("gv.facade.photo")}
-        </button>
-        <button type="button" className={mode === "draw" ? "is-on" : ""} onClick={() => { touched.current = true; setMode("draw"); }}>
-          {t("gv.facade.draw")}
-        </button>
-      </div>
       <div className="gv-render__stage" ref={stage} dir="ltr">
         <div
-          className={`gv-render__world${mode === "draw" ? " is-draw" : ""}${flying ? " is-flying" : ""}`}
+          className={`gv-render__world${flying ? " is-flying" : ""}`}
           style={flying ? ({ ["--ox" as string]: `${flying.x}%`, ["--oy" as string]: `${flying.y}%` } as React.CSSProperties) : undefined}
         >
           <img src={config.image} alt={alt} width={config.width} height={config.height} draggable={false} />
-          {mode === "draw" && (
-            <svg className="gv-render__draw" viewBox={`0 0 ${config.width} ${config.height}`} aria-hidden="true">
-              {drawing.map((path, index) => (
-                <g key={index}>
-                  <path className={`gv-ln gv-ln--${path.kind}`} pathLength={1} style={{ animationDelay: `${path.delay}ms` }} d={path.d} />
-                  {path.glass && <path className="gv-glass" d={path.d} />}
-                </g>
-              ))}
-            </svg>
-          )}
           <svg className="gv-render__ui" viewBox={`0 0 ${config.width} ${config.height}`}>
             {selected && <path className="gv-shade" fillRule="evenodd" d={`M0 0H${config.width}V${config.height}H0Z M${config.bands[selected].split(" ").join(" L")}Z`} />}
             {keys.map((key) => (
@@ -143,9 +118,9 @@ export function BuildingRender({
                 key={key}
                 className={`gv-band${hovered === key && selected !== key ? " is-hover" : ""}`}
                 points={config.bands[key]}
-                onPointerEnter={(e) => { setHovered(key); if (e.pointerType === "mouse") setSelected(key); }}
+                onPointerEnter={(e) => { setHovered(key); if (e.pointerType === "mouse") { touched.current = true; setSelected(key); } }}
                 onPointerLeave={() => setHovered((current) => (current === key ? null : current))}
-                onClick={() => setSelected(key)}
+                onClick={() => { touched.current = true; setSelected(key); }}
               />
             ))}
             {selected && <polygon className="gv-edge" points={config.bands[selected]} />}
@@ -164,7 +139,7 @@ export function BuildingRender({
               const cy = railCenter(key);
               const on = selected === key;
               return (
-                <g key={key} className={`gv-rail${on ? " is-on" : ""}`} onClick={() => setSelected(key)}>
+                <g key={key} className={`gv-rail${on ? " is-on" : ""}`} onClick={() => { touched.current = true; setSelected(key); }}>
                   <rect x="990" y={cy - 26} width="110" height="52" fill="transparent" />
                   <line x1="1006" x2={on ? 1040 : 1024} y1={cy} y2={cy} />
                   <text x="1056" y={cy + 14}>{railLabel(key)}</text>
@@ -201,7 +176,7 @@ export function BuildingRender({
           step={1}
           value={selected ? keys.length - 1 - keys.indexOf(selected) : 0}
           aria-label={t("gv.facade.floor")}
-          onChange={(e) => setSelected(keys[keys.length - 1 - Number(e.target.value)] ?? null)}
+          onChange={(e) => { touched.current = true; setSelected(keys[keys.length - 1 - Number(e.target.value)] ?? null); }}
         />
         {!selected ? null : (
           <>
