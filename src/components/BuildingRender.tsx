@@ -143,7 +143,7 @@ export function BuildingRender({
                 key={key}
                 className={`gv-band${hovered === key && selected !== key ? " is-hover" : ""}`}
                 points={config.bands[key]}
-                onPointerEnter={() => setHovered(key)}
+                onPointerEnter={(e) => { setHovered(key); if (e.pointerType === "mouse") setSelected(key); }}
                 onPointerLeave={() => setHovered((current) => (current === key ? null : current))}
                 onClick={() => setSelected(key)}
               />
