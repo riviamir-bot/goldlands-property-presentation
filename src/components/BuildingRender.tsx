@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { bandCenter, type FacadeConfig } from "../data/facades";
 import { useI18n } from "../i18n/LanguageContext";
 import { formatNumber, formatPrice } from "../utils/format";
@@ -24,12 +24,15 @@ export function BuildingRender({
   showPrices,
   alt,
   onOpenApartment,
+  panelTop,
 }: {
   config: FacadeConfig;
   apartments: Apartment[];
   showPrices: boolean;
   alt: string;
   onOpenApartment: (id: string) => void;
+  /** Shown at the top of the floor panel (the three project counters). */
+  panelTop?: ReactNode;
 }) {
   const { t, language } = useI18n();
   const [selected, setSelected] = useState<string | null>(null);
@@ -124,15 +127,6 @@ export function BuildingRender({
               />
             ))}
             {selected && <polygon className="gv-edge" points={config.bands[selected]} />}
-            {selected && (() => {
-              const yc = bandCenter(config, selected, 370);
-              return (
-                <g className="gv-floorlabel" key={selected}>
-                  <text className="gv-floorlabel__num" x="290" y={yc + 15}>{railLabel(selected)}</text>
-                  <line x1="302" x2="346" y1={yc} y2={yc} pathLength={1} />
-                </g>
-              );
-            })()}
             <text className="gv-rail__title" x="1000" y="120">{t("gv.facade.floor")}</text>
             <line className="gv-rail__line" x1="1010" x2="1010" y1="150" y2="1100" />
             {keys.map((key) => {
@@ -166,6 +160,7 @@ export function BuildingRender({
         <div className="gv-render__scrub" onPointerDown={(e) => { scrubbing.current = true; e.currentTarget.setPointerCapture(e.pointerId); scrub(e); }} onPointerMove={(e) => scrubbing.current && scrub(e)} onPointerUp={() => (scrubbing.current = false)} onPointerCancel={() => (scrubbing.current = false)} />
       </div>
       <div className="gv-render__panel">
+        {panelTop && <div className="gv-render__panelhead">{panelTop}</div>}
         <h2>{t("gv.facade.choose")}</h2>
         <p className="gv-render__touch">{t("gv.facade.scrub")}</p>
         <input

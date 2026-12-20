@@ -39,6 +39,29 @@ export function ProjectLogo({ project }: { project: Project }) {
   return <img className="gv-project-logo" src={`/project-logos/${project.id}.png`} alt={project.name} onError={() => setFailed(true)} />;
 }
 
+/** Large project logo (light version when there is one) with the estimated completion under it; used on the home page with a building render. */
+export function ProjectHead({ project }: { project: Project }) {
+  const { t, language } = useI18n();
+  const [src, setSrc] = useState(`/project-logos/${project.id}-light.png`);
+  const [failed, setFailed] = useState(false);
+  const light = src.endsWith("-light.png");
+  const completion = formatMonthYear(project.details?.constructionCompletionDate ?? "", language) || factValue(project, "צפי סיום עבודה");
+  return (
+    <div className="gv-head">
+      {!failed && (
+        <img
+          className={`gv-head__logo${light ? "" : " gv-head__logo--chip"}`}
+          src={src}
+          alt={project.name}
+          onError={() => (light ? setSrc(`/project-logos/${project.id}.png`) : setFailed(true))}
+        />
+      )}
+      {failed && <h1 className="gv-head__name" dir="auto">{project.name}</h1>}
+      {completion && <p className="gv-head__date" dir="auto">{`${t("gv.completion")} ${completion}`}</p>}
+    </div>
+  );
+}
+
 /** Top of every Gold View screen: GOLDLANDS, and under it the project banner (logo and title) that stays on all project pages. */
 export function GvHeader({ project, onBrandClick }: { project?: Project; onBrandClick?: () => void }) {
   // On the project home screen no project is passed: the banner sits above the tiles there instead.

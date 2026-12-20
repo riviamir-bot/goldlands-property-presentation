@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Columns3, FileText, Link2, Send } from "lucide-react";
 import { ApartmentDrawer } from "./components/ApartmentDrawer";
 import { CompareDialog } from "./components/CompareDialog";
-import { GlassBackdrop, GvHeader, ProjectBanner, SectionBar, TileGrid, type GlassTile } from "./components/GoldViewParts";
+import { GlassBackdrop, GvHeader, ProjectBanner, ProjectHead, SectionBar, TileGrid, type GlassTile } from "./components/GoldViewParts";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { MeetingNote } from "./components/MeetingNote";
 import { storeMeetingLead } from "./utils/meetingLead";
@@ -209,8 +209,9 @@ export default function App() {
       {t("gv.allProjects")}
     </button>
   );
-  const homeBanner = <ProjectBanner project={selectedProject} />;
+  const homeBanner = renderConfig ? <ProjectHead project={selectedProject} /> : <ProjectBanner project={selectedProject} />;
   const homeCounters = <ProjectCounters key={selectedProjectId} apartments={listedApartments} />;
+  const panelCounters = <ProjectCounters key={`panel-${selectedProjectId}`} apartments={listedApartments} />;
   const homeTiles = <TileGrid label={selectedProject.name} tiles={tiles} onOpen={(id) => go(selectedProjectId, id)} />;
 
   return (
@@ -228,10 +229,10 @@ export default function App() {
                   <div className="gv-home__info">
                     {homeBack}
                     {homeBanner}
-                    {homeCounters}
+                    <div className="gv-home__counters">{homeCounters}</div>
                     {homeTiles}
                   </div>
-                  <BuildingRender config={renderConfig} apartments={listedApartments} showPrices={meeting.showPrices} alt={selectedProject.name} onOpenApartment={setOpenApartmentId} />
+                  <BuildingRender config={renderConfig} apartments={listedApartments} showPrices={meeting.showPrices} alt={selectedProject.name} onOpenApartment={setOpenApartmentId} panelTop={panelCounters} />
                 </>
               ) : (
                 <>
