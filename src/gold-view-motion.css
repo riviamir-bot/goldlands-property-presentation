@@ -365,3 +365,22 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
 .gv--render .gv-render__big b { grid-area: n; font-size: 3rem; line-height: 1; }
 .gv--render .gv-render__big span { grid-area: r; align-self: start; font-size: 0.8rem; }
 .gv--render .gv-render__slider { margin: 0 0 6px; }
+
+/* Desktop: details on the right, the building in the middle, the picked floor on the left (like the reference reel) */
+@media (min-width: 1000px) {
+  .gv--render .gv-render { display: contents; }
+  .gv-home__body--render { grid-template-columns: minmax(0, 1fr) auto minmax(280px, 1fr); gap: clamp(20px, 3vw, 48px); }
+  .gv--render .gv-render__stage { width: min(34vw, calc((100dvh - 190px) * 0.98)); justify-self: center; margin: 0; }
+  .gv--render .gv-render__panel { max-width: 380px; width: 100%; min-height: 0; padding: 26px 26px 22px; align-self: center; justify-self: start; border-radius: 6px; border: 1px solid rgba(244, 235, 211, 0.14); background: linear-gradient(160deg, rgba(244, 235, 211, 0.10), rgba(244, 235, 211, 0.04)); }
+  .gv--render .gv-render__panel h2 { font-size: 1.9rem; font-weight: 200; line-height: 1.15; margin: 0 0 8px; letter-spacing: 0.2px; }
+  .gv--render .gv-render__slider { margin: 6px 0 22px; }
+  .gv--render .gv-render__big { grid-template-columns: auto 1fr; column-gap: 18px; margin: 0 0 14px; }
+  .gv--render .gv-render__big b { font-size: 5.4rem; font-weight: 200; letter-spacing: -1px; }
+  .gv--render .gv-render__big small { font-size: 0.95rem; color: rgba(244, 235, 211, 0.75); }
+  .gv--render .gv-render__big span { font-size: 0.9rem; color: rgba(244, 235, 211, 0.7); }
+  .gv--render .gv-render__apts { display: flex; flex-direction: column; gap: 0; }
+  .gv--render .gv-render__apts li { border-top: 1px solid rgba(244, 235, 211, 0.16); }
+  .gv--render .gv-render__apts button { grid-template-columns: 44px 1fr auto; padding: 12px 2px; }
+  .gv--render .gv-render__num { font-size: 1.7rem; font-weight: 200; }
+}
+@media (min-width: 1000px) { .gv--render .gv-render__apts small { white-space: nowrap; } }
