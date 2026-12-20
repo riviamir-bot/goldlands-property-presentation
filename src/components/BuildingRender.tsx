@@ -43,6 +43,8 @@ export function BuildingRender({
   const scrubbing = useRef(false);
 
   const generic = Boolean(config.generic);
+  /** Calibrated from a JSON file: floors come from the data, the rail sits at config.railX. */
+  const dynamic = generic || !config.drawing;
   const byFloor = useMemo(() => {
     const map = new Map<string, Apartment[]>();
     for (const apartment of apartments) {
@@ -54,9 +56,9 @@ export function BuildingRender({
   }, [apartments, config]);
 
   const keys = useMemo(() => {
-    if (!generic) return RAIL_KEYS.filter((key) => byFloor.has(key));
+    if (!dynamic) return RAIL_KEYS.filter((key) => byFloor.has(key));
     return [...byFloor.keys()].sort((a, b) => (a === "ground" ? 1 : b === "ground" ? -1 : Number(b) - Number(a)));
-  }, [generic, byFloor]);
+  }, [dynamic, byFloor]);
 
   // After load, light one floor so it is clear the floors can be switched.
   useEffect(() => {
@@ -67,7 +69,7 @@ export function BuildingRender({
     return () => window.clearTimeout(timer);
   }, [byFloor, generic, keys]);
 
-  const floorTitle = (key: string) => (key === "ground" ? t("apartments.floorGround") : key === "8" && !generic ? t("apartments.floorTop") : t("apartments.floorHeading", { n: key }));
+  const floorTitle = (key: string) => (key === "ground" ? t("apartments.floorGround") : key === "8" && !dynamic ? t("apartments.floorTop") : t("apartments.floorHeading", { n: key }));
   const list = selected ? byFloor.get(selected) ?? [] : [];
 
   const railTop = 150;
@@ -77,9 +79,14 @@ export function BuildingRender({
       const i = keys.indexOf(key);
       return keys.length < 2 ? (railTop + railBottom) / 2 : railTop + 30 + ((railBottom - railTop - 60) * i) / (keys.length - 1);
     }
+    if (!config.drawing) return bandCenter(config, key, railPos);
     return key === "8" ? 240 : bandCenter(config, key, 1040);
   };
-  const railX = generic ? config.width - 253 : 0;
+  const centers = keys.map(railCenter);
+  const railLineTop = !dynamic || generic ? 150 : Math.min(...centers, 9999) - 50;
+  const railLineBottom = generic ? railBottom : !dynamic ? 1100 : Math.max(...centers, 0) + 50;
+  const railPos = config.railX ?? config.width - 200;
+  const railX = generic ? config.width - 1243 : config.drawing ? 0 : railPos - 1000;
 
   const scrub = (event: ReactPointerEvent<HTMLDivElement>) => {
     const box = stage.current?.getBoundingClientRect();
@@ -118,7 +125,11 @@ export function BuildingRender({
     }, 1050);
   };
 
-  const pinX = (key: string, index: number, count: number) => (key === "8" ? 560 : (config.pins[String(Math.min(count, 2))] ?? [600])[index % 2] ?? 600);
+  const pinX = (key: string, index: number, count: number) => {
+    if (key === "8" && config.drawing) return 560;
+    const set = config.pins[String(count)] ?? config.pins[String(Math.min(count, 2))] ?? [600];
+    return set[index % set.length] ?? 600;
+  };
 
   return (
     <section className="gv-render" aria-label={t("apartments.heading")}>
@@ -142,8 +153,8 @@ export function BuildingRender({
             ))}
             {selected && !generic && <polygon className="gv-edge" points={config.bands[selected]} />}
             <g transform={`translate(${railX} 0)`}>
-            <text className="gv-rail__title" x="1000" y="120">{t("gv.facade.floor")}</text>
-            <line className="gv-rail__line" x1="1010" x2="1010" y1="150" y2={generic ? railBottom : 1100} />
+            <text className="gv-rail__title" x="1000" y={railLineTop - 30}>{t("gv.facade.floor")}</text>
+            <line className="gv-rail__line" x1="1010" x2="1010" y1={railLineTop} y2={railLineBottom} />
             {keys.map((key) => {
               const cy = railCenter(key);
               const on = selected === key;

@@ -2,6 +2,8 @@
 export interface FacadeConfig {
   /** No calibrated floor lines: floors are picked on the rail and the panel only. */
   generic?: boolean;
+  /** x (image pixels) of the floor-number rail; default 200 px from the right edge. */
+  railX?: number;
   image: string;
   width: number;
   height: number;
@@ -10,7 +12,7 @@ export interface FacadeConfig {
   /** x positions (image pixels) where apartment pins sit, by number of apartments on the floor. */
   pins: Record<string, number[]>;
   /** Perspective model used for the architectural drawing. */
-  drawing: {
+  drawing?: {
     horizonY: number;
     cornerX: number;
     leftSlope: number;
@@ -65,7 +67,16 @@ export const FACADES: Record<string, FacadeConfig> = {
   },
 };
 
+/** Vertical middle of a floor's band at x, read from its polygon (top edge = first two points, bottom edge = next two). */
+function polygonCenter(points: string, x: number) {
+  const p = points.split(" ").map((pair) => pair.split(",").map(Number) as [number, number]);
+  const at = (a: [number, number], b: [number, number]) => (b[0] === a[0] ? a[1] : a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]));
+  if (p.length < 4) return p[0]?.[1] ?? 0;
+  return (at(p[0], p[1]) + at(p[3], p[2])) / 2;
+}
+
 export function bandCenter(config: FacadeConfig, key: string, x: number) {
+  if (!config.drawing) return polygonCenter(config.bands[key], x);
   const index = key === "ground" ? 0 : Number(key);
   if (index >= 8) return 300 + (x - 600) * 0.3;
   const d = config.drawing;
@@ -84,4 +95,14 @@ export function genericFacade(image: string, width: number, height: number): Fac
     pins: {},
     drawing: { ...D, slabs: SLABS, rightWindows: [], penthouse: PENTHOUSE },
   };
+}
+
+/**
+ * Calibrated renders for new projects: drop `src/data/facades/<project id>.json` (made by tools/calibrate_facade.py) and the project
+ * gets the floor-by-floor picker on its render, with no code change.
+ */
+const calibrated = import.meta.glob("./facades/*.json", { eager: true, import: "default" }) as Record<string, FacadeConfig>;
+for (const [path, config] of Object.entries(calibrated)) {
+  const id = path.replace(/^.*\//, "").replace(/\.json$/, "");
+  FACADES[id] = config;
 }

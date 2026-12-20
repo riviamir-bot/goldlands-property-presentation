@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 import { translateConstructionStage, translateProjectType } from "../i18n/project-values";
 import type { Project } from "../types";
 import { formatMonthYear } from "../utils/format";
+import { makeLightLogo } from "../utils/lightLogo";
 import { BrandLogo } from "./BrandLogo";
 
 /** Shared building blocks of the Gold View look, used by the client page and the marketer presentation. */
@@ -39,20 +40,20 @@ export function ProjectLogo({ project }: { project: Project }) {
   return <img className="gv-project-logo" src={`/project-logos/${project.id}.png`} alt={project.name} onError={() => setFailed(true)} />;
 }
 
-/** The project's logo in its light version (gold and ivory, no background); falls back to the ordinary logo, then to the name. */
+/** The project's logo in the light Gold View look. A hand-made `<id>-light.png` wins when it exists; otherwise the ordinary logo is recolored automatically, so every project, new ones included, gets it. */
 function LightLogo({ project, className }: { project: Project; className: string }) {
-  const [src, setSrc] = useState(`/project-logos/${project.id}-light.png`);
+  const [src, setSrc] = useState<string | null>(`/project-logos/${project.id}-light.png`);
   const [failed, setFailed] = useState(false);
-  const light = src.endsWith("-light.png");
-  if (failed) return <span className="gv-head__name" dir="auto">{project.name}</span>;
-  return (
-    <img
-      className={`${className}${light ? "" : " gv-head__logo--chip"}`}
-      src={src}
-      alt={project.name}
-      onError={() => (light ? setSrc(`/project-logos/${project.id}.png`) : setFailed(true))}
-    />
-  );
+  useEffect(() => {
+    setSrc(`/project-logos/${project.id}-light.png`);
+    setFailed(false);
+  }, [project.id]);
+  const fallback = () => {
+    makeLightLogo(`/project-logos/${project.id}.png`).then(setSrc, () => setFailed(true));
+    setSrc(null);
+  };
+  if (failed || !src) return failed ? <span className="gv-head__name" dir="auto">{project.name}</span> : <span className={`${className} gv-head__logo--pending`} aria-hidden="true" />;
+  return <img className={className} src={src} alt={project.name} onError={src.endsWith("-light.png") ? fallback : () => setFailed(true)} />;
 }
 
 /** Large project logo with the estimated completion under it; used on the home page with a building render. */

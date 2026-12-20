@@ -676,3 +676,4 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
 .gv-project-card { border-radius: 4px; border: 1px solid rgba(201, 162, 77, 0.35); padding: 8px 8px 14px; }
 .gv-project-card:hover { border-color: rgba(224, 194, 122, 0.8); }
 .gv-project-card__thumb { border-radius: 2px; }
+.gv-head__logo--pending { display: block; min-height: 54px; }

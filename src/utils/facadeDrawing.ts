@@ -11,7 +11,7 @@ type Pt = [number, number];
 
 /** Gold architectural line drawing of the building, derived from the same perspective model as the floor bands. */
 export function buildDrawing(config: FacadeConfig): DrawingPath[] {
-  const d = config.drawing;
+  const d = config.drawing!;
   const out: DrawingPath[] = [];
   let n = 0;
   const y = (yc: number, x: number): Pt => [x, yc + (d.horizonY - yc) * (x <= d.cornerX ? d.leftSlope * (d.cornerX - x) : d.rightSlope * (x - d.cornerX))];
