@@ -619,3 +619,34 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
 .gv .gv-plans__actions { margin-top: 20px; padding-top: 0; }
 @media (min-width: 1000px) { .gv .gv-plans { min-height: 0; align-items: start; } }
 @media (max-width: 999px) { .gv .gv-plans__list { max-height: 260px; } .gv .gv-plans__viewer { height: min(70vh, 520px); } }
+
+/* ---------- Apartments v2: filter bar on top, rows grouped by floor, aligned status chips ---------- */
+.gv .gv-apts { display: flex; flex-direction: column; gap: 14px; }
+.gv .gv-apts__filters { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 26px; padding: 12px 22px; }
+.gv .gv-apts__filters h2 { display: none; }
+.gv .gv-apts__group { display: flex; align-items: center; gap: 10px; }
+.gv .gv-apts__group > span { margin: 0; }
+.gv .gv-apts__group + .gv-apts__group { padding-inline-start: 26px; border-inline-start: 1px solid rgba(244, 235, 211, 0.16); }
+.gv .gv-apts__count { margin: 0; margin-inline-start: auto; padding: 0; border: 0; }
+.gv .gv-apts__table { padding: 10px 22px 6px; }
+.gv .gv-aptfloor { display: flex; align-items: center; gap: 14px; padding: 14px 8px 6px; color: #e0c27a; font-size: 0.95rem; scroll-margin-top: 90px; }
+.gv .gv-aptfloor i { flex: 1; height: 1px; background: rgba(244, 235, 211, 0.16); }
+.gv .gv-aptfloor small { color: #d6cfbd; font-size: 0.9rem; }
+.gv .gv-aptrow__status { min-width: 0; justify-content: center; margin-inline-start: auto; }
+.gv .gv-aptrow__status .status-badge { width: 104px; height: 30px; justify-content: center; padding: 0; font-size: 0.92rem; }
+.gv .gv-aptrow__price { font-size: 1.25rem; font-weight: 600; color: #e0c27a; }
+.gv .gv-aptrow--sold .gv-aptrow__price, .gv .gv-aptrow__cell--muted { color: #d6cfbd; }
+.gv .gv-aptrow--sold { opacity: 0.8; }
+.gv .gv-aptrow__actions { justify-content: flex-end; }
+@media (min-width: 1000px) {
+  .gv .gv-apts { display: flex; }
+  .gv .gv-aptrow { grid-template-columns: 84px 90px 120px 110px minmax(0, 1fr) 120px 74px 36px; min-height: 50px; padding-inline: 10px; gap: 8px; }
+  .gv .gv-aptrow--head { min-height: 34px; font-size: 0.88rem; }
+  .gv .gv-aptrow--head span:nth-child(6) { text-align: center; }
+  .gv .gv-aptrow__status { margin-inline-start: 0; }
+  .gv .gv-aptrow__num b { font-size: 1.9rem; }
+  .gv .gv-aptrow__num small { display: none; }
+}
+@media (max-width: 999px) { .gv .gv-apts__group + .gv-apts__group { padding-inline-start: 0; border-inline-start: 0; } .gv .gv-apts__count { margin-inline-start: 0; } }
+.gv .gv-apts { width: 100%; align-self: stretch; }
+.gv .gv-apts__table, .gv .gv-apts__filters { width: 100%; box-sizing: border-box; }

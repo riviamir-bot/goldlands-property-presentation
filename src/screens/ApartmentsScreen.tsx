@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Columns3, Star } from "lucide-react";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
@@ -107,7 +107,13 @@ export function ApartmentsScreen({
       (!availableOnly || apartment.status === "available"),
   );
   const floorGroups = groupByFloor(visible);
-  const rows = floorGroups.flatMap((group) => group.apartments.map((apartment, index) => ({ apartment, floorId: index === 0 ? `gv-floor-${group.floor ?? "none"}` : undefined, floor: group.floor })));
+  const rows = floorGroups.flatMap((group) =>
+    group.apartments.map((apartment, index) => ({
+      apartment,
+      floor: group.floor,
+      header: index === 0 ? { id: `gv-floor-${group.floor ?? "none"}`, available: group.apartments.filter((a) => a.status === "available").length } : null,
+    })),
+  );
 
   useEffect(() => {
     if (!focusFloor) return;
@@ -160,15 +166,15 @@ export function ApartmentsScreen({
         <div className="gv-apts__table" role="list">
           <div className="gv-aptrow gv-aptrow--head" aria-hidden="true">
             <span>{t("field.apartment")}</span>
-            <span>{t("field.floor")}</span>
             <span>{t("field.rooms")}</span>
             <span>{t("field.area")}</span>
+            <span>{t("field.balcony")}</span>
             <span>{showPrices ? t("field.price") : ""}</span>
             <span>{t("field.status")}</span>
             <span />
             <span />
           </div>
-          {rows.map(({ apartment, floorId, floor }, index) => {
+          {rows.map(({ apartment, floor, header }, index) => {
             const isSold = apartment.status === "sold" || apartment.status === "unavailable";
             const isSelected = selection.has(apartment.id);
             const isCompared = compare.includes(apartment.id);
@@ -176,9 +182,15 @@ export function ApartmentsScreen({
             const typeLabel = apartmentTypeLabel(t, apartment);
             const hasRooms = Number.isFinite(apartment.rooms) && apartment.rooms > 0;
             return (
+              <Fragment key={apartment.id}>
+                {header && (
+                  <div className="gv-aptfloor" id={header.id} role="presentation">
+                    <span>{`${t("field.floor")} ${floor === null ? "—" : floorChip(floor)}`}</span>
+                    <i aria-hidden="true" />
+                    <small>{header.available > 0 ? t("apartments.floorAvail", { n: header.available }) : t("apartments.floorNone")}</small>
+                  </div>
+                )}
               <article
-                key={apartment.id}
-                id={floorId}
                 role="listitem"
                 tabIndex={0}
                 className={["gv-aptrow", isSold ? "gv-aptrow--sold" : "", isSelected ? "gv-aptrow--selected" : ""].filter(Boolean).join(" ")}
@@ -195,9 +207,9 @@ export function ApartmentsScreen({
                   <b>{apartment.number || "—"}</b>
                   {typeLabel && <small>{typeLabel}</small>}
                 </span>
-                <span className="gv-aptrow__cell" data-label={t("field.floor")}>{floor === null ? "—" : floorChip(floor)}</span>
                 <span className="gv-aptrow__cell" data-label={t("field.rooms")}>{hasRooms ? formatNumber(apartment.rooms) : "—"}</span>
                 <span className="gv-aptrow__cell" data-label={t("field.area")}>{formatNumber(apartment.apartmentArea, t("unit.sqm"))}</span>
+                <span className="gv-aptrow__cell gv-aptrow__cell--muted" data-label={t("field.balcony")}>{apartment.balconyArea > 0 ? formatNumber(apartment.balconyArea, t("unit.sqm")) : "—"}</span>
                 <span className="gv-aptrow__price">{showPrices ? (isSold ? "—" : formatPrice(apartment.price, language)) : ""}</span>
                 <span className="gv-aptrow__status"><StatusBadge status={apartment.status} /></span>
                 <span className="gv-aptrow__actions">
@@ -233,6 +245,7 @@ export function ApartmentsScreen({
                 </span>
                 <Arrow className="gv-aptrow__go" size={20} strokeWidth={1.4} aria-hidden="true" />
               </article>
+              </Fragment>
             );
           })}
         </div>
