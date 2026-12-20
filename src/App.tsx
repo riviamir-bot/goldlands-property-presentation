@@ -15,6 +15,7 @@ import { useI18n } from "./i18n/LanguageContext";
 import { AllProjectsScreen } from "./screens/AllProjectsScreen";
 import { ApartmentsScreen, MAX_COMPARE, buildFacadeFloors } from "./screens/ApartmentsScreen";
 import { BuildingFacade } from "./components/BuildingFacade";
+import { ProjectCounters } from "./components/ProjectCounters";
 import { LoginScreen } from "./screens/LoginScreen";
 import { SharedSection, projectTiles } from "./screens/ClientShareApp";
 import { PlanScreen } from "./screens/PlanScreen";
@@ -214,6 +215,7 @@ export default function App() {
                 {t("gv.allProjects")}
               </button>
               <ProjectBanner project={selectedProject} />
+              <ProjectCounters key={selectedProjectId} apartments={listedApartments} />
               <BuildingFacade
                 floors={homeFacade}
                 hint={t("apartments.heading")}

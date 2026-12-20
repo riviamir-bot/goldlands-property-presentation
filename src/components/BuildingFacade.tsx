@@ -9,7 +9,7 @@ export interface FacadeFloor {
 
 /** A simple picture of the building: one band per floor, a lit window for each apartment still available. Tapping a floor jumps to its row. */
 export function BuildingFacade({ floors, hint, onPick }: { floors: FacadeFloor[]; hint: string; onPick: (key: string) => void }) {
-  if (floors.length < 3) return null;
+  if (floors.length < 2) return null;
   const top = [...floors].reverse(); // highest floor at the top, like the building
   return (
     <div className="gv-facade-wrap">
