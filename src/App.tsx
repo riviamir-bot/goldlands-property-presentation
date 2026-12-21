@@ -215,7 +215,7 @@ export default function App() {
     ...(roomNumbers.length ? [{ value: Math.min(...roomNumbers) === Math.max(...roomNumbers) ? String(roomNumbers[0]) : `${Math.min(...roomNumbers)}–${Math.max(...roomNumbers)}`, label: t("gv.v3.rooms") }] : []),
   ];
   const firstSection = tiles.find((tile) => tile.id === "apartments") ?? tiles[0];
-  const showBuilding = false; // table only: the building view is switched off
+  const showBuilding = current === "apartments" && Boolean(renderConfig) && apartmentsView === "building";
 
   return (
     <>
@@ -242,6 +242,12 @@ export default function App() {
               <SectionBar title={title} project={selectedProject}>
               </SectionBar>
               <div className="gv-section-body">
+                {current === "apartments" && renderConfig && (
+                  <div className="gv3-viewswitch" role="group">
+                    <button type="button" onClick={() => setApartmentsView("building")}>{t("gv.v3.viewBuilding")}</button>
+                    <button type="button" className="is-on">{t("gv.v3.viewTable")}</button>
+                  </div>
+                )}
                 {current === "apartments" && <ApartmentsScreen apartments={listedApartments} {...tableProps} focusFloor={focusFloor} onFocusFloorDone={() => setFocusFloor(null)} />}
                 {current === "plans" && (
                   <PlanScreen apartments={listedApartments} initialApartmentId={planApartmentId} showPrices={meeting.showPrices} selection={meeting.selection} compare={meeting.compare} onToggleSelection={meeting.toggleSelection} onToggleCompare={meeting.toggleCompare} />
