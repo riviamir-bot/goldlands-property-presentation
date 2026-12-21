@@ -327,3 +327,9 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 }
 /* sold / unavailable rows stay readable */
 .gv--v3 .gv-aptrow--sold { opacity: 0.85; }
+
+/* all projects: the render takes most of the card; name and address sit in the same place on every card */
+.gv-project-card { padding: 6px 6px 12px; gap: 10px; }
+.gv-project-card__thumb { aspect-ratio: 4 / 3.5; }
+.gv-project-card__thumb:not(.gv-project-card__thumb--cutout) img { object-position: 50% 38%; }
+.gv-project-card__label { min-height: 3.6em; justify-content: flex-start; }

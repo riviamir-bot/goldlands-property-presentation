@@ -75,6 +75,8 @@ export function flashFloorRow(key: string) {
   window.setTimeout(() => row.classList.remove("gv-flash"), 2600);
 }
 
+const remembered: { projectId: string; floor: string | null; rooms: number | null; available: boolean; scroll: number } = { projectId: "", floor: null, rooms: null, available: false, scroll: 0 };
+
 export function ApartmentsScreen({
   apartments,
   showPrices,
@@ -89,9 +91,24 @@ export function ApartmentsScreen({
 }: ApartmentsScreenProps) {
   const { t, language, dir } = useI18n();
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
-  const [floorFilter, setFloorFilter] = useState<string | null>(null);
-  const [roomsFilter, setRoomsFilter] = useState<number | null>(null);
-  const [availableOnly, setAvailableOnly] = useState(false);
+  const projectKey = apartments[0]?.projectId ?? "";
+  if (remembered.projectId !== projectKey) Object.assign(remembered, { projectId: projectKey, floor: null, rooms: null, available: false, scroll: 0 });
+  // Filters and scroll position survive a visit to a plan page and the way back to the table.
+  const [floorFilter, setFloorFilter] = useState<string | null>(remembered.floor);
+  const [roomsFilter, setRoomsFilter] = useState<number | null>(remembered.rooms);
+  const [availableOnly, setAvailableOnly] = useState(remembered.available);
+  useEffect(() => {
+    remembered.floor = floorFilter;
+    remembered.rooms = roomsFilter;
+    remembered.available = availableOnly;
+  }, [floorFilter, roomsFilter, availableOnly]);
+  useEffect(() => {
+    const scroller = document.querySelector<HTMLElement>(".gv-section-view");
+    if (scroller && remembered.scroll) scroller.scrollTop = remembered.scroll;
+    return () => {
+      if (scroller) remembered.scroll = scroller.scrollTop;
+    };
+  }, []);
   const empty = t("apartments.none");
 
   const floorOptions = useMemo(() => groupByFloor(apartments).map((group) => ({ key: String(group.floor ?? "none"), floor: group.floor })), [apartments]);
