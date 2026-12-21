@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Columns3, FileText, Link2, Send } from "lucide-react";
 import { ApartmentDrawer } from "./components/ApartmentDrawer";
 import { CompareDialog } from "./components/CompareDialog";
-import { GlassBackdrop, SectionBar, type GlassTile } from "./components/GoldViewParts";
+import { GlassBackdrop, LightLogo, SectionBar, type GlassTile } from "./components/GoldViewParts";
 import { ProjectRail } from "./components/ProjectRail";
 import { ProjectHero, type HeroStat } from "./components/ProjectHero";
 import { BuildingExplorer } from "./components/BuildingExplorer";
@@ -224,6 +224,7 @@ export default function App() {
         {current && !showBuilding && <GlassBackdrop image={selectedProject.heroImage} dim />}
         {notice}
         <ProjectRail tiles={tiles} current={current} onSelect={(id) => go(selectedProjectId, id)} onBrand={() => go("", "")} />
+        {current && !showBuilding && <LightLogo project={selectedProject} className="gv3-fixed-logo" />}
         <div className="gv3-stage" key={`${selectedProjectId}:${current}:${showBuilding ? "b" : "t"}`}>
           {!current ? (
             <ProjectHero project={selectedProject} image={heroImage} stats={heroStats} onEnter={firstSection ? () => go(selectedProjectId, firstSection.id) : undefined} />
