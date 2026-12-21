@@ -31,7 +31,7 @@
   border-left: 1px solid var(--v3-hair);
   view-transition-name: gv-rail;
 }
-\.gv3-rail__brand {
+.gv3-rail__brand {
   min-height: 78px;
   padding: 8px 4px;
   border: 0;
@@ -222,7 +222,7 @@
 @media (max-width: 760px) {
   .gv--v3 { --rail-w: 0px; --meeting-h: 140px; }
   .gv3-rail { top: auto; width: 100%; height: 64px; flex-direction: row; border-left: 0; border-top: 1px solid var(--v3-hair); }
-  .gv3-rail__brand { height: auto; width: 52px; margin: 0; border-bottom: 0; border-inline-end: 1px solid var(--v3-hair); flex: none; }
+  .gv3-rail__brand { min-height: 0; width: 60px; margin: 0; border-bottom: 0; border-inline-end: 1px solid var(--v3-hair); flex: none; }
   .gv3-rail ul { margin: 0; flex-direction: row; flex: 1; overflow-x: auto; }
   .gv3-rail li { flex: 1 0 56px; }
   .gv3-rail li button { min-height: 64px; gap: 4px; font-size: 10px; }
