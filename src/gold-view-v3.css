@@ -357,3 +357,29 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 ::view-transition-group(gv-project-logo), ::view-transition-old(gv-project-logo), ::view-transition-new(gv-project-logo) { animation: none; }
 ::view-transition-old(gv-project-logo) { display: none; }
 ::view-transition-new(gv-project-logo) { opacity: 1; }
+
+/* 3D building: pick a floor, then an apartment */
+.gv--v3 .gv-section-view--apartments:has(.gv3-b3d) > * { max-width: none; }
+.gv3-viewswitch { display: inline-flex; margin: 10px 0 0; padding: 3px; border: 1px solid var(--v3-hair); border-radius: 999px; background: rgba(14, 14, 16, 0.6); position: relative; z-index: 3; }
+.gv3-viewswitch button { border: 0; background: none; color: var(--v3-muted, #b9b2a0); font: inherit; font-size: 0.85rem; padding: 6px 16px; border-radius: 999px; cursor: pointer; transition: color .2s, background .2s; }
+.gv3-viewswitch button.is-on { background: rgba(227, 194, 122, 0.16); color: var(--v3-gold); }
+.gv3-viewswitch button:hover { color: var(--v3-cream); }
+.gv3-b3d { position: relative; height: calc(100vh - 150px - var(--meeting-h) - 70px); min-height: 460px; margin-top: 8px; border: 1px solid var(--v3-hair); border-radius: 6px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #2a2a2e 0%, #0e0e10 75%); }
+.gv3-b3d__stage { position: absolute; inset: 0; }
+.gv3-b3d__note { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--v3-muted, #b9b2a0); pointer-events: none; }
+.gv3-b3d__side { position: absolute; inset-block: 14px; inset-inline-start: 14px; width: min(280px, calc(100% - 28px)); display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--v3-hair); border-radius: 6px; background: rgba(14, 14, 16, 0.78); backdrop-filter: blur(10px); overflow-y: auto; }
+.gv3-b3d__side h2 { margin: 0; font-size: 1.15rem; font-weight: 300; color: var(--v3-cream); }
+.gv3-b3d__floors, .gv3-b3d__apts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.gv3-b3d__floors button, .gv3-b3d__apts button, .gv3-b3d__back { width: 100%; text-align: start; border: 1px solid var(--v3-hair); background: rgba(255, 255, 255, 0.03); color: var(--v3-cream); font: inherit; border-radius: 4px; padding: 10px 12px; cursor: pointer; transition: border-color .2s, background .2s; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gv3-b3d__floors button:hover, .gv3-b3d__apts button:hover, .gv3-b3d__back:hover { border-color: var(--v3-gold); background: rgba(227, 194, 122, 0.08); }
+.gv3-b3d__floors small { color: var(--v3-muted, #b9b2a0); }
+.gv3-b3d__apts button { flex-wrap: wrap; }
+.gv3-b3d__apts b { font-weight: 600; }
+.gv3-b3d__apts span { color: var(--v3-muted, #b9b2a0); font-size: 0.85rem; flex-basis: 100%; }
+.gv3-b3d__apts em { font-style: normal; color: var(--v3-gold); font-size: 0.8rem; }
+.gv3-b3d__apts button.is-sold, .gv3-b3d__apts button.is-reserved { opacity: 0.6; }
+.gv3-b3d__empty { color: var(--v3-muted, #b9b2a0); }
+@media (max-width: 760px) {
+  .gv3-b3d { height: calc(100vh - 330px); min-height: 380px; }
+  .gv3-b3d__side { inset-block: auto 10px; inset-inline: 10px; width: auto; max-height: 46%; }
+}

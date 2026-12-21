@@ -7,6 +7,7 @@ import { CompareDialog } from "./components/CompareDialog";
 import { GlassBackdrop, LightLogo, SectionBar, type GlassTile } from "./components/GoldViewParts";
 import { ProjectRail } from "./components/ProjectRail";
 import { ProjectHero, type HeroStat } from "./components/ProjectHero";
+import { Building3D, building3dUrl } from "./components/Building3D";
 import { BuildingExplorer } from "./components/BuildingExplorer";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { MeetingNote } from "./components/MeetingNote";
@@ -215,6 +216,8 @@ export default function App() {
     ...(roomNumbers.length ? [{ value: Math.min(...roomNumbers) === Math.max(...roomNumbers) ? String(roomNumbers[0]) : `${Math.min(...roomNumbers)}–${Math.max(...roomNumbers)}`, label: t("gv.v3.rooms") }] : []),
   ];
   const firstSection = tiles.find((tile) => tile.id === "apartments") ?? tiles[0];
+  const model3dUrl = building3dUrl(selectedProject.name);
+  const show3d = Boolean(model3dUrl) && apartmentsView === "building";
   const showBuilding = false; // table only: the building view is switched off
 
   return (
@@ -242,7 +245,14 @@ export default function App() {
               <SectionBar title={title} project={selectedProject}>
               </SectionBar>
               <div className="gv-section-body">
-                {current === "apartments" && <ApartmentsScreen apartments={listedApartments} {...tableProps} focusFloor={focusFloor} onFocusFloorDone={() => setFocusFloor(null)} />}
+                {current === "apartments" && model3dUrl && (
+                  <div className="gv3-viewswitch" role="group">
+                    <button type="button" className={show3d ? "is-on" : ""} onClick={() => setApartmentsView("building")}>{t("gv.v3.view3d")}</button>
+                    <button type="button" className={show3d ? "" : "is-on"} onClick={() => setApartmentsView("table")}>{t("gv.v3.viewTable")}</button>
+                  </div>
+                )}
+                {current === "apartments" && show3d && model3dUrl && <Building3D url={model3dUrl} apartments={listedApartments} onOpenApartment={tableProps.onOpenApartment} />}
+                {current === "apartments" && !show3d && <ApartmentsScreen apartments={listedApartments} {...tableProps} focusFloor={focusFloor} onFocusFloorDone={() => setFocusFloor(null)} />}
                 {current === "plans" && (
                   <PlanScreen apartments={listedApartments} initialApartmentId={planApartmentId} showPrices={meeting.showPrices} selection={meeting.selection} compare={meeting.compare} onToggleSelection={meeting.toggleSelection} onToggleCompare={meeting.toggleCompare} />
                 )}
