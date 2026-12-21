@@ -274,3 +274,12 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 /* ground floor is a word, not a number: keep it small so the block stays balanced */
 @media (min-width: 1000px) { .gv--v3 .gv-aptgroup__floor b.is-word { font-size: 1.5rem; font-weight: 300; line-height: 1.2; text-align: center; } }
 @media (max-width: 999px) { .gv--v3 .gv-aptgroup__floor b.is-word { font-size: 1.3rem; } }
+
+/* apartments table: "floor" is a column title once, not a label in every block */
+.gv-apthead__floor { display: none; }
+@media (min-width: 1000px) {
+  .gv--v3 .gv-apthead { display: flex; align-items: center; }
+  .gv--v3 .gv-apthead .gv-aptrow--head { flex: 1; min-width: 0; }
+  .gv--v3 .gv-apthead__floor { display: block; flex: none; width: 131px; text-align: center; color: var(--v3-muted); font-size: 0.95rem; }
+  .gv--v3 .gv-aptgroup__floor small { display: none; }
+}

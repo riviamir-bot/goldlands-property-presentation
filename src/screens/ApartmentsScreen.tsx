@@ -158,15 +158,18 @@ export function ApartmentsScreen({
 
       {rows.length > 0 ? (
         <div className="gv-apts__table" role="list">
-          <div className="gv-aptrow gv-aptrow--head" aria-hidden="true">
-            <span>{t("field.apartment")}</span>
-            <span>{t("field.rooms")}</span>
-            <span>{t("field.area")}</span>
-            <span>{t("field.balcony")}</span>
-            <span>{showPrices ? t("field.price") : ""}</span>
-            <span>{t("field.status")}</span>
-            <span />
-            <span />
+          <div className="gv-apthead" aria-hidden="true">
+            <span className="gv-apthead__floor">{t("field.floor")}</span>
+            <div className="gv-aptrow gv-aptrow--head">
+              <span>{t("field.apartment")}</span>
+              <span>{t("field.rooms")}</span>
+              <span>{t("field.area")}</span>
+              <span>{t("field.balcony")}</span>
+              <span>{showPrices ? t("field.price") : ""}</span>
+              <span>{t("field.status")}</span>
+              <span />
+              <span />
+            </div>
           </div>
           {floorGroups.map((group) => {
             const floor = group.floor;
