@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
@@ -12,12 +13,14 @@ interface ZoomableImageProps {
   /** Sideways drag of a one-finger gesture on an un-zoomed image: live travel in px while dragging, then the final travel and speed (px/ms). */
   onSwipeMove?: (deltaX: number) => void;
   onSwipeEnd?: (deltaX: number, velocity: number) => void;
+  /** When set, the zoom buttons render there (e.g. outside a sliding slide) so they stay put while the picture moves. */
+  controlsHost?: HTMLElement | null;
 }
 
 type Point = { x: number; y: number };
 
 /** An image that zooms with the wheel, double click or pinch, and pans by dragging when zoomed. */
-export function ZoomableImage({ src, alt, className, resetKey, onSwipeMove, onSwipeEnd }: ZoomableImageProps) {
+export function ZoomableImage({ src, alt, className, resetKey, onSwipeMove, onSwipeEnd, controlsHost }: ZoomableImageProps) {
   const { t } = useI18n();
   const frameRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>(IDENTITY);
@@ -115,6 +118,21 @@ export function ZoomableImage({ src, alt, className, resetKey, onSwipeMove, onSw
 
   const zoomBy = useCallback((factor: number) => setView((current) => zoomAt(current, factor, { x: 0, y: 0 }, size())), []);
 
+  const controls = (
+    <div className="zoomable__controls">
+        <button type="button" onClick={() => zoomBy(1.5)} aria-label={t("gallery.zoomIn")} title={t("gallery.zoomIn")}>
+          <Plus size={18} />
+        </button>
+        <button type="button" onClick={() => zoomBy(1 / 1.5)} aria-label={t("gallery.zoomOut")} title={t("gallery.zoomOut")} disabled={view.scale <= 1}>
+          <Minus size={18} />
+        </button>
+        <button type="button" onClick={() => setView(IDENTITY)} aria-label={t("gallery.resetZoom")} title={t("gallery.resetZoom")} disabled={view.scale <= 1}>
+          <RotateCcw size={16} />
+        </button>
+      </div>
+  );
+  const placedControls = controlsHost ? createPortal(controls, controlsHost) : controls;
+
   return (
     <div className={["zoomable", view.scale > 1 ? "zoomable--zoomed" : "", className ?? ""].join(" ")}>
       <div
@@ -133,17 +151,7 @@ export function ZoomableImage({ src, alt, className, resetKey, onSwipeMove, onSw
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
         />
       </div>
-      <div className="zoomable__controls">
-        <button type="button" onClick={() => zoomBy(1.5)} aria-label={t("gallery.zoomIn")} title={t("gallery.zoomIn")}>
-          <Plus size={18} />
-        </button>
-        <button type="button" onClick={() => zoomBy(1 / 1.5)} aria-label={t("gallery.zoomOut")} title={t("gallery.zoomOut")} disabled={view.scale <= 1}>
-          <Minus size={18} />
-        </button>
-        <button type="button" onClick={() => setView(IDENTITY)} aria-label={t("gallery.resetZoom")} title={t("gallery.resetZoom")} disabled={view.scale <= 1}>
-          <RotateCcw size={16} />
-        </button>
-      </div>
+      {placedControls}
     </div>
   );
 }

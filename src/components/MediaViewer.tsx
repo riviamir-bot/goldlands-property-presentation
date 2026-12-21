@@ -43,6 +43,7 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
   const { t, dir, language } = useI18n();
   const [index, setIndex] = useState(0);
   const [drag, setDrag] = useState(0);
+  const [controlsHost, setControlsHost] = useState<HTMLElement | null>(null);
   const [dragging, setDragging] = useState(false);
   const [comparing, setComparing] = useState(false);
   const { isFullscreen, toggle } = useFullscreen();
@@ -116,6 +117,7 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
       {!isFullscreen && header}
 
       <div className="gallery-frame">
+        <div className="zoomable__host" ref={setControlsHost} />
         {comparing && comparePlan ? (
           <CompareSlider key={active.src} renderSrc={active.src} apartment={comparePlan} alt={alt} />
         ) : active.pdf ? (
@@ -144,6 +146,7 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
                   {offset === 0 ? (
                     <ZoomableImage
                       key={item.src}
+                      controlsHost={controlsHost}
                       src={item.src}
                       alt={alt}
                       onSwipeMove={count > 1 ? onSwipeMove : undefined}
