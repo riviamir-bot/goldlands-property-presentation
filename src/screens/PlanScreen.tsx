@@ -26,7 +26,8 @@ export function PlanScreen({ apartments, initialApartmentId, showPrices, selecti
 
   useEffect(() => setActiveId(initialApartmentId), [initialApartmentId]);
 
-  const active = withPlans.find((apartment) => apartment.id === activeId) ?? withPlans[0];
+  // The chosen apartment always opens, with or without a plan; only with no choice do we fall back to the first plan.
+  const active = apartments.find((apartment) => apartment.id === activeId) ?? withPlans[0] ?? apartments[0];
   if (!active) {
     return (
       <div className="empty-state compact-empty-state">
@@ -43,7 +44,7 @@ export function PlanScreen({ apartments, initialApartmentId, showPrices, selecti
   return (
     <section className="gv-plans">
       <ul className="gv-plans__list" aria-label={t("plans.pick")}>
-        {withPlans.map((apartment) => (
+        {apartments.map((apartment) => (
           <li key={apartment.id}>
             <button type="button" className={apartment.id === active.id ? "gv-plans__item active" : "gv-plans__item"} aria-pressed={apartment.id === active.id} onClick={() => setActiveId(apartment.id)}>
               <b>{apartment.number || "—"}</b>
@@ -56,7 +57,13 @@ export function PlanScreen({ apartments, initialApartmentId, showPrices, selecti
         ))}
       </ul>
       <div className="gv-plans__viewer">
-        <PlanViewer apartment={active} />
+        {active.planUrl ? (
+          <PlanViewer apartment={active} />
+        ) : (
+          <div className="empty-state compact-empty-state">
+            <h2>{t("plans.noneForApartment")}</h2>
+          </div>
+        )}
       </div>
       <aside className="gv-plans__details">
         <h2>{apartmentTitle(t, active)}</h2>
