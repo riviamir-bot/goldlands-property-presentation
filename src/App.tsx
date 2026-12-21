@@ -1,10 +1,13 @@
 import { BrandLogo } from "./components/BrandLogo";
 import { SafeGoldViewChat as GoldViewChat } from "./components/GoldViewChat";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Columns3, FileText, Link2, Send } from "lucide-react";
+import { Columns3, FileText, Link2, Send } from "lucide-react";
 import { ApartmentDrawer } from "./components/ApartmentDrawer";
 import { CompareDialog } from "./components/CompareDialog";
-import { GlassBackdrop, GvHeader, ProjectBanner, ProjectHead, SectionBar, TileGrid, type GlassTile } from "./components/GoldViewParts";
+import { GlassBackdrop, SectionBar, type GlassTile } from "./components/GoldViewParts";
+import { ProjectRail } from "./components/ProjectRail";
+import { ProjectHero, type HeroStat } from "./components/ProjectHero";
+import { BuildingExplorer } from "./components/BuildingExplorer";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { MeetingNote } from "./components/MeetingNote";
 import { storeMeetingLead } from "./utils/meetingLead";
@@ -14,11 +17,8 @@ import { useImageSize } from "./hooks/useImageSize";
 import { usePresentationState } from "./hooks/usePresentationState";
 import { useI18n } from "./i18n/LanguageContext";
 import { AllProjectsScreen } from "./screens/AllProjectsScreen";
-import { ApartmentsScreen, MAX_COMPARE, buildFacadeFloors } from "./screens/ApartmentsScreen";
-import { BuildingFacade } from "./components/BuildingFacade";
-import { BuildingRender } from "./components/BuildingRender";
+import { ApartmentsScreen, MAX_COMPARE } from "./screens/ApartmentsScreen";
 import { FACADES, genericFacade } from "./data/facades";
-import { ProjectCounters } from "./components/ProjectCounters";
 import { LoginScreen } from "./screens/LoginScreen";
 import { SharedSection, projectTiles } from "./screens/ClientShareApp";
 import { PlanScreen } from "./screens/PlanScreen";
@@ -27,15 +27,17 @@ import { planKind } from "./utils/plans";
 import { localizeProjects } from "./i18n/localize-project";
 import "./gold-view.css";
 import "./gold-view-motion.css";
+import "./gold-view-v3.css";
 import { navigateWithTransition } from "./utils/viewTransition";
 
 export default function App() {
   const { t, dir, language } = useI18n();
   const { state, isConfigured, signIn, signOut, withToken, recordProjectOpened } = usePresentationSession();
   /** Where the marketer is: project ("" = all projects) and section ("" = the project's tiles). Kept in the browser history so the phone's back gesture moves between screens. */
-  const { projectId: selectedProjectId, view, go, replace, back } = useHistoryNav();
+  const { projectId: selectedProjectId, view, go, replace } = useHistoryNav();
   const [planApartmentId, setPlanApartmentId] = useState<string | null>(null);
   const [focusFloor, setFocusFloor] = useState<string | null>(null);
+  const [apartmentsView, setApartmentsView] = useState<"building" | "table">("building");
   const [openApartmentId, setOpenApartmentId] = useState<string | null>(null);
   const [openFromBuilding, setOpenFromBuilding] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
@@ -56,7 +58,6 @@ export default function App() {
   );
   const openApartments = useMemo(() => listedApartments.filter((apartment) => apartment.status !== "sold" && apartment.status !== "unavailable"), [listedApartments]);
   const hasPlans = listedApartments.some((apartment) => apartment.planAttached && apartment.planUrl);
-  const homeFacade = useMemo(() => buildFacadeFloors(listedApartments, t), [listedApartments, t]);
   const hasPdfPlans = listedApartments.some((apartment) => planKind(apartment) === "pdf");
   useEffect(() => {
     if (hasPdfPlans) warmPdfEngine(); // load the PDF engine in the background so the first plan opens sooner
@@ -175,7 +176,6 @@ export default function App() {
     onOpenCompare: () => setIsCompareOpen(true),
   };
 
-  const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
   const current = tiles.some((tile) => tile.id === view) ? view : "";
   const title = tiles.find((tile) => tile.id === current)?.title ?? "";
 
@@ -206,67 +206,53 @@ export default function App() {
   );
 
   const renderConfig = FACADES[selectedProjectId] ?? (selectedProject.heroImage ? genericFacade(selectedProject.heroImage, heroSize.width, heroSize.height) : undefined);
-  const homeBack = (
-    <button type="button" className="gv-back gv-home__all" onClick={() => go("", "")}>
-      <BackIcon size={20} aria-hidden="true" />
-      {t("gv.allProjects")}
-    </button>
-  );
-  const homeBanner = renderConfig ? <ProjectHead project={selectedProject} /> : <ProjectBanner project={selectedProject} />;
-  const homeCounters = <ProjectCounters key={selectedProjectId} apartments={listedApartments} />;
-  const panelCounters = <ProjectCounters key={`panel-${selectedProjectId}`} apartments={listedApartments} />;
-  const homeTiles = <TileGrid label={selectedProject.name} tiles={tiles} onOpen={(id) => go(selectedProjectId, id)} />;
+  const heroImage = selectedProject.heroImage || renderConfig?.image;
+  const floorNumbers = listedApartments.map((apartment) => apartment.floor).filter((floor) => Number.isFinite(floor) && floor > 0);
+  const roomNumbers = listedApartments.map((apartment) => apartment.rooms).filter((rooms) => rooms > 0);
+  const heroStats: HeroStat[] = [
+    ...(floorNumbers.length ? [{ value: String(Math.max(...floorNumbers)), label: t("gv.v3.floors") }] : []),
+    ...(listedApartments.length ? [{ value: String(listedApartments.length), label: t("gv.units") }] : []),
+    ...(roomNumbers.length ? [{ value: Math.min(...roomNumbers) === Math.max(...roomNumbers) ? String(roomNumbers[0]) : `${Math.min(...roomNumbers)}–${Math.max(...roomNumbers)}`, label: t("gv.v3.rooms") }] : []),
+  ];
+  const firstSection = tiles.find((tile) => tile.id === "apartments") ?? tiles[0];
+  const showBuilding = current === "apartments" && Boolean(renderConfig) && apartmentsView === "building";
 
   return (
     <>
       {chat}
-      <div className={`gv gv--framed gv--meeting${renderConfig && !current ? " gv--render" : ""}`} dir={dir}>
-        <GlassBackdrop image={selectedProject.heroImage} dim={Boolean(current) || Boolean(renderConfig)} />
-        <GvHeader onBrandClick={() => go("", "")} />
+      <div className={`gv gv--v3 gv--meeting${!current || showBuilding ? " gv--v3-full" : ""}`} dir={dir}>
+        {current && !showBuilding && <GlassBackdrop image={selectedProject.heroImage} dim />}
         {notice}
-        {!current ? (
-          <main className="gv-home">
-            <div className={`gv-home__body${renderConfig ? " gv-home__body--render" : ""}`}>
-              {renderConfig ? (
-                <>
-                  <div className="gv-home__info">
-                    {homeBack}
-                    {homeBanner}
-                    <div className="gv-home__counters">{homeCounters}</div>
-                    {homeTiles}
-                  </div>
-                  <BuildingRender config={renderConfig} apartments={listedApartments} showPrices={meeting.showPrices} alt={selectedProject.name} onOpenApartment={(id) => { setOpenFromBuilding(true); setOpenApartmentId(id); }} panelTop={panelCounters} />
-                </>
-              ) : (
-                <>
-                  {homeBack}
-                  {homeBanner}
-                  {homeCounters}
-                  <BuildingFacade
-                    floors={homeFacade}
-                    hint={t("apartments.heading")}
-                    onPick={(key) => {
-                      setFocusFloor(key);
-                      go(selectedProjectId, "apartments");
-                    }}
-                  />
-                  {homeTiles}
-                </>
-              )}
-            </div>
-          </main>
-        ) : (
-          <main className="gv-section-view">
-            <SectionBar title={title} onBack={back} project={selectedProject} />
-            <div className="gv-section-body">
-              {current === "apartments" && <ApartmentsScreen apartments={listedApartments} {...tableProps} focusFloor={focusFloor} onFocusFloorDone={() => setFocusFloor(null)} />}
-              {current === "plans" && (
-                <PlanScreen apartments={listedApartments} initialApartmentId={planApartmentId} showPrices={meeting.showPrices} selection={meeting.selection} compare={meeting.compare} onToggleSelection={meeting.toggleSelection} onToggleCompare={meeting.toggleCompare} />
-              )}
-              {!["apartments", "plans"].includes(current) && <SharedSection id={current} project={selectedProject} apartments={listedApartments} />}
-            </div>
-          </main>
-        )}
+        <ProjectRail tiles={tiles} current={current} onSelect={(id) => go(selectedProjectId, id)} onBrand={() => go("", "")} />
+        <div className="gv3-stage" key={`${selectedProjectId}:${current}:${showBuilding ? "b" : "t"}`}>
+          {!current ? (
+            <ProjectHero project={selectedProject} image={heroImage} stats={heroStats} onEnter={firstSection ? () => go(selectedProjectId, firstSection.id) : undefined} />
+          ) : showBuilding && renderConfig ? (
+            <BuildingExplorer
+              config={renderConfig}
+              apartments={listedApartments}
+              showPrices={meeting.showPrices}
+              alt={selectedProject.name}
+              onOpenApartment={(id) => { setOpenFromBuilding(true); setOpenApartmentId(id); }}
+              onShowTable={() => setApartmentsView("table")}
+            />
+          ) : (
+            <main className="gv-section-view">
+              <SectionBar title={title} project={selectedProject}>
+                {current === "apartments" && renderConfig && (
+                  <button type="button" className="gv3-switch" onClick={() => setApartmentsView("building")}>{t("gv.v3.viewBuilding")}</button>
+                )}
+              </SectionBar>
+              <div className="gv-section-body">
+                {current === "apartments" && <ApartmentsScreen apartments={listedApartments} {...tableProps} focusFloor={focusFloor} onFocusFloorDone={() => setFocusFloor(null)} />}
+                {current === "plans" && (
+                  <PlanScreen apartments={listedApartments} initialApartmentId={planApartmentId} showPrices={meeting.showPrices} selection={meeting.selection} compare={meeting.compare} onToggleSelection={meeting.toggleSelection} onToggleCompare={meeting.toggleCompare} />
+                )}
+                {!["apartments", "plans"].includes(current) && <SharedSection id={current} project={selectedProject} apartments={listedApartments} />}
+              </div>
+            </main>
+          )}
+        </div>
         {meetingBar}
 
       {openApartment && (

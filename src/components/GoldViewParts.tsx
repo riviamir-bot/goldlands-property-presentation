@@ -41,7 +41,7 @@ export function ProjectLogo({ project }: { project: Project }) {
 }
 
 /** The project's logo in the light Gold View look. A hand-made `<id>-light.png` wins when it exists; otherwise the ordinary logo is recolored automatically, so every project, new ones included, gets it. */
-function LightLogo({ project, className }: { project: Project; className: string }) {
+export function LightLogo({ project, className }: { project: Project; className: string }) {
   const [src, setSrc] = useState<string | null>(`/project-logos/${project.id}-light.png`);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -137,15 +137,17 @@ export function TileGrid({ label, tiles, onOpen }: { label: string; tiles: Glass
   );
 }
 
-export function SectionBar({ title, onBack, project, children }: { title: string; onBack: () => void; project?: Project; children?: ReactNode }) {
+export function SectionBar({ title, onBack, project, children }: { title: string; onBack?: () => void; project?: Project; children?: ReactNode }) {
   const { t, dir } = useI18n();
   const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
   return (
     <header className="gv-section-bar">
-      <button type="button" className="gv-back" onClick={onBack}>
-        <BackIcon size={20} aria-hidden="true" />
-        {t("nav.back")}
-      </button>
+      {onBack && (
+        <button type="button" className="gv-back" onClick={onBack}>
+          <BackIcon size={20} aria-hidden="true" />
+          {t("nav.back")}
+        </button>
+      )}
       <h1 dir="auto">{title}</h1>
       {project && <LightLogo project={project} className="gv-section-bar__logo" />}
       {children && <div className="gv-section-bar__end">{children}</div>}

@@ -1,0 +1,218 @@
+/* Gold View, third look: dark, quiet, gold hairlines. A slim menu on the right, renders edge to edge, content in thin frames.
+   Layout of the chrome is physical (menu on the right, hero text on the left) in every language, like the approved design. */
+.gv--v3 {
+  --rail-w: 72px;
+  --meeting-h: 76px;
+  --v3-bg: #0e0e10;
+  --v3-gold: #e3c27a;
+  --v3-cream: #f4ebd3;
+  --v3-muted: #b9b2a0;
+  --v3-hair: rgba(227, 194, 122, 0.28);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--v3-bg);
+  color: var(--v3-cream);
+}
+.gv--v3 .gv-backdrop { z-index: 0; }
+
+/* ---------- menu ---------- */
+.gv3-rail {
+  position: absolute;
+  top: 0; bottom: 0; right: 0;
+  width: var(--rail-w);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: rgba(14, 14, 16, 0.78);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-left: 1px solid var(--v3-hair);
+  view-transition-name: gv-rail;
+}
+.gv3-rail__brand {
+  height: 68px;
+  border: 0;
+  border-bottom: 1px solid var(--v3-hair);
+  margin: 0 14px;
+  background: none;
+  color: var(--v3-gold);
+  font: 600 16px var(--gv-sans, "Assistant", sans-serif);
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+.gv3-rail ul { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
+.gv3-rail ul::-webkit-scrollbar { display: none; }
+.gv3-rail li button {
+  position: relative;
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  background: none;
+  color: var(--v3-muted);
+  font: 400 11.5px/1.15 var(--gv-sans, "Assistant", sans-serif);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.gv3-rail li button span { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv3-rail li button::before {
+  content: "";
+  position: absolute;
+  right: 0; top: 50%;
+  width: 2px; height: 0;
+  background: var(--v3-gold);
+  transform: translateY(-50%);
+  transition: height 0.35s var(--gv-ease, ease);
+}
+.gv3-rail li button:hover, .gv3-rail li button:focus-visible { color: var(--v3-cream); outline: none; }
+.gv3-rail li button.is-on { color: var(--v3-cream); }
+.gv3-rail li button.is-on svg { color: var(--v3-gold); }
+.gv3-rail li button.is-on::before { height: 30px; }
+
+/* ---------- stage: every screen fades in softly ---------- */
+.gv3-stage { position: absolute; inset: 0; z-index: 1; animation: gv3-enter 0.55s var(--gv-ease, ease) both; }
+@keyframes gv3-enter { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- opening ---------- */
+.gv3-hero { position: absolute; inset: 0; overflow: hidden; direction: ltr; }
+.gv3-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; animation: gv3-settle 1.8s var(--gv-ease, ease) both; }
+@keyframes gv3-settle { from { transform: scale(1.045); } }
+.gv3-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(14, 14, 16, 0.92), rgba(14, 14, 16, 0) 62%); }
+.gv3-hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(to top, rgba(14, 14, 16, 0.9), rgba(14, 14, 16, 0)); }
+.gv3-hero__logo { position: absolute; top: 28px; left: 48px; z-index: 2; }
+.gv3-hero__logoimg { display: block; height: 96px; width: auto; max-width: 160px; object-fit: contain; }
+.gv3-hero__text { position: absolute; z-index: 2; left: 48px; top: 50%; transform: translateY(-46%); max-width: min(560px, calc(100vw - var(--rail-w) - 96px)); text-align: left; direction: rtl; }
+.gv3-hero__text h1 { margin: 0; font-size: clamp(2.6rem, 6vw, 5.25rem); font-weight: 300; line-height: 1.05; color: var(--v3-cream); }
+.gv3-hero__text p { margin: 14px 0 0; font-size: clamp(1rem, 1.6vw, 1.4rem); color: var(--v3-muted); }
+.gv3-hero__cta {
+  margin-top: 40px;
+  padding: 0 0 10px;
+  border: 0;
+  border-bottom: 1.6px solid var(--v3-gold);
+  background: none;
+  color: var(--v3-gold);
+  font: 600 1.1rem var(--gv-sans, "Assistant", sans-serif);
+  cursor: pointer;
+  transition: padding 0.4s var(--gv-ease, ease), letter-spacing 0.4s;
+}
+.gv3-hero__cta:hover, .gv3-hero__cta:focus-visible { padding-inline: 0 28px; letter-spacing: 0.4px; outline: none; }
+.gv3-hero__stats { position: absolute; z-index: 2; left: 48px; bottom: calc(var(--meeting-h) + 22px); margin: 0; display: flex; gap: 30px; direction: rtl; }
+.gv3-hero__stats > div { min-width: 120px; padding-top: 14px; border-top: 1px solid var(--v3-hair); display: flex; flex-direction: column-reverse; text-align: left; }
+.gv3-hero__stats dd { margin: 0; font-size: 2.1rem; font-weight: 300; line-height: 1.1; }
+.gv3-hero__stats dt { font-size: 0.9rem; color: var(--v3-muted); }
+.gv3-hero__logo, .gv3-hero__text > *, .gv3-hero__stats > div { animation: gv3-rise 0.8s var(--gv-ease, ease) both; animation-delay: calc(var(--i, 0) * 110ms + 250ms); }
+@keyframes gv3-rise { from { opacity: 0; transform: translateY(16px); } }
+
+/* ---------- building explorer ---------- */
+.gvx { position: absolute; inset: 0; overflow: hidden; background: var(--v3-bg); }
+.gvx__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; animation: gv3-settle 1.4s var(--gv-ease, ease) both; }
+.gvx__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(14, 14, 16, 0.55), rgba(14, 14, 16, 0) 22%, rgba(14, 14, 16, 0) 58%, rgba(14, 14, 16, 0.92)); }
+.gvx__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gvx-band { fill: transparent; cursor: pointer; transition: fill 0.25s; }
+.gvx-band:hover { fill: rgba(227, 194, 122, 0.06); }
+.gvx-line line { stroke: var(--v3-gold); stroke-width: 1.2; stroke-opacity: 0.9; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: 100% 50%; animation: gvx-draw 0.8s var(--gv-ease, ease) both; pointer-events: none; }
+@keyframes gvx-draw { from { transform: scaleX(0); opacity: 0; } }
+.gvx-line circle { fill: var(--v3-bg); stroke: var(--v3-gold); stroke-width: 1.6; vector-effect: non-scaling-stroke; animation: gv-fade-in 0.5s 0.5s both; pointer-events: none; }
+.gvx-line circle.gvx-line__core { fill: var(--v3-gold); stroke: none; }
+.gvx-line text { fill: var(--v3-cream); font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: rgba(14, 14, 16, 0.75); stroke-width: 4px; animation: gv-fade-in 0.5s 0.5s both; pointer-events: none; }
+.gvx__panel {
+  position: absolute; left: 32px; top: 50%; transform: translateY(-50%);
+  width: 300px; max-height: calc(100% - 260px); overflow-y: auto;
+  padding: 18px 20px; direction: rtl;
+  background: rgba(14, 14, 16, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid var(--v3-hair);
+  animation: gv3-enter 0.45s var(--gv-ease, ease) both;
+}
+.gvx__panel small { display: block; color: var(--v3-muted); font-size: 0.85rem; }
+.gvx__panel > b { display: block; font-size: 3.4rem; font-weight: 300; line-height: 1; color: var(--v3-gold); }
+.gvx__panel h2 { margin: 6px 0 10px; font-size: 1rem; font-weight: 400; color: var(--v3-cream); }
+.gvx__panel p { margin: 0; color: var(--v3-muted); font-size: 0.9rem; }
+.gvx__panel ul { list-style: none; margin: 0; padding: 0; }
+.gvx__panel li { border-top: 1px solid var(--v3-hair); animation: gv3-rise 0.5s var(--gv-ease, ease) both; }
+.gvx__panel li button { width: 100%; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; padding: 10px 2px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.gvx__panel li button b { font-size: 1.5rem; font-weight: 300; color: var(--v3-cream); transition: color 0.3s; }
+.gvx__panel li button:hover b { color: var(--v3-gold); }
+.gvx__panel li strong { display: block; font-weight: 600; }
+.gvx__panel li small { display: block; }
+.gvx__bar {
+  position: absolute; left: 32px; right: calc(var(--rail-w) + 32px); bottom: calc(var(--meeting-h) + 16px);
+  display: flex; align-items: center; gap: 36px; padding: 12px 22px; direction: rtl;
+  background: rgba(14, 14, 16, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid var(--v3-hair);
+}
+.gvx__field { display: flex; align-items: center; gap: 14px; margin: 0; }
+.gvx__field > span { color: var(--v3-muted); font-size: 0.9rem; }
+.gvx__field output { min-width: 1.6em; color: var(--v3-gold); font-size: 1.2rem; font-weight: 600; }
+.gvx__field input[type="range"] { -webkit-appearance: none; appearance: none; width: clamp(120px, 22vw, 320px); height: 18px; background: transparent; cursor: pointer; }
+.gvx__field input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--v3-gold); }
+.gvx__field input[type="range"]::-moz-range-track { height: 1px; background: var(--v3-gold); }
+.gvx__field input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; border: 1.5px solid var(--v3-gold); background: var(--v3-bg); }
+.gvx__field input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--v3-gold); background: var(--v3-bg); }
+.gvx__field input[type="range"]:focus-visible { outline: 1px dashed var(--v3-gold); outline-offset: 4px; }
+.gvx__chips { display: flex; gap: 8px; }
+.gvx__chips button { min-width: 36px; height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--v3-hair); background: none; color: var(--v3-cream); font: 400 0.95rem var(--gv-sans, "Assistant", sans-serif); cursor: pointer; transition: background 0.3s, border-color 0.3s, color 0.3s; }
+.gvx__chips button:hover { border-color: var(--v3-gold); }
+.gvx__chips button.is-on { background: rgba(227, 194, 122, 0.14); border-color: var(--v3-gold); color: var(--v3-gold); }
+.gvx__table, .gv3-switch { margin-inline-start: auto; height: 36px; padding: 0 16px; border: 1px solid var(--v3-hair); background: none; color: var(--v3-cream); font: 400 0.95rem var(--gv-sans, "Assistant", sans-serif); cursor: pointer; transition: border-color 0.3s, color 0.3s; }
+.gvx__table:hover, .gv3-switch:hover { border-color: var(--v3-gold); color: var(--v3-gold); }
+
+/* ---------- section pages ---------- */
+.gv--v3 .gv-section-view { position: absolute; inset: 0; width: auto; margin: 0; padding-right: var(--rail-w); padding-bottom: calc(var(--meeting-h) + 12px); overflow-y: auto; overscroll-behavior: contain; display: block; }
+.gv--v3 .gv-section-view > * { max-width: 1100px; margin-inline: auto; }
+.gv--v3 .gv-section-bar { background: rgba(14, 14, 16, 0.72); border-bottom: 1px solid var(--v3-hair); max-width: none; padding-inline: clamp(20px, 4vw, 48px); }
+.gv--v3 .gv-section-bar h1 { font-weight: 300; font-size: 1.35rem; margin-inline-end: auto; }
+.gv--v3 .gv-section-bar__logo { height: 56px; width: auto; order: 5; }
+.gv--v3 .gv-section-body { padding-inline: clamp(20px, 4vw, 48px); }
+
+/* ---------- meeting tools sit beside the menu ---------- */
+.gv--v3 .gv-meeting-bar { right: var(--rail-w); left: 0; inset-inline: auto; width: auto; z-index: 25; background: rgba(14, 14, 16, 0.82); border-top: 1px solid var(--v3-hair); }
+
+/* ---------- phones: the menu moves to the bottom ---------- */
+@media (max-width: 760px) {
+  .gv--v3 { --rail-w: 0px; --meeting-h: 140px; }
+  .gv3-rail { top: auto; width: 100%; height: 64px; flex-direction: row; border-left: 0; border-top: 1px solid var(--v3-hair); }
+  .gv3-rail__brand { height: auto; width: 52px; margin: 0; border-bottom: 0; border-inline-end: 1px solid var(--v3-hair); flex: none; }
+  .gv3-rail ul { margin: 0; flex-direction: row; flex: 1; overflow-x: auto; }
+  .gv3-rail li { flex: 1 0 56px; }
+  .gv3-rail li button { min-height: 64px; gap: 4px; font-size: 10px; }
+  .gv3-rail li button::before { top: 0; right: 50%; width: 0; height: 2px; transform: translateX(50%); transition: width 0.35s; }
+  .gv3-rail li button.is-on::before { width: 28px; height: 2px; }
+  .gv--v3 .gv-meeting-bar { right: 0; bottom: 64px; }
+  .gv--v3 .gv-section-view { padding-right: 0; padding-bottom: 150px; }
+  .gv3-hero__logo { left: 24px; top: 20px; }
+  .gv3-hero__logoimg { height: 64px; }
+  .gv3-hero__text { left: 24px; top: auto; bottom: 230px; transform: none; }
+  .gv3-hero::before { background: linear-gradient(to top, rgba(14, 14, 16, 0.92), rgba(14, 14, 16, 0) 70%); }
+  .gv3-hero__stats { left: 24px; bottom: 150px; gap: 18px; }
+  .gv3-hero__stats > div { min-width: 70px; }
+  .gv3-hero__stats dd { font-size: 1.5rem; }
+  .gvx__panel { left: 12px; right: 12px; top: auto; bottom: 214px; transform: none; width: auto; max-height: 34vh; padding: 12px 16px; }
+  .gvx__panel > b { font-size: 2.2rem; display: inline-block; }
+  .gvx__bar { left: 12px; right: 12px; bottom: 150px; gap: 14px; padding: 10px 14px; flex-wrap: wrap; }
+  .gvx__field input[type="range"] { width: 120px; }
+}
+
+/* ---------- soft page-to-page transitions (View Transitions API, see utils/viewTransition.ts) ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation-timing-function: var(--gv-ease, ease); animation-fill-mode: both; }
+::view-transition-old(root) { animation-duration: 0.28s; }
+::view-transition-new(root) { animation-duration: 0.5s; animation-delay: 0.08s; }
+html[data-gv-nav="forward"]::view-transition-old(root) { animation-name: gv3-out-up; }
+html[data-gv-nav="forward"]::view-transition-new(root) { animation-name: gv3-in-up; }
+html[data-gv-nav="back"]::view-transition-old(root) { animation-name: gv3-out-down; }
+html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-down; }
+@keyframes gv3-out-up { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes gv3-in-up { from { opacity: 0; transform: translateY(14px); } }
+@keyframes gv3-out-down { to { opacity: 0; transform: translateY(8px); } }
+@keyframes gv3-in-down { from { opacity: 0; transform: translateY(-14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gv3-stage, .gv3-hero__img, .gv3-hero__logo, .gv3-hero__text > *, .gv3-hero__stats > div, .gvx__img, .gvx__panel, .gvx__panel li, .gvx-line line, .gvx-line circle, .gvx-line text { animation: none !important; }
+  .gv3-rail li button::before, .gv3-hero__cta { transition: none; }
+}
