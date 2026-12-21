@@ -398,6 +398,9 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
   .gv--render .gv-tile:hover { background: rgba(244, 235, 211, 0.05); box-shadow: none; }
   .gv--render .gv-render__panel { box-sizing: border-box; display: flex; flex-direction: column; height: var(--h); max-width: 310px; width: 100%; min-height: 0; overflow: hidden; padding: 24px 24px 18px; align-self: center; justify-self: end; border-radius: 6px; border: 1px solid rgba(244, 235, 211, 0.14); background: linear-gradient(160deg, rgba(244, 235, 211, 0.10), rgba(244, 235, 211, 0.04)); }
   .gv--render .gv-render__panelhead { display: block; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid rgba(244, 235, 211, 0.16); }
+  .gv--render .gv-render__apts button { grid-template-columns: 44px minmax(0, 1fr); row-gap: 8px; }
+  .gv--render .gv-render__apts button > :last-child { grid-column: 2; justify-self: start; }
+  .gv--render .gv-render__apts small { white-space: normal; }
   .gv--render .gv-render__panelhead .gv-counters { padding: 0; justify-content: center; gap: 30px; text-align: center; }
   .gv--render .gv-render__panelhead .gv-counters__item span { color: #d6cfbd; font-size: 0.9rem; }
   .gv--render .gv-render__panel h2 { font-size: 1.7rem; font-weight: 200; line-height: 1.15; margin: 0 0 8px; letter-spacing: 0.2px; }
