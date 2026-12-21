@@ -196,7 +196,11 @@
 .gv--v3 .gv-plans__viewer .gallery-screen { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .gv--v3 .gv-plans__viewer .gallery-frame { flex: 1; height: auto !important; min-height: 360px; }
 /* gallery: big picture between slim tabs and a slim thumbnail strip */
-.gv--v3 .gv-section-view--gallery .gallery-screen .gallery-frame { height: calc(100dvh - var(--sec-chrome) - 130px); min-height: 320px; }
+.gv--v3 .gv-section-view--gallery { display: flex; flex-direction: column; overflow: hidden; }
+.gv--v3 .gv-section-view--gallery > * { width: 100%; margin-inline: 0; }
+.gv--v3 .gv-section-view--gallery .gv-section-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+.gv--v3 .gv-section-view--gallery .gv-section-body > * { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gv--v3 .gv-section-view--gallery .gallery-screen .gallery-frame { flex: 1; height: auto !important; min-height: 0; }
 .gv--v3 .gv-section-view--gallery .gallery-thumb { width: 96px; height: 62px; }
 /* location: the map is the page, the details float on it */
 .gv--v3 .gv-section-view--location { padding: 0; overflow: hidden; }

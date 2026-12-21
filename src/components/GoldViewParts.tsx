@@ -175,6 +175,15 @@ export function Paragraphs({ text }: { text: string }) {
 }
 
 /** "About the project": description, key facts, developer. Internal details never appear here. */
+const TAGLINES_HE: Record<string, string> = {
+  "boutique living in the heart of tel aviv": "בוטיק במרכז תל אביב",
+};
+/** The tagline is stored in English for some projects; show a Hebrew line in the Hebrew view. */
+function hebrewTagline(text: string) {
+  if (/[\u0590-\u05FF]/.test(text)) return text;
+  return TAGLINES_HE[text.trim().toLowerCase()] ?? text;
+}
+
 export function AboutSection({ project }: { project: Project }) {
   const { t, language } = useI18n();
   const details = project.details;
@@ -217,7 +226,7 @@ export function AboutSection({ project }: { project: Project }) {
       <div className="gv-about__text">
         {project.tagline && (
           <p className="gv-lead" dir="auto">
-            {project.tagline}
+            {language === "he" ? hebrewTagline(project.tagline) : project.tagline}
           </p>
         )}
         <Paragraphs text={project.description} />
