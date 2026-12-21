@@ -283,3 +283,11 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
   .gv--v3 .gv-apthead__floor { display: block; flex: none; width: 131px; text-align: center; color: var(--v3-muted); font-size: 0.95rem; }
   .gv--v3 .gv-aptgroup__floor small { display: none; }
 }
+
+/* apartments table: finer, smaller numbers */
+.gv--v3 .gv-aptrow__num b { font-size: 1.35rem; font-weight: 200; }
+.gv--v3 .gv-aptgroup__floor b { font-size: 1.5rem; font-weight: 200; }
+@media (min-width: 1000px) {
+  .gv--v3 .gv-aptgroup__floor b { font-size: 2.1rem; font-weight: 200; }
+  .gv--v3 .gv-aptgroup__floor b.is-word { font-size: 1.3rem; }
+}
