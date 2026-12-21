@@ -378,14 +378,14 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
 /* Desktop: details on the right, the building in the middle, the picked floor and the counters on the left (like the reference reel) */
 @media (min-width: 1000px) {
   .gv--render .gv-render { display: contents; }
-  .gv-home__body--render { --h: min(640px, calc(100dvh - 300px), 36.6vw); grid-template-columns: minmax(0, 340px) auto minmax(0, 310px); justify-content: center; gap: clamp(20px, 2.6vw, 36px); align-items: center; padding-top: 56px; }
+  .gv-home__body--render { --h: min(640px, calc(100dvh - 300px), 36.6vw); grid-template-columns: minmax(0, 340px) auto minmax(0, 400px); justify-content: center; gap: clamp(20px, 2.6vw, 36px); align-items: center; padding-top: 56px; }
   .gv-home__info { height: var(--h); position: relative; justify-content: flex-start; gap: 0; }
   .gv-home__counters { display: none; }
   .gv--render .gv-home__all { position: absolute; top: -98px; inset-inline-start: 0; }
   .gv-head { --logo-h: clamp(90px, calc(var(--h) * 0.22), 140px); gap: 12px; }
   .gv-head__logo { height: var(--logo-h); margin-top: calc(var(--logo-h) * -0.33); }
   .gv-head__logo--chip { margin-top: 0; }
-  .gv--render .gv-render__stage { width: min(calc(var(--h) * var(--ar, 0.982)), 36vw); justify-self: center; align-self: center; margin: 0; }
+  .gv--render .gv-render__stage { width: min(calc(var(--h) * var(--ar, 0.982)), 32vw); justify-self: center; align-self: center; margin: 0; }
   .gv--render .gv-tiles { display: flex; flex-direction: column; gap: 0; flex: 1; min-height: 0; margin-top: clamp(14px, 3dvh, 30px); border-bottom: 1px solid rgba(244, 235, 211, 0.16); }
   .gv--render .gv-tile { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; position: relative; padding: 0 34px 0 2px; border: 0; border-top: 1px solid rgba(244, 235, 211, 0.16); border-radius: 0; background: none; text-align: start; }
   .gv--render .gv-tile > svg { display: none; }
@@ -396,7 +396,7 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv-in-back
   .gv--render .gv-tile:hover::after { transform: translateY(-50%) translateX(-4px); }
   .gv--render[dir="ltr"] .gv-tile:hover::after { transform: translateY(-50%) translateX(-4px); }
   .gv--render .gv-tile:hover { background: rgba(244, 235, 211, 0.05); box-shadow: none; }
-  .gv--render .gv-render__panel { box-sizing: border-box; display: flex; flex-direction: column; height: var(--h); max-width: 310px; width: 100%; min-height: 0; overflow: hidden; padding: 24px 24px 18px; align-self: center; justify-self: end; border-radius: 6px; border: 1px solid rgba(244, 235, 211, 0.14); background: linear-gradient(160deg, rgba(244, 235, 211, 0.10), rgba(244, 235, 211, 0.04)); }
+  .gv--render .gv-render__panel { box-sizing: border-box; display: flex; flex-direction: column; height: var(--h); max-width: 400px; width: 100%; min-height: 0; overflow: hidden; padding: 24px 24px 18px; align-self: center; justify-self: end; border-radius: 6px; border: 1px solid rgba(244, 235, 211, 0.14); background: linear-gradient(160deg, rgba(244, 235, 211, 0.10), rgba(244, 235, 211, 0.04)); }
   .gv--render .gv-render__panelhead { display: block; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid rgba(244, 235, 211, 0.16); }
   .gv--render .gv-render__apts button { grid-template-columns: 44px minmax(0, 1fr); row-gap: 8px; }
   .gv--render .gv-render__apts button > :last-child { grid-column: 2; justify-self: start; }
