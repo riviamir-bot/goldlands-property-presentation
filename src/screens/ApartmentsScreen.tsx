@@ -175,7 +175,7 @@ export function ApartmentsScreen({
               <div className="gv-aptgroup" key={String(floor ?? "none")}>
                 <div className="gv-aptgroup__floor" id={`gv-floor-${floor ?? "none"}`}>
                   <small>{t("field.floor")}</small>
-                  <b>{floor === null ? "—" : floorChip(floor)}</b>
+                  <b className={floor !== null && !/^\d+$/.test(String(floorChip(floor))) ? "is-word" : undefined}>{floor === null ? "—" : floorChip(floor)}</b>
                   <span className={availableHere > 0 ? "has" : ""}>{availableHere > 0 ? t("apartments.floorAvail", { n: availableHere }) : t("apartments.floorNone")}</span>
                 </div>
                 <div className="gv-aptgroup__rows">

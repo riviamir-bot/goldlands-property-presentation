@@ -270,3 +270,7 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 .gv--v3 .gv-aptgroup { transition: border-color 0.3s, box-shadow 0.3s; }
 .gv--v3 .gv-aptgroup:hover { border-color: rgba(227, 194, 122, 0.55); box-shadow: 0 0 22px rgba(227, 194, 122, 0.10); }
 .gv--v3 .gv-aptgroup:hover .gv-aptgroup__floor b { color: var(--v3-gold); }
+
+/* ground floor is a word, not a number: keep it small so the block stays balanced */
+@media (min-width: 1000px) { .gv--v3 .gv-aptgroup__floor b.is-word { font-size: 1.5rem; font-weight: 300; line-height: 1.2; text-align: center; } }
+@media (max-width: 999px) { .gv--v3 .gv-aptgroup__floor b.is-word { font-size: 1.3rem; } }
