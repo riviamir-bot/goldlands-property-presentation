@@ -37,6 +37,7 @@ export default function App() {
   const [planApartmentId, setPlanApartmentId] = useState<string | null>(null);
   const [focusFloor, setFocusFloor] = useState<string | null>(null);
   const [openApartmentId, setOpenApartmentId] = useState<string | null>(null);
+  const [openFromBuilding, setOpenFromBuilding] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isProjectShareOpen, setIsProjectShareOpen] = useState(false);
@@ -168,7 +169,7 @@ export default function App() {
     showPrices: meeting.showPrices,
     selection: meeting.selection,
     compare: meeting.compare,
-    onOpenApartment: setOpenApartmentId,
+    onOpenApartment: (id: string) => { setOpenFromBuilding(false); setOpenApartmentId(id); },
     onToggleSelection: meeting.toggleSelection,
     onToggleCompare: meeting.toggleCompare,
     onOpenCompare: () => setIsCompareOpen(true),
@@ -234,7 +235,7 @@ export default function App() {
                     <div className="gv-home__counters">{homeCounters}</div>
                     {homeTiles}
                   </div>
-                  <BuildingRender config={renderConfig} apartments={listedApartments} showPrices={meeting.showPrices} alt={selectedProject.name} onOpenApartment={setOpenApartmentId} panelTop={panelCounters} />
+                  <BuildingRender config={renderConfig} apartments={listedApartments} showPrices={meeting.showPrices} alt={selectedProject.name} onOpenApartment={(id) => { setOpenFromBuilding(true); setOpenApartmentId(id); }} panelTop={panelCounters} />
                 </>
               ) : (
                 <>
@@ -278,6 +279,7 @@ export default function App() {
           canCompareMore={meeting.compare.length < MAX_COMPARE}
           onToggleSelection={() => meeting.toggleSelection(openApartment.id)}
           onToggleCompare={() => meeting.toggleCompare(openApartment.id)}
+          renderFirst={openFromBuilding}
           onClose={() => setOpenApartmentId(null)}
         />
       )}

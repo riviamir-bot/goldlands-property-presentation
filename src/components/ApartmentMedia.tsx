@@ -9,7 +9,7 @@ import { planKind } from "../utils/plans";
  * Everything about one apartment in one viewer, like the project gallery:
  * the plan first, then the whole-apartment rendering, then the other renderings.
  */
-export function ApartmentMedia({ apartment, project, keyboard = false }: { apartment: Apartment; project?: Project; keyboard?: boolean }) {
+export function ApartmentMedia({ apartment, project, keyboard = false, renderFirst = false }: { apartment: Apartment; project?: Project; keyboard?: boolean; renderFirst?: boolean }) {
   const { t } = useI18n();
   const renders = useMemo(() => apartmentRenders(project, apartment), [project, apartment]);
   const kind = planKind(apartment);
@@ -33,8 +33,8 @@ export function ApartmentMedia({ apartment, project, keyboard = false }: { apart
       caption: render.caption,
       comparePlan: hasPlan && render.whole ? apartment : null,
     }));
-    return [...plan, ...renderItems];
-  }, [apartment, hasPlan, kind, renders, t]);
+    return renderFirst && renderItems.length > 0 ? [...renderItems, ...plan] : [...plan, ...renderItems];
+  }, [apartment, hasPlan, kind, renders, renderFirst, t]);
 
   if (items.length === 0) return <div className="plan-viewer plan-viewer--empty">{t("apartment.noPlan")}</div>;
 

@@ -18,6 +18,8 @@ interface ApartmentDrawerProps {
   onToggleSelection: () => void;
   onToggleCompare: () => void;
   onClose: () => void;
+  /** Open on the rendering instead of the plan (used when coming from the building view). */
+  renderFirst?: boolean;
 }
 
 export function ApartmentDrawer({
@@ -30,6 +32,7 @@ export function ApartmentDrawer({
   onToggleSelection,
   onToggleCompare,
   onClose,
+  renderFirst = false,
 }: ApartmentDrawerProps) {
   const { t, language } = useI18n();
 
@@ -64,7 +67,7 @@ export function ApartmentDrawer({
         </header>
 
         <div className="apartment-drawer__body">
-          <ApartmentMedia apartment={apartment} project={project} keyboard />
+          <ApartmentMedia apartment={apartment} project={project} keyboard renderFirst={renderFirst} />
           <dl className="apartment-drawer__facts">
             {rows.map(([label, value]) => (
               <div key={label}>
