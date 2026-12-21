@@ -352,3 +352,8 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 @media (max-width: 760px) { .gv--v3[dir="ltr"] .gv3-fixed-logo { right: clamp(20px, 4vw, 48px); } }
 /* keep the zoom buttons at the left of the frame, as before (the slides they used to live in are left-to-right) */
 .zoomable__host { direction: ltr; }
+/* own view-transition layer: the page-change animation of the root no longer carries the logo with it */
+.gv--v3 .gv3-fixed-logo { view-transition-name: gv-project-logo; }
+::view-transition-group(gv-project-logo), ::view-transition-old(gv-project-logo), ::view-transition-new(gv-project-logo) { animation: none; }
+::view-transition-old(gv-project-logo) { display: none; }
+::view-transition-new(gv-project-logo) { opacity: 1; }
