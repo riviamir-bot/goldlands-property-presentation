@@ -51,6 +51,7 @@ export function LocationScreen({ project }: { project: Project }) {
   const latinBaseRef = useRef<L.Layer | null>(null);
   const osmRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef(new Map<string, L.Marker>());
+  const [panelOpen, setPanelOpen] = useState(() => typeof window === "undefined" || !window.matchMedia("(max-width: 760px)").matches);
   const [point, setPoint] = useState<LoadState<LatLon>>({ status: "loading" });
   const [places, setPlaces] = useState<LoadState<NearbyPlace[]>>({ status: "loading" });
   const [enabled, setEnabled] = useState<Set<PlaceCategory>>(() => new Set(PLACE_CATEGORIES));
@@ -254,7 +255,10 @@ export function LocationScreen({ project }: { project: Project }) {
         )}
       </div>
 
-      <aside className="location-live__panel">
+      <aside className={panelOpen ? "location-live__panel" : "location-live__panel is-collapsed"}>
+        <button type="button" className="location-live__toggle" aria-expanded={panelOpen} onClick={() => setPanelOpen((value) => !value)}>
+          {t("gv.v3.areaDetails")}
+        </button>
         <div className="location-live__address">
           <span className="eyebrow">{t("overview.address")}</span>
           <strong dir="auto">{project.location}</strong>
