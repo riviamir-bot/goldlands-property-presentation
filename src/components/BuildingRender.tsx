@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { bandCenter, type FacadeConfig } from "../data/facades";
 import { useI18n } from "../i18n/LanguageContext";
@@ -133,7 +133,7 @@ export function BuildingRender({
 
   return (
     <section className="gv-render" aria-label={t("apartments.heading")}>
-      <div className="gv-render__stage" ref={stage} dir="ltr">
+      <div className="gv-render__stage" ref={stage} dir="ltr" style={{ "--ar": config.width / config.height } as CSSProperties}>
         <div
           className={`gv-render__world${flying ? " is-flying" : ""}`}
           style={flying ? ({ ["--ox" as string]: `${flying.x}%`, ["--oy" as string]: `${flying.y}%` } as React.CSSProperties) : undefined}
