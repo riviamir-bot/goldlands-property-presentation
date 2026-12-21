@@ -181,7 +181,7 @@ const TAGLINES_HE: Record<string, string> = {
 /** The tagline is stored in English for some projects; show a Hebrew line in the Hebrew view. */
 function hebrewTagline(text: string) {
   if (/[\u0590-\u05FF]/.test(text)) return text;
-  return TAGLINES_HE[text.trim().toLowerCase()] ?? text;
+  return /^boutiq\w* living in the heart of tel aviv\W*$/i.test(text.trim()) ? "בוטיק במרכז תל אביב" : text;
 }
 
 export function AboutSection({ project }: { project: Project }) {

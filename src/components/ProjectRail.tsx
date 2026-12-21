@@ -1,4 +1,4 @@
-import { House } from "lucide-react";
+import { House, LayoutGrid } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 import type { GlassTile } from "./GoldViewParts";
 
@@ -9,7 +9,8 @@ export function ProjectRail({ tiles, current, onSelect, onBrand }: { tiles: Glas
   return (
     <nav className="gv3-rail" aria-label={t("gv.v3.menu")}>
       <button type="button" className="gv3-rail__brand" onClick={onBrand} title={t("gv.allProjects")} aria-label={t("gv.allProjects")}>
-        GV
+        <LayoutGrid size={21} strokeWidth={1.3} aria-hidden="true" />
+        <span>{t("gv.allProjects")}</span>
       </button>
       <ul>
         {items.map(({ id, icon: Icon, title }) => (
