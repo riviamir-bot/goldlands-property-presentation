@@ -64,7 +64,7 @@ export function BuildingRender({
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = window.setTimeout(() => {
-      if (!touched.current) setSelected((current) => current ?? (byFloor.has("4") ? "4" : generic ? (keys[Math.floor(keys.length / 2)] ?? null) : null));
+      if (!touched.current) setSelected((current) => current ?? (byFloor.has("4") && !dynamic ? "4" : dynamic ? (keys[Math.floor(keys.length / 2)] ?? null) : null));
     }, reduce ? 0 : 1100);
     return () => window.clearTimeout(timer);
   }, [byFloor, generic, keys]);
@@ -72,6 +72,7 @@ export function BuildingRender({
   const floorTitle = (key: string) => (key === "ground" ? t("apartments.floorGround") : key === "8" && !dynamic ? t("apartments.floorTop") : t("apartments.floorHeading", { n: key }));
   const list = selected ? byFloor.get(selected) ?? [] : [];
 
+  const railPos = config.railX ?? config.width - 200;
   const railTop = 150;
   const railBottom = config.height - 166;
   const railCenter = (key: string) => {
@@ -85,7 +86,6 @@ export function BuildingRender({
   const centers = keys.map(railCenter);
   const railLineTop = !dynamic || generic ? 150 : Math.min(...centers, 9999) - 50;
   const railLineBottom = generic ? railBottom : !dynamic ? 1100 : Math.max(...centers, 0) + 50;
-  const railPos = config.railX ?? config.width - 200;
   const railX = generic ? config.width - 1243 : config.drawing ? 0 : railPos - 1000;
 
   const scrub = (event: ReactPointerEvent<HTMLDivElement>) => {

@@ -49,11 +49,14 @@ os.makedirs(os.path.dirname(out), exist_ok=True)
 json.dump(config, open(out, "w"), indent=1)
 
 prev = img.convert("RGBA")
-draw = ImageDraw.Draw(prev, "RGBA")
 for i, (key, poly) in enumerate(bands.items()):
+    layer = Image.new("RGBA", prev.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
     pts = [tuple(map(int, p.split(","))) for p in poly.split(" ")]
-    draw.polygon(pts, fill=(224, 194, 122, 40 + 25 * (i % 2)), outline=(224, 194, 122, 255))
+    draw.polygon(pts, fill=(224, 194, 122, 60 + 40 * (i % 2)))
+    draw.line(pts + [pts[0]], fill=(255, 220, 120, 255), width=max(2, W // 600))
     draw.text((pts[0][0] + 8, pts[0][1] + 6), key, fill=(255, 255, 255, 255))
+    prev = Image.alpha_composite(prev, layer)
 os.makedirs(os.path.join(root, "tools/out"), exist_ok=True)
 prev_path = os.path.join(root, "tools/out", spec["project_id"] + "-preview.png")
 prev.convert("RGB").save(prev_path)
