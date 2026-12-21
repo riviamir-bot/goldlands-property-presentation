@@ -215,7 +215,8 @@ export default function App() {
     ...(roomNumbers.length ? [{ value: Math.min(...roomNumbers) === Math.max(...roomNumbers) ? String(roomNumbers[0]) : `${Math.min(...roomNumbers)}–${Math.max(...roomNumbers)}`, label: t("gv.v3.rooms") }] : []),
   ];
   const firstSection = tiles.find((tile) => tile.id === "apartments") ?? tiles[0];
-  const showBuilding = current === "apartments" && Boolean(renderConfig) && apartmentsView === "building";
+  const calibrated = Boolean(renderConfig && !renderConfig.generic);
+  const showBuilding = current === "apartments" && calibrated && apartmentsView === "building";
 
   return (
     <>
@@ -237,9 +238,9 @@ export default function App() {
               onShowTable={() => setApartmentsView("table")}
             />
           ) : (
-            <main className="gv-section-view">
+            <main className={`gv-section-view gv-section-view--${current}`}>
               <SectionBar title={title} project={selectedProject}>
-                {current === "apartments" && renderConfig && (
+                {current === "apartments" && calibrated && (
                   <button type="button" className="gv3-switch" onClick={() => setApartmentsView("building")}>{t("gv.v3.viewBuilding")}</button>
                 )}
               </SectionBar>
