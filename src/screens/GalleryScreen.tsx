@@ -18,11 +18,17 @@ const ALL_GROUP = "all";
 export function GalleryScreen({ project, apartments }: GalleryScreenProps) {
   const { t, language } = useI18n();
   const allImages = useMemo(() => categories.flatMap((category) => project.gallery[category]), [project.gallery]);
-  const groups = useMemo(
-    () => buildGalleryGroups(allImages, project.galleryCaptions, project.renderGroups),
-    [allImages, project.galleryCaptions, project.renderGroups],
-  );
-  const [selectedGroup, setSelectedGroup] = useState<string>(ALL_GROUP);
+  const wholeImages = useMemo(() => new Set(project.wholeRenders), [project.wholeRenders]);
+  const { groups, defaultGroup } = useMemo(() => {
+    const groups = buildGalleryGroups(allImages, project.galleryCaptions, project.renderGroups);
+    const wholeGroup = groups.find((group) =>
+      group.images.length === wholeImages.size && group.images.every((image) => wholeImages.has(image)),
+    );
+    return wholeGroup
+      ? { groups: [wholeGroup, ...groups.filter((group) => group !== wholeGroup)], defaultGroup: wholeGroup.key }
+      : { groups, defaultGroup: ALL_GROUP };
+  }, [allImages, project.galleryCaptions, project.renderGroups, wholeImages]);
+  const [selectedGroup, setSelectedGroup] = useState(defaultGroup);
   const images = useMemo(() => {
     if (selectedGroup === ALL_GROUP) return allImages;
     const group = groups.find((item) => item.key === selectedGroup);
@@ -33,14 +39,14 @@ export function GalleryScreen({ project, apartments }: GalleryScreenProps) {
       images.map((src) => ({
         src,
         caption: project.galleryCaptions?.[src] ?? "",
-        comparePlan: !project.wholeRenders || project.wholeRenders.includes(src) ? planApartmentForCaption(project.galleryCaptions?.[src], apartments) : null,
+        comparePlan: !project.wholeRenders || wholeImages.has(src) ? planApartmentForCaption(project.galleryCaptions?.[src], apartments) : null,
       })),
-    [apartments, images, project.galleryCaptions, project.wholeRenders],
+    [apartments, images, project.galleryCaptions, project.wholeRenders, wholeImages],
   );
 
   useEffect(() => {
-    setSelectedGroup(ALL_GROUP);
-  }, [project.id]);
+    setSelectedGroup(defaultGroup);
+  }, [defaultGroup, project.id]);
 
   if (images.length === 0) {
     return (

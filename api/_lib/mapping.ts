@@ -225,12 +225,16 @@ export function mapProject(
   const apartmentNumbers = new Set(apartments.map((item) => String(item.apartment_number ?? "").trim()).filter(Boolean));
   const imageUrls: string[] = [];
   const wholeRenders: string[] = [];
+  const wholeGroupIds = new Set(renderGroups
+    .filter((group) => /^הדמיות\s+דיר(?:ה|ות)\s+שלמ(?:ה|ות)(?:\s+3d)?$/i.test(group.name.trim()))
+    .map((group) => group.id));
   for (const render of sortRenders(renders)) {
     const url = urlFor(render.storage_bucket, render.storage_path);
     if (!url) continue;
+    const whole = isWholeApartmentRender(render.filename) || (render.group_id != null && wholeGroupIds.has(render.group_id));
     imageUrls.push(url);
-    if (isWholeApartmentRender(render.filename)) wholeRenders.push(url);
-    galleryCaptions[url] = renderCaption(render.filename, name, apartmentNumbers.size ? apartmentNumbers : undefined);
+    if (whole) wholeRenders.push(url);
+    galleryCaptions[url] = renderCaption(render.filename, name, apartmentNumbers.size ? apartmentNumbers : undefined, whole);
   }
   // Hero: a render marked featured, else one that shows the building, else an exterior, else the first.
   const featured = renders.some((render) => render.is_featured);

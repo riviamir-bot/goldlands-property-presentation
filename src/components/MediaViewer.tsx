@@ -17,7 +17,7 @@ export interface MediaItem {
   caption: string;
   /** Apartment whose plan this rendering can be compared against, if any. */
   comparePlan?: Apartment | null;
-  /** The whole-apartment rendering. */
+  /** A rendering of the whole apartment. */
   whole?: boolean;
   /** A PDF plan: drawn as an image instead of a plain <img>. */
   pdf?: boolean;

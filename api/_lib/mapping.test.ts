@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { apartmentRenders } from "../../src/utils/apartment-renders";
 import {
   EXCLUDED_PROJECT_IDS,
   mapApartment,
@@ -14,6 +15,7 @@ import type {
   MarketingProjectRow,
   MarketingRenderRow,
 } from "./types";
+import { applyVisibility } from "./visibility";
 
 const projectRow: MarketingProjectRow = {
   id: "p1", slug: "p-1", name: "ערבי נחל", address: "ערבי נחל 5", city: "תל אביב", status: "בשיווק",
@@ -89,6 +91,30 @@ describe("mapping", () => {
     const named = { ...r2, filename: "בן יהודה 59 -דירה 26- מטבח.jpg" };
     const project = mapProject({ ...projectRow, name: "בן יהודה 59 תל אביב" }, [named], [], [], urlFor);
     expect(project.galleryCaptions).toEqual({ [urlFor(named.storage_bucket, named.storage_path)]: "דירה 26 · מטבח" });
+  });
+
+  it("distinguishes whole-apartment files from numbered room views in the client gallery", () => {
+    const room = { ...render("room", 1), filename: "התבור 33 - דירה 17 - 01.jpg" };
+    const whole = { ...render("whole", 2), filename: "התבור 33 - דירה 17.jpg", group_id: "whole-group" };
+    const combined = { ...render("combined", 3), filename: "התבור 33 - דירה 16-17 - הדמיית-הדירה-השלמה.jpg" };
+    const project = mapProject(
+      { ...projectRow, name: "התבור 33" },
+      [room, whole, combined],
+      [],
+      [{ ...aptRow, apartment_number: "17" }, { ...aptRow, id: "a2", apartment_number: "16-17" }],
+      urlFor,
+      [{ id: "whole-group", project_id: "p1", name: "הדמיות דירה שלמות 3D", sort_order: 1, is_building: false }],
+    );
+    const wholeUrl = urlFor(whole.storage_bucket, whole.storage_path);
+    const roomUrl = urlFor(room.storage_bucket, room.storage_path);
+    const combinedUrl = urlFor(combined.storage_bucket, combined.storage_path);
+
+    expect(project.galleryCaptions?.[roomUrl]).toBe(project.galleryCaptions?.[wholeUrl]);
+    expect(project.wholeRenders).toEqual([wholeUrl, combinedUrl]);
+    expect(apartmentRenders(project, { number: "17" }).map(({ src, whole }) => [src, whole]))
+      .toEqual([[wholeUrl, true], [roomUrl, false]]);
+    expect(apartmentRenders(project, { number: "16-17" })[0]?.whole).toBe(true);
+    expect(applyVisibility(project, new Set(["renders"])).wholeRenders).toEqual([]);
   });
 
   it("uses a building render as hero ahead of other renders, an exterior one next", () => {

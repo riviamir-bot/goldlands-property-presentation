@@ -4,7 +4,7 @@ export interface ApartmentRender {
   src: string;
   /** The caption as stored ("דירה 12" or "דירה 12 · סלון"); "" when none. */
   caption: string;
-  /** True for the whole-apartment rendering (caption is just "דירה 12"). */
+  /** True for a rendering of the whole apartment. */
   whole: boolean;
   /** True for a rendering of the type or room count, not of this apartment itself. */
   shared?: boolean;
@@ -46,6 +46,7 @@ export function apartmentRenders(project: Project | undefined, apartment: Apartm
   if (!project || !number) return [];
   const label = `דירה ${number}`;
   const known = new Set(categories.flatMap((category) => project.gallery[category] ?? []));
+  const whole = project.wholeRenders ? new Set(project.wholeRenders) : undefined;
   const captionOf = (src: string) => project.galleryCaptions?.[src]?.trim() ?? "";
 
   // Manual group names per rendering, and renderings pinned to a specific apartment.
@@ -63,17 +64,16 @@ export function apartmentRenders(project: Project | undefined, apartment: Apartm
     if (captionParts(captionOf(src)).some((part) => APARTMENT_LABEL.test(part))) pinned.add(src);
   }
 
-  const isWhole = (src: string, byCaption: boolean) => (project.wholeRenders ? project.wholeRenders.includes(src) : byCaption);
   const own = new Map<string, ApartmentRender>();
   for (const src of known) {
     const caption = captionOf(src);
     const [first, ...rest] = captionParts(caption);
-    if (first === label) own.set(src, { src, caption, whole: isWhole(src, rest.length === 0) });
+    if (first === label) own.set(src, { src, caption, whole: whole?.has(src) ?? rest.length === 0 });
   }
   for (const src of known) {
     if (!own.has(src) && groupNames.get(src)?.includes(label)) {
       const caption = captionOf(src);
-      own.set(src, { src, caption, whole: isWhole(src, caption === label) });
+      own.set(src, { src, caption, whole: whole?.has(src) ?? caption === label });
     }
   }
 
