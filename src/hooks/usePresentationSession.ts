@@ -72,7 +72,8 @@ export function usePresentationSession() {
     const onVisible = () => {
       if (document.visibilityState === "visible") void load();
     };
-    const timer = window.setInterval(() => void load(), REFRESH_INTERVAL_MS);
+    // A tab in the background does not refresh; it reloads when it is shown again (onVisible).
+    const timer = window.setInterval(onVisible, REFRESH_INTERVAL_MS);
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisible);
 
