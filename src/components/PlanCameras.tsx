@@ -20,7 +20,7 @@ function Beam({ camera, width, height, reach }: { camera: PlanCamera; width: num
 }
 
 /** Camera buttons laid over an apartment plan; each opens the rendering taken from that point. */
-export function PlanCameras({ cameras, width, height, scale, onOpen }: { cameras: PlanCamera[]; width: number; height: number; scale: number; onOpen: (src: string) => void }) {
+export function PlanCameras({ cameras, width, height, scale, onOpen, preview = true }: { preview?: boolean; cameras: PlanCamera[]; width: number; height: number; scale: number; onOpen: (src: string) => void }) {
   const { t, language, dir } = useI18n();
   const [hot, setHot] = useState<PlanCamera | null>(null);
   const reach = width * 0.13;
@@ -71,7 +71,7 @@ export function PlanCameras({ cameras, width, height, scale, onOpen }: { cameras
           </button>
         );
       })}
-      {hot && (
+      {preview && hot && (
         <div
           className={`plan-cams__preview plan-cams__preview--${previewSide(hot)}`}
           style={{ left: `${hot.x * 100}%`, top: `${hot.y * 100}%`, ["--unzoom" as string]: 1 / scale }}

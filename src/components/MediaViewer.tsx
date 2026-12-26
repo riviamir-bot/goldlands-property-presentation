@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, Columns2, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Columns2, Maximize2, Minimize2, X } from "lucide-react";
 import { CompareSlider } from "./CompareSlider";
 import { PdfPlanImage } from "./PdfPlanImage";
 import { PlanCameras, PlanLocator } from "./PlanCameras";
@@ -40,17 +40,24 @@ interface MediaViewerProps {
   className?: string;
   /** Arrow keys move between items. Off where several viewers share a page; full screen always allows it. */
   keyboard?: boolean;
+  /** The item to open on. */
+  initialSrc?: string;
+  /** When set, the viewer is a full-window layer and closing it (button, Escape, "back to the plan") calls this. */
+  onClose?: () => void;
 }
 
 /** The project gallery viewer: swipe, arrows, counter, plan comparison, full screen and thumbnails. */
-export function MediaViewer({ items, altPrefix, header, resetKey, className, keyboard = true }: MediaViewerProps) {
+export function MediaViewer({ items, altPrefix, header, resetKey, className, keyboard = true, initialSrc, onClose }: MediaViewerProps) {
   const { t, dir, language } = useI18n();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => Math.max(0, items.findIndex((item) => item.src === initialSrc)));
   const [drag, setDrag] = useState(0);
   const [controlsHost, setControlsHost] = useState<HTMLElement | null>(null);
   const [dragging, setDragging] = useState(false);
   const [comparing, setComparing] = useState(false);
-  const { isFullscreen, toggle } = useFullscreen();
+  const fullscreen = useFullscreen();
+  const isFullscreen = onClose ? true : fullscreen.isFullscreen;
+  const toggle = onClose ?? fullscreen.toggle;
+  const lastResetKey = useRef(resetKey);
   const trackRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const current = Math.min(index, Math.max(items.length - 1, 0));
@@ -71,8 +78,24 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
   }, [isFullscreen]);
 
   useEffect(() => {
+    if (lastResetKey.current === resetKey) return;
+    lastResetKey.current = resetKey;
     setIndex(0);
   }, [resetKey]);
+
+  // As a layer it owns the page: Escape closes it and the page behind does not scroll.
+  useEffect(() => {
+    if (!onClose) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.classList.add("has-fullscreen-layer");
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.classList.remove("has-fullscreen-layer");
+    };
+  }, [onClose]);
 
   useEffect(() => {
     setComparing(false);
@@ -195,7 +218,7 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
           </>
         )}
 
-        {plan && activeCamera && !comparing && <PlanLocator planSrc={plan.src} pdf={Boolean(plan.pdf)} camera={activeCamera} onBack={() => setIndex(planIndex)} />}
+        {plan && activeCamera && !comparing && <PlanLocator planSrc={plan.src} pdf={Boolean(plan.pdf)} camera={activeCamera} onBack={onClose ?? (() => setIndex(planIndex))} />}
 
         <div className="gallery-toolbar">
           {items.length > 1 && (
@@ -218,10 +241,10 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
             className="gallery-toolbar__button"
             type="button"
             onClick={toggle}
-            aria-label={isFullscreen ? t("gallery.exitFullscreen") : t("gallery.fullscreen")}
-            title={isFullscreen ? t("gallery.exitFullscreen") : t("gallery.fullscreen")}
+            aria-label={onClose ? t("common.close") : isFullscreen ? t("gallery.exitFullscreen") : t("gallery.fullscreen")}
+            title={onClose ? t("common.close") : isFullscreen ? t("gallery.exitFullscreen") : t("gallery.fullscreen")}
           >
-            {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+            {onClose ? <X size={20} /> : isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
           </button>
         </div>
       </div>

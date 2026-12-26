@@ -409,3 +409,43 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 .gv--v3 .gv-plans__viewer .apt-media .gallery-thumb { width: 84px; height: 54px; }
 .gv--v3 .gv-plans__viewer .apt-media .gallery-hint { display: none; }
 @media (max-width: 999px) { .gv--v3 .gv-plans__viewer { height: auto; } .gv--v3 .gv-plans__viewer .apt-media .gallery-frame { flex: none; height: min(62vh, 460px) !important; } }
+
+/* one apartment, one screen: details | plan | whole apartment, room renderings below */
+.gv-apt { display: grid; gap: 14px 22px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "nav" "plan" "whole" "rooms" "details"; }
+.gv-apt__nav { grid-area: nav; display: flex; justify-content: center; align-items: center; gap: 22px; }
+.gv-apt__nav button { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: #d6cfbd; font: inherit; cursor: pointer; }
+.gv-apt__nav button:disabled { visibility: hidden; }
+.gv-apt__nav .gv-apt__all { color: #e0c27a; }
+.gv-apt .gv-plans__details { grid-area: details; }
+.gv-apt__plan { grid-area: plan; display: flex; flex-direction: column; justify-self: stretch; width: 100%; min-width: 0; }
+.gv-apt__frame { position: relative; flex: none; height: 60vw; max-height: 62vh; min-height: 260px; border-radius: 4px; overflow: hidden; background: #f7f4ec; }
+.gv-apt__frame > * { width: 100%; height: 100%; }
+.gv-apt__caption { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; color: #d6cfbd; font-size: 0.9rem; }
+.gv-apt__caption button { border: 0; background: none; color: inherit; cursor: pointer; }
+.gv-apt__whole, .gv-apt__rooms button { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: rgba(244, 235, 211, 0.06); color: #fff; font: inherit; cursor: zoom-in; }
+.gv-apt__whole { grid-area: whole; min-height: 220px; }
+.gv-apt__whole img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gv-apt__whole span, .gv-apt__rooms span { position: absolute; inset-inline: 0; bottom: 0; padding: 18px 10px 6px; text-align: start; font-size: 0.9rem; background: linear-gradient(transparent, rgba(0, 0, 0, 0.7)); }
+.gv-apt__rooms { grid-area: rooms; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gv-apt__rooms img { display: block; width: 100%; height: 110px; object-fit: cover; }
+@media (min-width: 1000px) {
+  .gv-apt { grid-template-columns: 250px minmax(0, 1.9fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "nav nav nav" "details plan whole" "rooms rooms rooms"; height: calc(100dvh - var(--sec-chrome, 220px)); min-height: 520px; }
+  .gv-apt__plan { min-height: 0; }
+  .gv-apt__frame { flex: 1; height: auto; max-height: none; min-height: 0; }
+  .gv-apt__frame > * { position: absolute; inset: 0; }
+  .gv-apt .gv-plans__details { overflow-y: auto; }
+  .gv-apt__whole { min-height: 0; }
+  .gv-apt__whole img { position: absolute; inset: 0; }
+  .gv-apt__rooms { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+  .gv-apt__rooms img { height: clamp(70px, 12dvh, 120px); }
+}
+.gv-apt__frame { width: 100%; }
+.gv-apt__frame .zoomable__frame { width: 100%; height: 100%; }
+.gv-apt__frame .zoomable__frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (min-width: 1000px) {
+  .gv .gv-apt .gv-plans__details h2 { font-size: 1.15rem; }
+  .gv .gv-apt .gv-plans__price b { font-size: 2rem; margin-bottom: 4px; }
+  .gv .gv-apt .gv-plans__details dl > div { padding-block: 5px; }
+  .gv .gv-apt .gv-plans__actions { flex-direction: row; margin-top: 8px; }
+  .gv .gv-apt .gv-plans__btn { flex: 1; padding: 7px; }
+}
