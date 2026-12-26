@@ -29,6 +29,7 @@ export function useApartmentItems(apartment: Apartment, project: Project | undef
     const renderItems = renders.map((render) => ({
       src: render.src,
       caption: render.caption,
+      shared: render.shared,
       comparePlan: hasPlan && render.whole ? apartment : null,
     }));
     return renderFirst && renderItems.length > 0 ? [...renderItems, ...plan] : [...plan, ...renderItems];

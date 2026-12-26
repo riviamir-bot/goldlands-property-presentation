@@ -20,7 +20,7 @@ function Beam({ camera, width, height, reach }: { camera: PlanCamera; width: num
 }
 
 /** Camera buttons laid over an apartment plan; each opens the rendering taken from that point. */
-export function PlanCameras({ cameras, width, height, scale, onOpen, preview = true }: { preview?: boolean; cameras: PlanCamera[]; width: number; height: number; scale: number; onOpen: (src: string) => void }) {
+export function PlanCameras({ cameras, width, height, scale, onOpen, preview = true, onHover }: { onHover?: (camera: PlanCamera | null) => void; preview?: boolean; cameras: PlanCamera[]; width: number; height: number; scale: number; onOpen: (src: string) => void }) {
   const { t, language, dir } = useI18n();
   const [hot, setHot] = useState<PlanCamera | null>(null);
   const reach = width * 0.13;
@@ -40,8 +40,14 @@ export function PlanCameras({ cameras, width, height, scale, onOpen, preview = t
       )}
       {cameras.map((camera) => {
         const label = translateCaption(camera.label, language);
-        const enter = () => setHot(camera);
-        const leave = () => setHot((current) => (current === camera ? null : current));
+        const enter = () => {
+          setHot(camera);
+          onHover?.(camera);
+        };
+        const leave = () => {
+          setHot((current) => (current === camera ? null : current));
+          onHover?.(null);
+        };
         return (
           <button
             key={camera.src}
@@ -57,6 +63,7 @@ export function PlanCameras({ cameras, width, height, scale, onOpen, preview = t
             onBlur={leave}
             onClick={(event) => {
               event.stopPropagation();
+              leave();
               onOpen(camera.src);
             }}
           >

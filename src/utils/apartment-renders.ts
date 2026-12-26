@@ -6,6 +6,8 @@ export interface ApartmentRender {
   caption: string;
   /** True for the whole-apartment rendering (caption is just "דירה 12"). */
   whole: boolean;
+  /** True for a rendering of the type or room count, not of this apartment itself. */
+  shared?: boolean;
 }
 
 const categories = ["exterior", "interior", "lobby", "surroundings"] as const;
@@ -84,7 +86,7 @@ export function apartmentRenders(project: Project | undefined, apartment: Apartm
     const matches = type
       ? renderType === type
       : renderType === null && rooms !== null && texts.some((text) => roomsOf(text) === rooms);
-    if (matches) shared.push({ src, caption: captionOf(src), whole: false });
+    if (matches) shared.push({ src, caption: captionOf(src), whole: false, shared: true });
   }
 
   return [...[...own.values()].sort((a, b) => Number(b.whole) - Number(a.whole)), ...shared];

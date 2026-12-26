@@ -27,6 +27,8 @@ export interface MediaItem {
   thumbLabel?: string;
   /** On a plan: camera points, each opening another item of this viewer. */
   cameras?: PlanCamera[];
+  /** A rendering shared by several apartments. */
+  shared?: boolean;
 }
 
 interface MediaViewerProps {

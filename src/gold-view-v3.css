@@ -437,21 +437,27 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 .gv-apt__whole img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .gv-apt__rooms { display: flex; flex-direction: column; gap: 4px; }
 .gv-apt__big { position: relative; flex: 1; min-width: 0; min-height: 0; }
-.gv-apt__big > button:first-child { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.gv-apt__big > button:first-child { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: zoom-in; container-type: size; }
+.gv-apt__big figure { position: relative; margin: 0; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio); }
 .gv-apt__big img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.gv-apt__big span { position: absolute; bottom: 6px; inset-inline-start: 6px; padding: 2px 8px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; }
+.gv-apt__big span, .gv-apt__peek span { position: absolute; bottom: 8px; inset-inline-start: 8px; padding: 4px 12px; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 15px; font-weight: 600; }
+.gv-apt__peek { position: absolute; top: 50%; translate: 0 -50%; z-index: 5; width: 64%; max-height: 94%; aspect-ratio: 16 / 10; pointer-events: none; background: #18181b; border: 2px solid #c9a24d; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
+.gv-apt__peek img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gv-apt__peek--left { left: 8px; }
+.gv-apt__peek--right { right: 8px; }
+.gv-apt .plan-cam::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; }
 .gv-apt__arrow { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 34px; height: 44px; padding: 0; border: 0; background: rgba(0, 0, 0, 0.45); color: #fff; cursor: pointer; }
 .gv-apt__arrow--prev { inset-inline-start: 4px; }
 .gv-apt__arrow--next { inset-inline-end: 4px; }
-.gv-apt__rooms ul { flex: none; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; overflow: auto; }
+.gv-apt__rooms ul { flex: none; display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; overflow: auto; }
 .gv-apt__rooms li { flex: none; }
-.gv-apt__rooms li button { display: block; width: 84px; height: 54px; padding: 0; border: 2px solid transparent; background: none; cursor: pointer; }
+.gv-apt__rooms li button { position: relative; display: block; width: 132px; height: 86px; padding: 0; border: 2px solid transparent; background: none; cursor: pointer; }
 .gv-apt__rooms li button[aria-current="true"] { border-color: #c9a24d; }
-.gv-apt__rooms li img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gv-apt__rooms li img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (min-width: 1000px) {
   .gv-apt__head { min-height: 26px; flex-wrap: nowrap; padding-inline: 4px; }
   .gv-apt__rooms { flex-direction: row; }
-  .gv-apt__rooms ul { flex-direction: column; }
-  .gv-apt__rooms li { flex: 1; min-height: 0; max-height: 90px; }
-  .gv-apt__rooms li button { width: 112px; height: 100%; }
+  .gv-apt__rooms ul { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: minmax(90px, 1fr); width: clamp(260px, 24vw, 380px); max-height: 100%; }
+  .gv-apt__rooms li, .gv-apt__rooms li button { width: 100%; height: 100%; min-height: 0; }
 }
+.gv-apt__big span, .gv-apt__peek span { inset-inline-start: auto; left: 50%; translate: -50% 0; white-space: nowrap; }

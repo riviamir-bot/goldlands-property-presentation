@@ -5,6 +5,7 @@ import { useApartmentItems } from "../components/ApartmentMedia";
 import { MediaViewer, type MediaItem } from "../components/MediaViewer";
 import { PdfPlanImage } from "../components/PdfPlanImage";
 import { PlanCameras } from "../components/PlanCameras";
+import type { PlanCamera } from "../utils/planCameras";
 import { ZoomableImage } from "../components/ZoomableImage";
 import { useFullscreen } from "../hooks/useFullscreen";
 import { translateCaption } from "../i18n/content-terms";
@@ -46,17 +47,23 @@ function ApartmentBoard({ apartment, project }: { apartment: Apartment; project?
   const [openSrc, setOpenSrc] = useState<string | null>(null);
   const [chosenTab, setChosenTab] = useState<Tab | null>(null);
   const [roomIndex, setRoomIndex] = useState(0);
+  const [hover, setHover] = useState<PlanCamera | null>(null);
+  /** Width / height of the large rendering, so its name can sit on the picture itself. */
+  const [ratio, setRatio] = useState(1.6);
   const plan = items.find((item) => item.cameras);
   const renders = items.filter((item) => item !== plan);
   const whole = renders.find((item) => item.comparePlan) ?? renders.find((item) => !item.caption.includes("·") && item.caption.startsWith("דירה"));
-  const rooms = renders.filter((item) => item !== whole).sort((a, b) => roomRank(a.caption) - roomRank(b.caption));
+  const others = renders.filter((item) => item !== whole);
+  // With renderings of its own, the apartment does not repeat the general ones of its type.
+  const own = others.filter((item) => !item.shared);
+  const rooms = (own.length ? own : others).sort((a, b) => roomRank(a.caption) - roomRank(b.caption));
   const ordered = [plan, whole, ...rooms].filter((item): item is MediaItem => Boolean(item));
   const name = (item: MediaItem) => {
     const caption = translateCaption(item.caption, language);
     return caption.split("·").slice(1).join("·").trim() || caption || t("gallery.projectRender");
   };
   const overlay = plan?.cameras?.length
-    ? (picture: { width: number; height: number; scale: number }) => <PlanCameras cameras={plan.cameras!} {...picture} preview={false} onOpen={setOpenSrc} />
+    ? (picture: { width: number; height: number; scale: number }) => <PlanCameras cameras={plan.cameras!} {...picture} preview={false} onHover={setHover} onOpen={setOpenSrc} />
     : undefined;
 
   const tabs: Array<[Tab, string]> = [
@@ -87,6 +94,12 @@ function ApartmentBoard({ apartment, project }: { apartment: Apartment; project?
             <div className="gv-apt__frame">
               {plan.pdf ? <PdfPlanImage url={plan.src} alt={t("field.plan")} overlay={overlay} /> : <ZoomableImage src={plan.src} alt={t("field.plan")} overlay={overlay} />}
             </div>
+            {hover && (
+              <div className={hover.x > 0.5 ? "gv-apt__peek gv-apt__peek--left" : "gv-apt__peek gv-apt__peek--right"} aria-hidden="true">
+                <img src={hover.src} alt="" />
+                <span>{translateCaption(hover.label, language)}</span>
+              </div>
+            )}
           </div>
         )}
         {tab === "whole" && whole && (
@@ -98,8 +111,10 @@ function ApartmentBoard({ apartment, project }: { apartment: Apartment; project?
           <div className="gv-apt__rooms">
             <div className="gv-apt__big">
               <button type="button" onClick={() => setOpenSrc(room.src)}>
-                <img src={room.src} alt={name(room)} />
-                <span>{name(room)}</span>
+                <figure style={{ ["--ratio" as string]: ratio }}>
+                  <img src={room.src} alt={name(room)} onLoad={(event) => event.currentTarget.naturalHeight && setRatio(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight)} />
+                  <span>{name(room)}</span>
+                </figure>
               </button>
               {rooms.length > 1 && (
                 <>
