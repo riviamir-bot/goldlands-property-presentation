@@ -4,7 +4,6 @@ import { useApartmentItems } from "../components/ApartmentMedia";
 import { MediaViewer, type MediaItem } from "../components/MediaViewer";
 import { PdfPlanImage } from "../components/PdfPlanImage";
 import { PlanCameras } from "../components/PlanCameras";
-import type { PlanCamera } from "../utils/planCameras";
 import { ZoomableImage } from "../components/ZoomableImage";
 import { useFullscreen } from "../hooks/useFullscreen";
 import { translateCaption } from "../i18n/content-terms";
@@ -94,7 +93,6 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
   /** The viewer was opened with the "compare to the plan" button. */
   const [openCompare, setOpenCompare] = useState(false);
   const [chosenTab, setChosenTab] = useState<Tab | null>(null);
-  const [hover, setHover] = useState<PlanCamera | null>(null);
   /** The rendering beside the plan: the camera last clicked, or the one the mouse is on. */
   const [beside, setBeside] = useState<string | null>(null);
   const plan = items.find((item) => item.cameras);
@@ -111,7 +109,7 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
   };
   const fullName = (item: MediaItem) => translateCaption(item.caption, language) || t("gallery.projectRender");
   const overlay = plan?.cameras?.length
-    ? (picture: { width: number; height: number; scale: number }) => <PlanCameras cameras={plan.cameras!} {...picture} preview={false} onHover={setHover} onOpen={setBeside} />
+    ? (picture: { width: number; height: number; scale: number }) => <PlanCameras cameras={plan.cameras!} {...picture} preview={false} onHover={(camera) => camera && setBeside(camera.src)} onOpen={setBeside} />
     : undefined;
 
   const besidePlan = rooms.length ? rooms : whole ? [whole] : [];
@@ -139,7 +137,7 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
             <div className="gv-apt__frame">
               {plan.pdf ? <PdfPlanImage url={plan.src} alt={t("field.plan")} overlay={overlay} /> : <ZoomableImage src={plan.src} alt={t("field.plan")} overlay={overlay} />}
             </div>
-            {besidePlan.length > 0 && <Pictures items={besidePlan} name={name} onOpen={setOpenSrc} shown={hover?.src ?? beside} onShow={setBeside} />}
+            {besidePlan.length > 0 && <Pictures items={besidePlan} name={name} onOpen={setOpenSrc} shown={beside} onShow={setBeside} />}
           </div>
         )}
         {tab === "whole" && whole && (
