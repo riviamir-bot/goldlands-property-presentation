@@ -466,7 +466,7 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 .gv-apt__price { font-family: inherit; font-size: 21px; font-weight: 600; color: #e0c27a; border-inline-start: 1px solid #5b5546; padding-inline-start: 18px; }
 .gv-apt__tabs { display: flex; justify-content: center; gap: 34px; }
 .gv-apt__tabs button { padding: 0 2px 5px; border: 0; border-bottom: 3px solid transparent; background: none; color: #b9b29f; font: inherit; font-size: 17px; cursor: pointer; }
-.gv-apt__tabs button[aria-pressed="true"] { border-bottom-color: #c9a24d; color: #e0c27a; font-weight: 600; }
+.gv-apt__tabs button[aria-pressed="true"] { border-bottom-color: #c9a24d; color: #e0c27a; text-shadow: 0 0 0.6px currentColor; }
 .gv-apt__actions { display: flex; justify-content: center; gap: 8px; }
 .gv-apt__actions button { display: inline-flex; align-items: center; padding: 5px 12px; border: 1px solid #5b5546; background: none; color: #f4ebd3; font: inherit; cursor: pointer; }
 .gv-apt__actions button[aria-pressed="true"] { border-color: #c9a24d; color: #e0c27a; }
@@ -487,7 +487,9 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 @media (min-width: 1000px) {
   .gv--v3 { --meeting-h: 58px; }
   /* wide screens: thumbnails in a column of their own, the actions above them */
-  .gv-aptpage:has(.gv-apt__stage > .gv-apt__rooms) { --side: clamp(260px, 24vw, 420px); }
+  /* the header stays in one place on every tab: the side column is always reserved */
+  .gv-aptpage { --side: clamp(260px, 24vw, 420px); }
+  .gv-apt__stage > div:not([class]) { inset-inline-end: var(--side); }
   .gv-apt__actions { position: absolute; top: 24px; left: 8px; width: clamp(260px, 24vw, 420px); }
   [dir="rtl"].gv-aptpage .gv-apt__actions { left: 8px; right: auto; }
   [dir="ltr"].gv-aptpage .gv-apt__actions { right: 8px; left: auto; }
