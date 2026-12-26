@@ -12,7 +12,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import type { Apartment, Project } from "../types";
 import { formatNumber, formatPrice } from "../utils/format";
-import { projectOnlyRenders } from "../utils/apartment-renders";
+import { apartmentRenders, projectOnlyRenders } from "../utils/apartment-renders";
 import { apartmentTitle } from "../utils/apartmentTitle";
 
 interface PlanScreenProps {
@@ -97,7 +97,7 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
   const [beside, setBeside] = useState<string | null>(null);
   const plan = items.find((item) => item.cameras);
   const renders = items.filter((item) => item !== plan);
-  const whole = renders.find((item) => item.comparePlan) ?? renders.find((item) => !item.caption.includes("·") && item.caption.startsWith("דירה"));
+  const whole = renders.find((item) => item.whole);
   const others = renders.filter((item) => item !== whole);
   // With renderings of its own, the apartment does not repeat the general ones of its type.
   const own = others.filter((item) => !item.shared);
@@ -155,7 +155,10 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
 
 export function PlanScreen({ apartments, project, initialApartmentId, showPrices, selection, compare, onToggleSelection, onToggleCompare, onShowAll }: PlanScreenProps) {
   const { t, language, dir } = useI18n();
-  const withPlans = useMemo(() => apartments.filter((apartment) => apartment.planUrl), [apartments]);
+  const defaultApartment = useMemo(() => {
+    const withWhole = apartments.filter((apartment) => apartmentRenders(project, apartment).some((render) => render.whole));
+    return withWhole.find((apartment) => apartment.planUrl) ?? withWhole[0] ?? apartments.find((apartment) => apartment.planUrl) ?? apartments[0];
+  }, [apartments, project]);
   const [activeId, setActiveId] = useState(initialApartmentId);
 
   useEffect(() => setActiveId(initialApartmentId), [initialApartmentId]);
@@ -172,8 +175,7 @@ export function PlanScreen({ apartments, project, initialApartmentId, showPrices
   const { isFullscreen, toggle } = useFullscreen();
   const general = useMemo<MediaItem[]>(() => projectOnlyRenders(project, apartments).map(({ src, caption }) => ({ src, caption })), [project, apartments]);
 
-  // The chosen apartment always opens, with or without a plan; only with no choice do we fall back to the first plan.
-  const active = apartments.find((apartment) => apartment.id === activeId) ?? withPlans[0] ?? apartments[0];
+  const active = apartments.find((apartment) => apartment.id === activeId) ?? defaultApartment;
   if (!active) {
     // no apartments to page through: the project's renderings are still shown
     if (general.length) return <MediaViewer items={general} altPrefix={project?.name ?? ""} />;

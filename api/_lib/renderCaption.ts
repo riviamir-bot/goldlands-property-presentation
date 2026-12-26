@@ -44,14 +44,22 @@ function projectStreet(projectName: string) {
   return street.replace(/\d+/g, " ").replace(/\s+/g, " ").trim();
 }
 
+export function isWholeApartmentRender(filename: string) {
+  return /הדמי(?:ית|ה)\s+ה?דירה\s+ה?שלמה/.test(filename.replace(/[_–—-]+/g, " "));
+}
+
 /** `knownApartments`: the project's apartment numbers; when given, a number not among them is dropped (usually a typo). */
-export function renderCaption(filename: string, projectName: string, knownApartments?: ReadonlySet<string>): string {
+export function renderCaption(
+  filename: string,
+  projectName: string,
+  knownApartments?: ReadonlySet<string>,
+  wholeApartment = isWholeApartmentRender(filename),
+): string {
   // Preserve a combined inventory number before punctuation normalisation.
   // A numbered view such as "דירה 26-01" is not a combined apartment.
   const combined = filename.match(/דירה\s*(\d+)\s*[-–—+]\s*(\d+)(?!\d)/);
   const combinedNumber = combined ? `${combined[1]}-${combined[2]}` : null;
   const combinedApartment = combinedNumber && knownApartments?.has(combinedNumber) ? combinedNumber : null;
-  const wholeApartment = /הדמי(?:ית|ה)\s+דירה\s+שלמה/.test(filename);
   let text = filename
     .replace(/\.[a-z0-9]{2,5}$/i, "")
     .replace(/\bcopy\b/gi, " ")
