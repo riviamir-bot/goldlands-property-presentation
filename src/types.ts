@@ -186,6 +186,8 @@ export interface Project {
   gallery: Record<GalleryCategory, string[]>;
   /** Short caption per gallery image url ("דירה 26 · מטבח"); "" or missing when the file name says nothing. */
   galleryCaptions?: Record<string, string>;
+  /** Gallery images identified as whole-apartment renderings. */
+  wholeRenders?: string[];
   /** Manual groups set in the dashboard, building first. Renderings outside them keep the automatic grouping. */
   renderGroups?: ProjectRenderGroup[];
   materialFileCounts?: Partial<Record<string, number>>;

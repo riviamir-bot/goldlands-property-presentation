@@ -30,6 +30,7 @@ export function useApartmentItems(apartment: Apartment, project: Project | undef
       src: render.src,
       caption: render.caption,
       shared: render.shared,
+      whole: render.whole,
       comparePlan: hasPlan && render.whole ? apartment : null,
     }));
     return renderFirst && renderItems.length > 0 ? [...renderItems, ...plan] : [...plan, ...renderItems];

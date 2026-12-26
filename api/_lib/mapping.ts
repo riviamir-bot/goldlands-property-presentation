@@ -1,4 +1,4 @@
-import { renderCaption } from "./renderCaption.js";
+import { isWholeApartmentRender, renderCaption } from "./renderCaption.js";
 import type { Apartment, ApartmentStatus, ApartmentType, Project, ProjectFile, ProjectFileAssociation, ProjectRenderGroup } from "../../src/types";
 import type {
   MarketingRenderGroupRow,
@@ -224,11 +224,17 @@ export function mapProject(
   const galleryCaptions: Record<string, string> = {};
   const apartmentNumbers = new Set(apartments.map((item) => String(item.apartment_number ?? "").trim()).filter(Boolean));
   const imageUrls: string[] = [];
+  const wholeRenders: string[] = [];
+  const wholeGroupIds = new Set(renderGroups
+    .filter((group) => /^הדמיות\s+דיר(?:ה|ות)\s+שלמ(?:ה|ות)(?:\s+3d)?$/i.test(group.name.trim()))
+    .map((group) => group.id));
   for (const render of sortRenders(renders)) {
     const url = urlFor(render.storage_bucket, render.storage_path);
     if (!url) continue;
+    const whole = isWholeApartmentRender(render.filename) || (render.group_id != null && wholeGroupIds.has(render.group_id));
     imageUrls.push(url);
-    galleryCaptions[url] = renderCaption(render.filename, name, apartmentNumbers.size ? apartmentNumbers : undefined);
+    if (whole) wholeRenders.push(url);
+    galleryCaptions[url] = renderCaption(render.filename, name, apartmentNumbers.size ? apartmentNumbers : undefined, whole);
   }
   // Hero: a render marked featured, else one that shows the building, else an exterior, else the first.
   const featured = renders.some((render) => render.is_featured);
@@ -277,6 +283,7 @@ export function mapProject(
     },
     gallery: { exterior: imageUrls, interior: [], lobby: [], surroundings: [] },
     galleryCaptions,
+    wholeRenders,
     renderGroups: mapRenderGroups(renders, renderGroups, urlFor),
     projectFiles: mapDocuments(documents, urlFor),
     technicalSpecNotes: [],

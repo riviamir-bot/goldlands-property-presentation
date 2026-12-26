@@ -117,6 +117,7 @@ export function applyVisibility(project: Project, hidden: ReadonlySet<Visibility
     // The hero image stays: it is the backdrop of every screen.
     next.gallery = { exterior: [], interior: [], lobby: [], surroundings: [] };
     next.galleryCaptions = {};
+    next.wholeRenders = [];
     next.renderGroups = [];
   }
   if (hidden.has("model_3d")) next.model3dUrl = "";
