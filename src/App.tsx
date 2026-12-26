@@ -58,6 +58,7 @@ export default function App() {
   );
   const openApartments = useMemo(() => listedApartments.filter((apartment) => apartment.status !== "sold" && apartment.status !== "unavailable"), [listedApartments]);
   const hasPlans = listedApartments.some((apartment) => apartment.planAttached && apartment.planUrl);
+  const hasRenders = Object.values(selectedProject?.gallery ?? {}).some((images) => images.length > 0);
   const hasPdfPlans = listedApartments.some((apartment) => planKind(apartment) === "pdf");
   useEffect(() => {
     if (hasPdfPlans) warmPdfEngine(); // load the PDF engine in the background so the first plan opens sooner
@@ -65,10 +66,11 @@ export default function App() {
   const tiles: GlassTile[] = useMemo(() => {
     if (!selectedProject) return [];
     const extra: GlassTile[] = [
-      ...(hasPlans ? [{ id: "plans", icon: FileText, title: t("section.plans"), hint: t("gv.tile.plans") }] : []),
+      ...(hasPlans || hasRenders ? [{ id: "plans", icon: FileText, title: t("section.plans"), hint: t("gv.tile.plans") }] : []),
     ];
-    return projectTiles(selectedProject, t, language, { count: openApartments.length, available: openApartments.filter((a) => a.status === "available").length }, extra);
-  }, [hasPlans, language, openApartments, selectedProject, t]);
+    const all = projectTiles(selectedProject, t, language, { count: openApartments.length, available: openApartments.filter((a) => a.status === "available").length }, extra);
+    return all.filter((tile) => tile.id !== "gallery"); // the renderings live on the plans page
+  }, [hasPlans, hasRenders, language, openApartments, selectedProject, t]);
 
   // A project can leave the user's scope, or a section can lose its content, while the app is open.
   useEffect(() => {
@@ -224,7 +226,7 @@ export default function App() {
         {current && !showBuilding && <GlassBackdrop image={selectedProject.heroImage} dim />}
         {notice}
         <ProjectRail tiles={tiles} current={current} onSelect={(id) => go(selectedProjectId, id)} onBrand={() => go("", "")} />
-        {current && !showBuilding && <LightLogo project={selectedProject} className="gv3-fixed-logo" />}
+        {current && current !== "plans" && !showBuilding && <LightLogo project={selectedProject} className="gv3-fixed-logo" />}
         <div className="gv3-stage" key={`${selectedProjectId}:${current}:${showBuilding ? "b" : "t"}`}>
           {!current ? (
             <ProjectHero project={selectedProject} image={heroImage} stats={heroStats} onEnter={firstSection ? () => go(selectedProjectId, firstSection.id) : undefined} />
@@ -239,8 +241,10 @@ export default function App() {
             />
           ) : (
             <main className={`gv-section-view gv-section-view--${current}`}>
-              <SectionBar title={title} project={selectedProject}>
-              </SectionBar>
+              {current !== "plans" && (
+                <SectionBar title={title} project={selectedProject}>
+                </SectionBar>
+              )}
               <div className="gv-section-body">
                 {current === "apartments" && <ApartmentsScreen apartments={listedApartments} {...tableProps} focusFloor={focusFloor} onFocusFloorDone={() => setFocusFloor(null)} />}
                 {current === "plans" && (

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
 import { useApartmentItems } from "../components/ApartmentMedia";
 import { MediaViewer, type MediaItem } from "../components/MediaViewer";
 import { PdfPlanImage } from "../components/PdfPlanImage";
@@ -13,6 +12,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
 import type { Apartment, Project } from "../types";
 import { formatNumber, formatPrice } from "../utils/format";
+import { projectOnlyRenders } from "../utils/apartment-renders";
 import { apartmentTitle } from "../utils/apartmentTitle";
 
 interface PlanScreenProps {
@@ -31,7 +31,7 @@ interface PlanScreenProps {
 
 const MAX_COMPARE = 3;
 
-type Tab = "plan" | "whole" | "rooms";
+type Tab = "plan" | "whole" | "rooms" | "general";
 
 /** Living spaces first, bathrooms last. */
 const ROOM_ORDER = [/סלון/, /מרפסת|גינה/, /אוכל/, /מטבח/, /הורים/, /שינה|ילדים|ממ/, /רחצה|רחצה/, /שירותים/];
@@ -40,16 +40,57 @@ const roomRank = (caption: string) => {
   return rank < 0 ? ROOM_ORDER.length : rank;
 };
 
+/** One rendering large, with the others as thumbnails beside it. */
+function Pictures({ items, name, onOpen }: { items: MediaItem[]; name: (item: MediaItem) => string; onOpen: (src: string) => void }) {
+  const { t, dir } = useI18n();
+  const [index, setIndex] = useState(0);
+  /** Width / height of the large rendering, so its name can sit on the picture itself. */
+  const [ratio, setRatio] = useState(1.6);
+  const picture = items[Math.min(index, items.length - 1)];
+  if (!picture) return null;
+  const step = (delta: number) => setIndex((value) => (value + delta + items.length) % items.length);
+  const Back = dir === "rtl" ? ChevronRight : ChevronLeft;
+  const Forward = dir === "rtl" ? ChevronLeft : ChevronRight;
+  return (
+    <div className="gv-apt__rooms">
+      <div className="gv-apt__big">
+        <button type="button" onClick={() => onOpen(picture.src)}>
+          <figure style={{ ["--ratio" as string]: ratio }}>
+            <img src={picture.src} alt={name(picture)} onLoad={(event) => event.currentTarget.naturalHeight && setRatio(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight)} />
+            <span>{name(picture)}</span>
+          </figure>
+        </button>
+        {items.length > 1 && (
+          <>
+            <button type="button" className="gv-apt__arrow gv-apt__arrow--prev" onClick={() => step(-1)} aria-label={t("gallery.prev")}>
+              <Back size={22} />
+            </button>
+            <button type="button" className="gv-apt__arrow gv-apt__arrow--next" onClick={() => step(1)} aria-label={t("gallery.next")}>
+              <Forward size={22} />
+            </button>
+          </>
+        )}
+      </div>
+      <ul>
+        {items.map((item) => (
+          <li key={item.src}>
+            <button type="button" aria-current={item === picture} title={name(item)} aria-label={name(item)} onClick={() => setIndex(items.indexOf(item))}>
+              <img src={item.src} alt="" loading="lazy" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** One apartment: the plan with cameras, the whole-apartment rendering or the room renderings, one at a time. */
-function ApartmentBoard({ apartment, project }: { apartment: Apartment; project?: Project }) {
-  const { t, language, dir } = useI18n();
+function ApartmentBoard({ apartment, project, general }: { apartment: Apartment; project?: Project; general: MediaItem[] }) {
+  const { t, language } = useI18n();
   const items = useApartmentItems(apartment, project);
   const [openSrc, setOpenSrc] = useState<string | null>(null);
   const [chosenTab, setChosenTab] = useState<Tab | null>(null);
-  const [roomIndex, setRoomIndex] = useState(0);
   const [hover, setHover] = useState<PlanCamera | null>(null);
-  /** Width / height of the large rendering, so its name can sit on the picture itself. */
-  const [ratio, setRatio] = useState(1.6);
   const plan = items.find((item) => item.cameras);
   const renders = items.filter((item) => item !== plan);
   const whole = renders.find((item) => item.comparePlan) ?? renders.find((item) => !item.caption.includes("·") && item.caption.startsWith("דירה"));
@@ -62,6 +103,7 @@ function ApartmentBoard({ apartment, project }: { apartment: Apartment; project?
     const caption = translateCaption(item.caption, language);
     return caption.split("·").slice(1).join("·").trim() || caption || t("gallery.projectRender");
   };
+  const fullName = (item: MediaItem) => translateCaption(item.caption, language) || t("gallery.projectRender");
   const overlay = plan?.cameras?.length
     ? (picture: { width: number; height: number; scale: number }) => <PlanCameras cameras={plan.cameras!} {...picture} preview={false} onHover={setHover} onOpen={setOpenSrc} />
     : undefined;
@@ -70,13 +112,9 @@ function ApartmentBoard({ apartment, project }: { apartment: Apartment; project?
     ...(rooms.length ? [["rooms", t("apt.tab.rooms")] as [Tab, string]] : []),
     ...(plan ? [["plan", t("field.plan")] as [Tab, string]] : []),
     ...(whole ? [["whole", t("apt.tab.whole")] as [Tab, string]] : []),
+    ...(general.length ? [["general", t("apt.tab.general")] as [Tab, string]] : []),
   ];
   const tab = tabs.find(([id]) => id === chosenTab)?.[0] ?? tabs[0]?.[0];
-
-  const room = rooms[Math.min(roomIndex, rooms.length - 1)];
-  const step = (delta: number) => setRoomIndex((value) => (value + delta + rooms.length) % rooms.length);
-  const Back = dir === "rtl" ? ChevronRight : ChevronLeft;
-  const Forward = dir === "rtl" ? ChevronLeft : ChevronRight;
 
   return (
     <>
@@ -107,39 +145,10 @@ function ApartmentBoard({ apartment, project }: { apartment: Apartment; project?
             <img src={whole.src} alt={name(whole)} />
           </button>
         )}
-        {tab === "rooms" && room && (
-          <div className="gv-apt__rooms">
-            <div className="gv-apt__big">
-              <button type="button" onClick={() => setOpenSrc(room.src)}>
-                <figure style={{ ["--ratio" as string]: ratio }}>
-                  <img src={room.src} alt={name(room)} onLoad={(event) => event.currentTarget.naturalHeight && setRatio(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight)} />
-                  <span>{name(room)}</span>
-                </figure>
-              </button>
-              {rooms.length > 1 && (
-                <>
-                  <button type="button" className="gv-apt__arrow gv-apt__arrow--prev" onClick={() => step(-1)} aria-label={t("gallery.prev")}>
-                    <Back size={22} />
-                  </button>
-                  <button type="button" className="gv-apt__arrow gv-apt__arrow--next" onClick={() => step(1)} aria-label={t("gallery.next")}>
-                    <Forward size={22} />
-                  </button>
-                </>
-              )}
-            </div>
-            <ul>
-              {rooms.map((item) => (
-                <li key={item.src}>
-                  <button type="button" aria-current={item === room} title={name(item)} aria-label={name(item)} onClick={() => setRoomIndex(rooms.indexOf(item))}>
-                    <img src={item.src} alt="" loading="lazy" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {tab === "rooms" && <Pictures items={rooms} name={name} onOpen={setOpenSrc} />}
+        {tab === "general" && <Pictures items={general} name={fullName} onOpen={setOpenSrc} />}
       </div>
-      {openSrc && <MediaViewer items={ordered} initialSrc={openSrc} altPrefix={t("apartment.title", { n: apartment.number })} onClose={() => setOpenSrc(null)} />}
+      {openSrc && <MediaViewer items={tab === "general" ? general : ordered} initialSrc={openSrc} altPrefix={t("apartment.title", { n: apartment.number })} onClose={() => setOpenSrc(null)} />}
     </>
   );
 }
@@ -150,15 +159,14 @@ export function PlanScreen({ apartments, project, initialApartmentId, showPrices
   const [activeId, setActiveId] = useState(initialApartmentId);
 
   useEffect(() => setActiveId(initialApartmentId), [initialApartmentId]);
-  const { isFullscreen, toggle, exit } = useFullscreen();
-  useEffect(() => {
-    document.body.classList.add("has-fullscreen-layer");
-    return () => document.body.classList.remove("has-fullscreen-layer");
-  }, [isFullscreen]);
+  const { isFullscreen, toggle } = useFullscreen();
+  const general = useMemo<MediaItem[]>(() => projectOnlyRenders(project, apartments).map(({ src, caption }) => ({ src, caption })), [project, apartments]);
 
   // The chosen apartment always opens, with or without a plan; only with no choice do we fall back to the first plan.
   const active = apartments.find((apartment) => apartment.id === activeId) ?? withPlans[0] ?? apartments[0];
   if (!active) {
+    // no apartments to page through: the project's renderings are still shown
+    if (general.length) return <MediaViewer items={general} altPrefix={project?.name ?? ""} />;
     return (
       <div className="empty-state compact-empty-state">
         <h2>{t("plans.none")}</h2>
@@ -177,8 +185,8 @@ export function PlanScreen({ apartments, project, initialApartmentId, showPrices
   const Back = dir === "rtl" ? ChevronRight : ChevronLeft;
   const Forward = dir === "rtl" ? ChevronLeft : ChevronRight;
 
-  return createPortal(
-    <section className="gv gv-apt" dir={dir}>
+  return (
+    <section className="gv-aptpage" dir={dir}>
       <header className="gv-apt__head">
         <div className="gv-apt__title">
           <h2>{apartmentTitle(t, active)}</h2>
@@ -218,13 +226,9 @@ export function PlanScreen({ apartments, project, initialApartmentId, showPrices
         <button type="button" onClick={toggle} aria-label={isFullscreen ? t("gallery.exitFullscreen") : t("gallery.fullscreen")}>
           {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
         </button>
-        <button type="button" onClick={() => { exit(); onShowAll(); }} aria-label={t("common.close")}>
-          <X size={18} />
-        </button>
       </nav>
       </header>
-      <ApartmentBoard key={active.id} apartment={active} project={project} />
-    </section>,
-    document.body,
+      <ApartmentBoard key={active.id} apartment={active} project={project} general={general} />
+    </section>
   );
 }

@@ -91,3 +91,22 @@ export function apartmentRenders(project: Project | undefined, apartment: Apartm
 
   return [...[...own.values()].sort((a, b) => Number(b.whole) - Number(a.whole)), ...shared];
 }
+
+/** What an apartment's page shows: with renderings of its own, the general ones of its type are left out. */
+export function displayedRenders(project: Project | undefined, apartment: ApartmentKey): ApartmentRender[] {
+  const renders = apartmentRenders(project, apartment);
+  const own = renders.filter((render) => !render.shared);
+  return own.some((render) => !render.whole) ? own : renders;
+}
+
+/** The project's renderings that no apartment page shows (the building, the lobby, general ones), building first. */
+export function projectOnlyRenders(project: Project | undefined, apartments: ApartmentKey[]): ApartmentRender[] {
+  if (!project) return [];
+  const shown = new Set(apartments.flatMap((apartment) => displayedRenders(project, apartment).map((render) => render.src)));
+  const building = new Set((project.renderGroups ?? []).filter((group) => group.isBuilding).flatMap((group) => group.images));
+  const rank = (render: ApartmentRender) => (building.has(render.src) || /בניין|חוץ/.test(render.caption) ? 0 : 1);
+  return [...new Set(categories.flatMap((category) => project.gallery[category] ?? []))]
+    .filter((src) => !shown.has(src))
+    .map((src) => ({ src, caption: project.galleryCaptions?.[src]?.trim() ?? "", whole: false }))
+    .sort((a, b) => rank(a) - rank(b));
+}
