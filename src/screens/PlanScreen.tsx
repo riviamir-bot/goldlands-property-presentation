@@ -41,14 +41,15 @@ const roomRank = (caption: string) => {
 };
 
 /** One rendering large, with the others as thumbnails beside it. */
-function Pictures({ items, name, onOpen }: { items: MediaItem[]; name: (item: MediaItem) => string; onOpen: (src: string) => void }) {
+function Pictures({ items, name, onOpen, shown, onShow }: { items: MediaItem[]; name: (item: MediaItem) => string; onOpen: (src: string) => void; shown?: string | null; onShow?: (src: string) => void }) {
   const { t, dir } = useI18n();
-  const [index, setIndex] = useState(0);
+  const [chosen, setChosen] = useState<string | null>(null);
   /** Width / height of the large rendering, so its name can sit on the picture itself. */
   const [ratio, setRatio] = useState(1.6);
-  const picture = items[Math.min(index, items.length - 1)];
+  const picture = items.find((item) => item.src === (shown ?? chosen)) ?? items[0];
   if (!picture) return null;
-  const step = (delta: number) => setIndex((value) => (value + delta + items.length) % items.length);
+  const show = (src: string) => (onShow ?? setChosen)(src);
+  const step = (delta: number) => show(items[(items.indexOf(picture) + delta + items.length) % items.length].src);
   const Back = dir === "rtl" ? ChevronRight : ChevronLeft;
   const Forward = dir === "rtl" ? ChevronLeft : ChevronRight;
   return (
@@ -74,7 +75,7 @@ function Pictures({ items, name, onOpen }: { items: MediaItem[]; name: (item: Me
       <ul>
         {items.map((item) => (
           <li key={item.src}>
-            <button type="button" aria-current={item === picture} title={name(item)} aria-label={name(item)} onClick={() => setIndex(items.indexOf(item))}>
+            <button type="button" aria-current={item === picture} title={name(item)} aria-label={name(item)} onClick={() => show(item.src)}>
               <img src={item.src} alt="" loading="lazy" />
             </button>
           </li>
@@ -91,6 +92,8 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
   const [openSrc, setOpenSrc] = useState<string | null>(null);
   const [chosenTab, setChosenTab] = useState<Tab | null>(null);
   const [hover, setHover] = useState<PlanCamera | null>(null);
+  /** The rendering beside the plan: the camera last clicked, or the one the mouse is on. */
+  const [beside, setBeside] = useState<string | null>(null);
   const plan = items.find((item) => item.cameras);
   const renders = items.filter((item) => item !== plan);
   const whole = renders.find((item) => item.comparePlan) ?? renders.find((item) => !item.caption.includes("·") && item.caption.startsWith("דירה"));
@@ -105,9 +108,10 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
   };
   const fullName = (item: MediaItem) => translateCaption(item.caption, language) || t("gallery.projectRender");
   const overlay = plan?.cameras?.length
-    ? (picture: { width: number; height: number; scale: number }) => <PlanCameras cameras={plan.cameras!} {...picture} preview={false} onHover={setHover} onOpen={setOpenSrc} />
+    ? (picture: { width: number; height: number; scale: number }) => <PlanCameras cameras={plan.cameras!} {...picture} preview={false} onHover={setHover} onOpen={setBeside} />
     : undefined;
 
+  const besidePlan = rooms.length ? rooms : whole ? [whole] : [];
   const tabs: Array<[Tab, string]> = [
     ...(rooms.length ? [["rooms", t("apt.tab.rooms")] as [Tab, string]] : []),
     ...(plan ? [["plan", t("field.plan")] as [Tab, string]] : []),
@@ -132,12 +136,7 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
             <div className="gv-apt__frame">
               {plan.pdf ? <PdfPlanImage url={plan.src} alt={t("field.plan")} overlay={overlay} /> : <ZoomableImage src={plan.src} alt={t("field.plan")} overlay={overlay} />}
             </div>
-            {hover && (
-              <div className={hover.x > 0.5 ? "gv-apt__peek gv-apt__peek--left" : "gv-apt__peek gv-apt__peek--right"} aria-hidden="true">
-                <img src={hover.src} alt="" />
-                <span>{translateCaption(hover.label, language)}</span>
-              </div>
-            )}
+            {besidePlan.length > 0 && <Pictures items={besidePlan} name={name} onOpen={setOpenSrc} shown={hover?.src ?? beside} onShow={setBeside} />}
           </div>
         )}
         {tab === "whole" && whole && (
@@ -179,12 +178,6 @@ export function PlanScreen({ apartments, project, initialApartmentId, showPrices
   const isCompared = compare?.includes(active.id) ?? false;
   const compareFull = !isCompared && (compare?.length ?? 0) >= MAX_COMPARE;
 
-  const at = apartments.findIndex((apartment) => apartment.id === active.id);
-  const previous = apartments[at - 1];
-  const next = apartments[at + 1];
-  const Back = dir === "rtl" ? ChevronRight : ChevronLeft;
-  const Forward = dir === "rtl" ? ChevronLeft : ChevronRight;
-
   return (
     <section className="gv-aptpage" dir={dir}>
       <header className="gv-apt__head">
@@ -213,21 +206,21 @@ export function PlanScreen({ apartments, project, initialApartmentId, showPrices
             </div>
           )}
         </div>
-      <nav className="gv-apt__nav" aria-label={t("plans.pick")}>
-        <button type="button" disabled={!previous} onClick={() => previous && setActiveId(previous.id)}>
-          <Back size={18} aria-hidden="true" />
-          {previous && t("apartment.title", { n: previous.number })}
-        </button>
+      <nav className="gv-apt__nav">
         <button type="button" className="gv-apt__all" onClick={onShowAll}>{t("plans.all")}</button>
-        <button type="button" disabled={!next} onClick={() => next && setActiveId(next.id)}>
-          {next && t("apartment.title", { n: next.number })}
-          <Forward size={18} aria-hidden="true" />
-        </button>
         <button type="button" onClick={toggle} aria-label={isFullscreen ? t("gallery.exitFullscreen") : t("gallery.fullscreen")}>
           {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
         </button>
       </nav>
       </header>
+      <div className="gv-apt__picker" role="group" aria-label={t("plans.pick")}>
+        <span>{t("plans.pick")}:</span>
+        {apartments.map((apartment) => (
+          <button key={apartment.id} type="button" aria-pressed={apartment.id === active.id} data-sold={apartment.status === "sold" || apartment.status === "unavailable" || undefined} onClick={() => setActiveId(apartment.id)}>
+            {t("apartment.title", { n: apartment.number })}
+          </button>
+        ))}
+      </div>
       <ApartmentBoard key={active.id} apartment={active} project={project} general={general} />
     </section>
   );
