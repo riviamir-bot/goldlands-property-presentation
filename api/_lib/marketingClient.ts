@@ -60,6 +60,13 @@ export class MarketingConfigurationError extends Error {
 
 let cachedClient: SupabaseClient | null = null;
 
+/**
+ * Signed links kept for this server instance, so a refresh does not sign every file again.
+ * A link is reused only while it still has MIN_REMAINING_MS to live.
+ */
+const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
+const MIN_REMAINING_MS = 3 * 60 * 60 * 1000;
+
 function getClient() {
   if (cachedClient) return cachedClient;
 
@@ -267,9 +274,22 @@ export function createMarketingData(): MarketingData {
     async signUrls(items: StorageObjectRef[], ttlSeconds: number) {
       const signed = new Map<string, string>();
       const pathsByBucket = new Map<string, string[]>();
-      const resized = items.filter((item) => item.resizeWidth);
+      const resized: StorageObjectRef[] = [];
+      const now = Date.now();
+      const expiresAt = now + ttlSeconds * 1000;
+      const cacheKey = (bucket: string, path: string, width?: number) => `${bucket}/${path}@${width ?? "original"}`;
+      const keep = (bucket: string, path: string, url: string, width?: number) =>
+        signedUrlCache.set(cacheKey(bucket, path, width), { url, expiresAt });
       for (const item of items) {
-        if (item.resizeWidth) continue;
+        const cached = signedUrlCache.get(cacheKey(item.bucket, item.path, item.resizeWidth));
+        if (cached && cached.expiresAt - now >= MIN_REMAINING_MS) {
+          signed.set(`${item.bucket}/${item.path}`, cached.url);
+          continue;
+        }
+        if (item.resizeWidth) {
+          resized.push(item);
+          continue;
+        }
         const paths = pathsByBucket.get(item.bucket);
         if (paths) paths.push(item.path);
         else pathsByBucket.set(item.bucket, [item.path]);
@@ -280,7 +300,10 @@ export function createMarketingData(): MarketingData {
           const { data, error } = await client.storage.from(bucket).createSignedUrls(paths, ttlSeconds);
           if (error) throw new Error(error.message);
           for (const entry of data ?? []) {
-            if (entry.signedUrl && entry.path) signed.set(`${bucket}/${entry.path}`, entry.signedUrl);
+            if (entry.signedUrl && entry.path) {
+              signed.set(`${bucket}/${entry.path}`, entry.signedUrl);
+              keep(bucket, entry.path, entry.signedUrl);
+            }
           }
         }),
         // Resized images need one signature each; if resizing is unavailable, fall back to the original file.
@@ -291,6 +314,7 @@ export function createMarketingData(): MarketingData {
           });
           if (data?.signedUrl) {
             signed.set(`${item.bucket}/${item.path}`, data.signedUrl);
+            keep(item.bucket, item.path, data.signedUrl, item.resizeWidth);
             return;
           }
           const original = await bucket.createSignedUrl(item.path, ttlSeconds);

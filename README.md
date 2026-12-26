@@ -55,3 +55,7 @@ The marketing system's chat bubble (`src/components/GoldViewChat.tsx`) appears o
 - A project without a `gold_view` inbox, or with the chat turned off in the marketing system, shows no chat.
 - There are no client links without prices: `show_prices` stays in the table but is not read, and the share dialog has no prices option.
 - Link scope (`presentation_share_links.scope`): `project` (only the link's project), `all` (every presented project; links sent before the feature), or `selected` (the link's project plus `scope_project_ids`, up to 20). `linkProjectScope` in `api/_lib/clientShare.ts` returns the allowed ids (`null` = all) and is enforced in discovery, the contact form and the chat proxy. The proxy sends the list to the marketing chat (`allowed` query / `allowedProjectIds` body), replacing anything the browser sends. A request with no scope creates a `project` link. A marketer limited to some projects who picks "all" gets a link to all of their own projects. The public contact form's POST without a link token is not restricted (the form is public by design). Deploy order: apply the migration to Production first, then the marketing system, then Gold View.
+
+## Signed file links
+
+The server keeps signed links in memory per instance and reuses each one while at least 3 hours of its 6 remain. A hidden browser tab does not run the 2-minute refresh.
