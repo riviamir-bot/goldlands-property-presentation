@@ -3,11 +3,13 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Columns2, Maximize2, Minimize2 } from "lucide-react";
 import { CompareSlider } from "./CompareSlider";
 import { PdfPlanImage } from "./PdfPlanImage";
+import { PlanCameras, PlanLocator } from "./PlanCameras";
 import { ZoomableImage } from "./ZoomableImage";
 import { useFullscreen } from "../hooks/useFullscreen";
 import { useI18n } from "../i18n/LanguageContext";
 import { translateCaption } from "../i18n/content-terms";
 import type { Apartment } from "../types";
+import type { PlanCamera } from "../utils/planCameras";
 
 export interface MediaItem {
   src: string;
@@ -23,6 +25,8 @@ export interface MediaItem {
   illustrative?: boolean;
   /** Text shown in the thumbnail instead of the image (a PDF plan has no image to show). */
   thumbLabel?: string;
+  /** On a plan: camera points, each opening another item of this viewer. */
+  cameras?: PlanCamera[];
 }
 
 interface MediaViewerProps {
@@ -108,6 +112,19 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
   const alt = `${altPrefix} - ${caption}`;
   const comparePlan = active.comparePlan ?? null;
 
+  const planIndex = items.findIndex((item) => item.cameras && item.cameras.length > 0);
+  const plan = planIndex >= 0 ? items[planIndex] : null;
+  const openCamera = (src: string) => {
+    const target = items.findIndex((item) => item.src === src);
+    if (target >= 0) setIndex(target);
+  };
+  const camerasOf = (item: MediaItem) =>
+    item.cameras && item.cameras.length > 0
+      ? (picture: { width: number; height: number; scale: number }) => <PlanCameras cameras={item.cameras!} {...picture} onOpen={openCamera} />
+      : undefined;
+  /** The spot on the plan the open rendering was taken from. */
+  const activeCamera = plan && current !== planIndex ? plan.cameras!.find((camera) => camera.src === active.src) : undefined;
+
   const PrevIcon = dir === "rtl" ? ChevronRight : ChevronLeft;
   const NextIcon = dir === "rtl" ? ChevronLeft : ChevronRight;
   const rootClass = ["gallery-screen", className ?? "", isFullscreen ? "gallery-screen--fullscreen" : ""].filter(Boolean).join(" ");
@@ -116,14 +133,14 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
     <section className={rootClass}>
       {!isFullscreen && header}
 
-      <div className="gallery-frame">
+      <div className={current === planIndex ? "gallery-frame gallery-frame--cameras" : "gallery-frame"}>
         <div className="zoomable__host" ref={setControlsHost} />
         {comparing && comparePlan ? (
           <CompareSlider key={active.src} renderSrc={active.src} apartment={comparePlan} alt={alt} />
         ) : active.pdf ? (
           <div className="gallery-track">
             <div className="gallery-slide">
-              <PdfPlanImage url={active.src} alt={alt} />
+              <PdfPlanImage url={active.src} alt={alt} overlay={camerasOf(active)} />
             </div>
           </div>
         ) : (
@@ -149,6 +166,7 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
                       controlsHost={controlsHost}
                       src={item.src}
                       alt={alt}
+                      overlay={camerasOf(item)}
                       onSwipeMove={count > 1 ? onSwipeMove : undefined}
                       onSwipeEnd={count > 1 ? onSwipeEnd : undefined}
                     />
@@ -176,6 +194,8 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
             </button>
           </>
         )}
+
+        {plan && activeCamera && !comparing && <PlanLocator planSrc={plan.src} pdf={Boolean(plan.pdf)} camera={activeCamera} onBack={() => setIndex(planIndex)} />}
 
         <div className="gallery-toolbar">
           {items.length > 1 && (
@@ -222,7 +242,7 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
           ))}
         </div>
       )}
-      {!isFullscreen && <p className="gallery-hint">{t("gallery.zoomHint")}</p>}
+      {!isFullscreen && <p className="gallery-hint">{plan && current === planIndex ? t("plan.camerasHint") : t("gallery.zoomHint")}</p>}
     </section>
   );
 

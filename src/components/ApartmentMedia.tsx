@@ -3,6 +3,7 @@ import { MediaViewer, type MediaItem } from "./MediaViewer";
 import { useI18n } from "../i18n/LanguageContext";
 import type { Apartment, Project } from "../types";
 import { apartmentRenders } from "../utils/apartment-renders";
+import { planCameras } from "../utils/planCameras";
 import { planKind } from "../utils/plans";
 
 /**
@@ -25,6 +26,7 @@ export function ApartmentMedia({ apartment, project, keyboard = false, renderFir
             fallbackCaption: t("field.plan"),
             pdf: kind === "pdf",
             illustrative: false,
+            cameras: planCameras(apartment.planUrl, renders.map((render) => render.src)),
             thumbLabel: kind === "pdf" ? t("field.plan") : undefined,
           }]
         : [];

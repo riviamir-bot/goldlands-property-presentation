@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 import { IDENTITY, panBy, toggleZoom, zoomAt, type View } from "../utils/zoom";
@@ -15,15 +15,18 @@ interface ZoomableImageProps {
   onSwipeEnd?: (deltaX: number, velocity: number) => void;
   /** When set, the zoom buttons render there (e.g. outside a sliding slide) so they stay put while the picture moves. */
   controlsHost?: HTMLElement | null;
+  /** Drawn over the picture itself (not the empty bands around it) and moves with it when zoomed. Gets the picture's own pixel size and the current zoom. */
+  overlay?: (picture: { width: number; height: number; scale: number }) => ReactNode;
 }
 
 type Point = { x: number; y: number };
 
 /** An image that zooms with the wheel, double click or pinch, and pans by dragging when zoomed. */
-export function ZoomableImage({ src, alt, className, resetKey, onSwipeMove, onSwipeEnd, controlsHost }: ZoomableImageProps) {
+export function ZoomableImage({ src, alt, className, resetKey, onSwipeMove, onSwipeEnd, controlsHost, overlay }: ZoomableImageProps) {
   const { t } = useI18n();
   const frameRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>(IDENTITY);
+  const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
   const pointers = useRef(new Map<number, Point>());
   const lastPinch = useRef<{ distance: number; center: Point } | null>(null);
   const lastDrag = useRef<Point | null>(null);
@@ -148,8 +151,16 @@ export function ZoomableImage({ src, alt, className, resetKey, onSwipeMove, onSw
           src={src}
           alt={alt}
           draggable={false}
+          onLoad={overlay ? (event) => setNatural({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight }) : undefined}
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
         />
+        {overlay && natural && (
+          <div className="zoomable__overlay" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
+            <div className="zoomable__overlay-box" style={{ ["--ratio" as string]: natural.width / natural.height }}>
+              {overlay({ ...natural, scale: view.scale })}
+            </div>
+          </div>
+        )}
       </div>
       {placedControls}
     </div>

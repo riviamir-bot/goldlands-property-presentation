@@ -25,6 +25,7 @@ const TERMS: Record<string, Terms> = {
   "מרפסת גג": { en: "Roof terrace", fr: "Toit-terrasse" },
   "מרפסת": { en: "Balcony", fr: "Balcon" },
   "מרפסת שמש": { en: "Sun balcony", fr: "Balcon ensoleillé" },
+  "שירותי אורחים": { en: "Guest toilet", fr: "Toilettes invités" },
   "לובי": { en: "Lobby", fr: "Hall d'entrée" },
   "גינה": { en: "Garden", fr: "Jardin" },
   "בריכה": { en: "Pool", fr: "Piscine" },
