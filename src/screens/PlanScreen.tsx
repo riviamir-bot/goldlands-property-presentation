@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Columns2 } from "lucide-react";
 import { useApartmentItems } from "../components/ApartmentMedia";
 import { MediaViewer, type MediaItem } from "../components/MediaViewer";
 import { PdfPlanImage } from "../components/PdfPlanImage";
@@ -91,6 +91,8 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
   const { t, language } = useI18n();
   const items = useApartmentItems(apartment, project);
   const [openSrc, setOpenSrc] = useState<string | null>(null);
+  /** The viewer was opened with the "compare to the plan" button. */
+  const [openCompare, setOpenCompare] = useState(false);
   const [chosenTab, setChosenTab] = useState<Tab | null>(null);
   const [hover, setHover] = useState<PlanCamera | null>(null);
   /** The rendering beside the plan: the camera last clicked, or the one the mouse is on. */
@@ -141,14 +143,29 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
           </div>
         )}
         {tab === "whole" && whole && (
-          <button type="button" className="gv-apt__whole" onClick={() => setOpenSrc(whole.src)}>
-            <img src={whole.src} alt={name(whole)} />
-          </button>
+          <div>
+            <button type="button" className="gv-apt__whole" onClick={() => setOpenSrc(whole.src)}>
+              <img src={whole.src} alt={name(whole)} />
+            </button>
+            {whole.comparePlan && (
+              <button
+                type="button"
+                className="gallery-toolbar__button gallery-toolbar__button--text gallery-compare"
+                onClick={() => {
+                  setOpenCompare(true);
+                  setOpenSrc(whole.src);
+                }}
+              >
+                <Columns2 size={18} aria-hidden="true" />
+                <span>{t("gallery.compare")}</span>
+              </button>
+            )}
+          </div>
         )}
         {tab === "rooms" && <Pictures items={rooms} name={name} onOpen={setOpenSrc} />}
         {tab === "general" && <Pictures items={general} name={fullName} onOpen={setOpenSrc} />}
       </div>
-      {openSrc && <MediaViewer items={tab === "general" ? general : ordered} initialSrc={openSrc} altPrefix={t("apartment.title", { n: apartment.number })} onClose={() => setOpenSrc(null)} />}
+      {openSrc && <MediaViewer items={tab === "general" ? general : ordered} initialSrc={openSrc} altPrefix={t("apartment.title", { n: apartment.number })} initialCompare={openCompare} onClose={() => { setOpenSrc(null); setOpenCompare(false); }} />}
     </>
   );
 }

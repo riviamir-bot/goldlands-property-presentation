@@ -46,16 +46,18 @@ interface MediaViewerProps {
   initialSrc?: string;
   /** When set, the viewer is a full-window layer and closing it (button, Escape, "back to the plan") calls this. */
   onClose?: () => void;
+  /** Open with the comparison to the plan already on. */
+  initialCompare?: boolean;
 }
 
 /** The project gallery viewer: swipe, arrows, counter, plan comparison, full screen and thumbnails. */
-export function MediaViewer({ items, altPrefix, header, resetKey, className, keyboard = true, initialSrc, onClose }: MediaViewerProps) {
+export function MediaViewer({ items, altPrefix, header, resetKey, className, keyboard = true, initialSrc, onClose, initialCompare = false }: MediaViewerProps) {
   const { t, dir, language } = useI18n();
   const [index, setIndex] = useState(() => Math.max(0, items.findIndex((item) => item.src === initialSrc)));
   const [drag, setDrag] = useState(0);
   const [controlsHost, setControlsHost] = useState<HTMLElement | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [comparing, setComparing] = useState(false);
+  const [comparing, setComparing] = useState(initialCompare);
   const fullscreen = useFullscreen();
   const isFullscreen = onClose ? true : fullscreen.isFullscreen;
   const toggle = onClose ?? fullscreen.toggle;
@@ -99,7 +101,11 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
     };
   }, [onClose]);
 
+  // Another picture or project ends the comparison.
+  const comparedAt = useRef(`${index}|${resetKey}`);
   useEffect(() => {
+    if (comparedAt.current === `${index}|${resetKey}`) return;
+    comparedAt.current = `${index}|${resetKey}`;
     setComparing(false);
   }, [index, resetKey]);
 
