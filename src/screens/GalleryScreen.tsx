@@ -33,9 +33,9 @@ export function GalleryScreen({ project, apartments }: GalleryScreenProps) {
       images.map((src) => ({
         src,
         caption: project.galleryCaptions?.[src] ?? "",
-        comparePlan: planApartmentForCaption(project.galleryCaptions?.[src], apartments),
+        comparePlan: !project.wholeRenders || project.wholeRenders.includes(src) ? planApartmentForCaption(project.galleryCaptions?.[src], apartments) : null,
       })),
-    [apartments, images, project.galleryCaptions],
+    [apartments, images, project.galleryCaptions, project.wholeRenders],
   );
 
   useEffect(() => {

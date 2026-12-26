@@ -63,16 +63,17 @@ export function apartmentRenders(project: Project | undefined, apartment: Apartm
     if (captionParts(captionOf(src)).some((part) => APARTMENT_LABEL.test(part))) pinned.add(src);
   }
 
+  const isWhole = (src: string, byCaption: boolean) => (project.wholeRenders ? project.wholeRenders.includes(src) : byCaption);
   const own = new Map<string, ApartmentRender>();
   for (const src of known) {
     const caption = captionOf(src);
     const [first, ...rest] = captionParts(caption);
-    if (first === label) own.set(src, { src, caption, whole: rest.length === 0 });
+    if (first === label) own.set(src, { src, caption, whole: isWhole(src, rest.length === 0) });
   }
   for (const src of known) {
     if (!own.has(src) && groupNames.get(src)?.includes(label)) {
       const caption = captionOf(src);
-      own.set(src, { src, caption, whole: caption === label });
+      own.set(src, { src, caption, whole: isWhole(src, caption === label) });
     }
   }
 

@@ -99,7 +99,7 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
   const [beside, setBeside] = useState<string | null>(null);
   const plan = items.find((item) => item.cameras);
   const renders = items.filter((item) => item !== plan);
-  const whole = renders.find((item) => item.comparePlan) ?? renders.find((item) => !item.caption.includes("·") && item.caption.startsWith("דירה"));
+  const whole = renders.find((item) => item.whole);
   const others = renders.filter((item) => item !== whole);
   // With renderings of its own, the apartment does not repeat the general ones of its type.
   const own = others.filter((item) => !item.shared);
