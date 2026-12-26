@@ -509,3 +509,18 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
   /* with "compare" and "summary" added, the meeting tools need a second row */
   .gv--v3.gv--plans:has(.gv-meeting-bar > :nth-child(4)) { --meeting-h: 86px; }
 }
+
+/* "יועץ דירה": a small button at the bottom right, beside the menu, with room kept for it */
+body:has(.gv3-rail) #goldlands-landing-chat { --gv-chat-right: 82px; --gv-chat-bottom: 7px; }
+body.gv-has-chat .gv--v3 .gv-meeting-bar { padding-right: 62px; }
+@media (min-width: 1000px) {
+  body.gv-has-chat .gv--v3.gv--plans[dir="rtl"] .gv-meeting-bar { padding-right: 10px; }
+  body.gv-has-chat [dir="rtl"].gv-aptpage .gv-apt__picker { padding-right: 62px; }
+}
+@media (max-width: 760px) {
+  body:has(.gv3-rail) #goldlands-landing-chat { --gv-chat-right: 10px; --gv-chat-bottom: 72px; }
+}
+
+/* "השוואה לתוכנית": top centre, over the picture */
+.gv .gallery-compare.gallery-toolbar__button { position: absolute; top: 12px; left: 0; right: 0; width: fit-content; margin-inline: auto; z-index: 4; white-space: nowrap; padding-inline: 16px; font-size: 0.95rem; background: rgba(14, 14, 16, 0.86); border: 1px solid #c9a24d; color: #f4ebd3; }
+.gv .gallery-compare.gallery-toolbar__button.active { background: #c9a24d; color: #18181b; font-weight: 700; }

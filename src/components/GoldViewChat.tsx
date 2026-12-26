@@ -56,9 +56,11 @@ export function GoldViewChat({ apiPath, projectId, projectName, sessionKey, getA
     script.dataset.projectName = first.projectName;
     script.dataset.sessionKey = sessionKey;
     script.dataset.color = "#232327";
+    const stopPlacing = placeBottomRight();
     document.body.appendChild(script);
     document.body.classList.add("gv-has-chat");
     return () => {
+      stopPlacing();
       safely(() => window.GoldlandsChat?.destroy());
       window.GoldlandsChatAuth = undefined;
       script.remove();
@@ -77,6 +79,35 @@ export function GoldViewChat({ apiPath, projectId, projectName, sessionKey, getA
   }, [language, projectName]);
 
   return null;
+}
+
+/**
+ * The widget sits bottom-left, over the share and meeting buttons. In Gold View it is a small round
+ * button at the bottom right. The offsets are set in gold-view-v3.css (custom properties cross the
+ * shadow root). Phones keep the widget's own full-screen panel.
+ */
+const PLACEMENT_CSS = `
+.launcher{left:auto;right:var(--gv-chat-right,14px);bottom:var(--gv-chat-bottom,14px)}
+.bubble{padding:4px;gap:0;animation:none}
+.bubble .txt{display:none}
+.icon{width:36px;height:36px}
+.icon svg{width:20px;height:20px}
+@media (min-width:481px){.panel{left:auto;right:var(--gv-chat-right,14px);bottom:calc(var(--gv-chat-bottom,14px) + 56px);max-height:calc(100vh - var(--gv-chat-bottom,14px) - 72px)}}
+`;
+
+/** Adds the placement rules to the widget each time it appears. Returns a function that stops watching. */
+function placeBottomRight() {
+  const observer = new MutationObserver(() => {
+    const root = document.getElementById("goldlands-landing-chat")?.shadowRoot;
+    if (!root || root.querySelector("[data-gv-placement]")) return;
+    const style = document.createElement("style");
+    style.dataset.gvPlacement = "";
+    style.textContent = PLACEMENT_CSS;
+    root.appendChild(style);
+  });
+  // The widget appends its host, then fills the shadow root in the same task: the observer runs after both.
+  observer.observe(document.body, { childList: true });
+  return () => observer.disconnect();
 }
 
 /** The chat is an add-on loaded from the marketing system: a failure in it must never take the presentation down. */

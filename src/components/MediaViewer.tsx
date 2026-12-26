@@ -211,10 +211,13 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
           </div>
         )}
 
-        <div className="render-caption" aria-live="polite">
-          <span className="render-caption__title" dir="auto">{caption}</span>
-          {active.illustrative !== false && <span className="render-caption__note">{t("gallery.illustrative")}</span>}
-        </div>
+        {/* While comparing, the slider's own two labels sit in these corners. */}
+        {!comparing && (
+          <div className="render-caption" aria-live="polite">
+            <span className="render-caption__title" dir="auto">{caption}</span>
+            {active.illustrative !== false && <span className="render-caption__note">{t("gallery.illustrative")}</span>}
+          </div>
+        )}
 
         {items.length > 1 && !comparing && (
           <>
@@ -229,22 +232,23 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
 
         {plan && activeCamera && !comparing && <PlanLocator planSrc={plan.src} pdf={Boolean(plan.pdf)} camera={activeCamera} onBack={onClose ?? (() => setIndex(planIndex))} />}
 
+        {comparePlan && (
+          <button
+            className={comparing ? "gallery-toolbar__button gallery-toolbar__button--text gallery-compare active" : "gallery-toolbar__button gallery-toolbar__button--text gallery-compare"}
+            type="button"
+            aria-pressed={comparing}
+            onClick={() => setComparing((value) => !value)}
+          >
+            <Columns2 size={18} aria-hidden="true" />
+            <span>{comparing ? t("gallery.compareExit") : t("gallery.compare")}</span>
+          </button>
+        )}
+
         <div className="gallery-toolbar">
           {items.length > 1 && (
             <span className="gallery-counter">
               {current + 1} / {items.length}
             </span>
-          )}
-          {comparePlan && (
-            <button
-              className={comparing ? "gallery-toolbar__button gallery-toolbar__button--text active" : "gallery-toolbar__button gallery-toolbar__button--text"}
-              type="button"
-              aria-pressed={comparing}
-              onClick={() => setComparing((value) => !value)}
-            >
-              <Columns2 size={18} aria-hidden="true" />
-              <span>{comparing ? t("gallery.compareExit") : t("gallery.compare")}</span>
-            </button>
           )}
           <button
             className="gallery-toolbar__button"
