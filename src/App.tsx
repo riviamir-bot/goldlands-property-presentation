@@ -244,7 +244,7 @@ export default function App() {
               <div className="gv-section-body">
                 {current === "apartments" && <ApartmentsScreen apartments={listedApartments} {...tableProps} focusFloor={focusFloor} onFocusFloorDone={() => setFocusFloor(null)} />}
                 {current === "plans" && (
-                  <PlanScreen apartments={listedApartments} initialApartmentId={planApartmentId} showPrices={meeting.showPrices} selection={meeting.selection} compare={meeting.compare} onToggleSelection={meeting.toggleSelection} onToggleCompare={meeting.toggleCompare} />
+                  <PlanScreen apartments={listedApartments} project={selectedProject} initialApartmentId={planApartmentId} showPrices={meeting.showPrices} selection={meeting.selection} compare={meeting.compare} onToggleSelection={meeting.toggleSelection} onToggleCompare={meeting.toggleCompare} />
                 )}
                 {!["apartments", "plans"].includes(current) && <SharedSection id={current} project={selectedProject} apartments={listedApartments} />}
               </div>

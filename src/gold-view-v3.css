@@ -400,3 +400,12 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
   .plan-mini__text { padding: 9px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .zoomable__overlay, .plan-cam__disc, .plan-cam__glyph { transition: none; } }
+
+/* plans page: the plan with its cameras and all the apartment's renderings, in one viewer that fits the screen */
+.gv--v3 .gv-plans__viewer { height: max(440px, calc(100dvh - var(--sec-chrome))); }
+.gv--v3 .gv-plans__viewer .apt-media { height: auto; gap: 8px; }
+.gv--v3 .gv-plans__viewer .apt-media .gallery-frame { min-height: 280px; }
+.gv--v3 .gv-plans__viewer .apt-media .gallery-thumbs { flex: none; margin-top: 4px; padding-block: 4px 2px; }
+.gv--v3 .gv-plans__viewer .apt-media .gallery-thumb { width: 84px; height: 54px; }
+.gv--v3 .gv-plans__viewer .apt-media .gallery-hint { display: none; }
+@media (max-width: 999px) { .gv--v3 .gv-plans__viewer { height: auto; } .gv--v3 .gv-plans__viewer .apt-media .gallery-frame { flex: none; height: min(62vh, 460px) !important; } }

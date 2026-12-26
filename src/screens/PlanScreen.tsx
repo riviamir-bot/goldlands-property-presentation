@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { PlanViewer } from "../components/PlanViewer";
+import { ApartmentMedia } from "../components/ApartmentMedia";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n/LanguageContext";
-import type { Apartment } from "../types";
+import type { Apartment, Project } from "../types";
 import { formatNumber, formatPrice } from "../utils/format";
 import { apartmentTitle } from "../utils/apartmentTitle";
 
 interface PlanScreenProps {
   apartments: Apartment[];
+  /** The project, for the renderings shown with each plan. */
+  project?: Project;
   initialApartmentId: string | null;
   showPrices: boolean;
   /** Marketer presentation only: pick or compare the open apartment right from its plan. */
@@ -19,7 +21,7 @@ interface PlanScreenProps {
 
 const MAX_COMPARE = 3;
 
-export function PlanScreen({ apartments, initialApartmentId, showPrices, selection, compare, onToggleSelection, onToggleCompare }: PlanScreenProps) {
+export function PlanScreen({ apartments, project, initialApartmentId, showPrices, selection, compare, onToggleSelection, onToggleCompare }: PlanScreenProps) {
   const { t, language } = useI18n();
   const withPlans = useMemo(() => apartments.filter((apartment) => apartment.planUrl), [apartments]);
   const [activeId, setActiveId] = useState(initialApartmentId);
@@ -57,13 +59,7 @@ export function PlanScreen({ apartments, initialApartmentId, showPrices, selecti
         ))}
       </ul>
       <div className="gv-plans__viewer">
-        {active.planUrl ? (
-          <PlanViewer apartment={active} />
-        ) : (
-          <div className="empty-state compact-empty-state">
-            <h2>{t("plans.noneForApartment")}</h2>
-          </div>
-        )}
+        <ApartmentMedia apartment={active} project={project} keyboard />
       </div>
       <aside className="gv-plans__details">
         <h2>{apartmentTitle(t, active)}</h2>
