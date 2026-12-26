@@ -178,7 +178,8 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
               return (
                 <div
                   key={itemIndex}
-                  className="gallery-slide"
+                  // As a layer, a room rendering fills the window; plans and whole-apartment pictures stay complete.
+                  className={onClose && item.illustrative !== false && !item.comparePlan ? "gallery-slide gallery-slide--fill" : "gallery-slide"}
                   style={{
                     transform: `translate3d(calc(${place}% + ${drag}px), 0, 0)`,
                     transition: dragging ? "none" : "transform 0.35s cubic-bezier(0.22, 0.8, 0.3, 1)",
