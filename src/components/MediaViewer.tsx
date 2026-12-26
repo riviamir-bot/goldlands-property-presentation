@@ -180,6 +180,12 @@ export function MediaViewer({ items, altPrefix, header, resetKey, className, key
                   key={itemIndex}
                   // As a layer, a room rendering fills the window; plans and whole-apartment pictures stay complete.
                   className={onClose && item.illustrative !== false && !item.comparePlan ? "gallery-slide gallery-slide--fill" : "gallery-slide"}
+                  // fill only when the picture's shape is close to the window's; a tall one would be cut off
+                  onLoadCapture={(event) => {
+                    const image = event.target as HTMLImageElement;
+                    const shape = image.naturalWidth / image.naturalHeight / (window.innerWidth / window.innerHeight);
+                    image.toggleAttribute("data-fill", Math.min(shape, 1 / shape) > 0.8);
+                  }}
                   style={{
                     transform: `translate3d(calc(${place}% + ${drag}px), 0, 0)`,
                     transition: dragging ? "none" : "transform 0.35s cubic-bezier(0.22, 0.8, 0.3, 1)",

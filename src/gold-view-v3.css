@@ -445,8 +445,9 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 .gv-apt__big figure { position: relative; margin: 0; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio); }
 .gv-apt__big img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .gv-apt__big span, .gv-apt__peek span { position: absolute; bottom: 8px; inset-inline-start: 8px; padding: 4px 12px; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 15px; font-weight: 600; }
-.gv-apt__peek { position: absolute; top: 50%; translate: 0 -50%; z-index: 5; width: min(66%, 118vh); pointer-events: none; border: 2px solid #c9a24d; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
-.gv-apt__peek img { display: block; width: 100%; height: auto; }
+.gv-apt__peek { position: absolute; top: 50%; translate: 0 -50%; z-index: 5; width: max-content; pointer-events: none; border: 2px solid #c9a24d; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
+/* the preview stays inside the screen, whatever the shape of the rendering */
+.gv-apt__peek img { display: block; width: auto; height: auto; max-width: 58vw; max-height: calc(100vh - 230px); max-height: calc(100dvh - 230px); }
 .gv-apt__peek--left { left: 8px; }
 .gv-apt__peek--right { right: 8px; }
 .gv-aptpage .plan-cam::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; }
@@ -466,7 +467,7 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 }
 .gv-apt__big span, .gv-apt__peek span { inset-inline-start: auto; left: 50%; translate: -50% 0; white-space: nowrap; }
 /* wide screens only: filling a tall phone screen would cut most of the picture away */
-@media (min-aspect-ratio: 5 / 4) { .gv.gallery-fullscreen-dialog .gallery-slide--fill img { object-fit: cover; } }
+@media (min-aspect-ratio: 5 / 4) { .gv.gallery-fullscreen-dialog .gallery-slide--fill img[data-fill] { object-fit: cover; } }
 .gv--v3 .gv-section-view.gv-section-view--plans > .gv-section-body { padding: 0; }
 /* "תוכניות והדמיות" takes two lines in the menu instead of being cut off */
 .gv3-rail li button span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; text-align: center; }
