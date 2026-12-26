@@ -222,7 +222,7 @@ export default function App() {
   return (
     <>
       {chat}
-      <div className={`gv gv--v3 gv--meeting${!current || showBuilding ? " gv--v3-full" : ""}`} dir={dir}>
+      <div className={`gv gv--v3 gv--meeting${current === "plans" ? " gv--plans" : ""}${!current || showBuilding ? " gv--v3-full" : ""}`} dir={dir}>
         {current && !showBuilding && <GlassBackdrop image={selectedProject.heroImage} dim />}
         {notice}
         <ProjectRail tiles={tiles} current={current} onSelect={(id) => go(selectedProjectId, id)} onBrand={() => go("", "")} />

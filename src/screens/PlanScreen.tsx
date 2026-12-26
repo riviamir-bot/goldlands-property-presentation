@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
 import { useApartmentItems } from "../components/ApartmentMedia";
 import { MediaViewer, type MediaItem } from "../components/MediaViewer";
@@ -58,7 +58,8 @@ function Pictures({ items, name, onOpen, shown, onShow }: { items: MediaItem[]; 
         <button type="button" onClick={() => onOpen(picture.src)}>
           <figure style={{ ["--ratio" as string]: ratio }}>
             <img src={picture.src} alt={name(picture)} onLoad={(event) => event.currentTarget.naturalHeight && setRatio(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight)} />
-            <span>{name(picture)}</span>
+            {/* a caption that only repeats the apartment number says nothing here */}
+            {!/^דירה\s+[\d-]+$/.test(picture.caption) && <span>{name(picture)}</span>}
           </figure>
         </button>
         {items.length > 1 && (
@@ -158,6 +159,16 @@ export function PlanScreen({ apartments, project, initialApartmentId, showPrices
   const [activeId, setActiveId] = useState(initialApartmentId);
 
   useEffect(() => setActiveId(initialApartmentId), [initialApartmentId]);
+  // with many apartments the picker scrolls sideways: keep the open one in sight
+  const picker = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = picker.current;
+    const button = row?.querySelector('[aria-pressed="true"]');
+    if (!row || !button) return;
+    const at = button.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    if (at.left < box.left || at.right > box.right) row.scrollLeft += at.left + at.width / 2 - (box.left + box.width / 2);
+  }, [activeId]);
   const { isFullscreen, toggle } = useFullscreen();
   const general = useMemo<MediaItem[]>(() => projectOnlyRenders(project, apartments).map(({ src, caption }) => ({ src, caption })), [project, apartments]);
 
@@ -181,47 +192,47 @@ export function PlanScreen({ apartments, project, initialApartmentId, showPrices
   return (
     <section className="gv-aptpage" dir={dir}>
       <header className="gv-apt__head">
-        <div className="gv-apt__title">
-          <h2>{apartmentTitle(t, active)}</h2>
-          <p>
-            {[
-              `${t("field.area")} ${formatNumber(active.apartmentArea, t("unit.sqm"))}`,
-              `${t("field.balcony")} ${formatNumber(active.balconyArea, t("unit.sqm"))}`,
-            ].join(" · ")}
-            <StatusBadge status={active.status} />
-          </p>
-        </div>
-        <div className="gv-apt__side">
-          {showPrices && !sold && <b>{formatPrice(active.price, language)}</b>}
-          {onToggleSelection && onToggleCompare && (
-            <div>
-              {!sold && (
-                <button type="button" aria-pressed={isSelected} onClick={() => onToggleSelection(active.id)}>
-                  {isSelected ? t("apartment.unselect") : t("apartment.select")}
-                </button>
-              )}
-              <button type="button" aria-pressed={isCompared} disabled={compareFull} onClick={() => onToggleCompare(active.id)}>
-                {t("apartment.compare")}
-              </button>
-            </div>
-          )}
-        </div>
-      <nav className="gv-apt__nav">
-        <button type="button" className="gv-apt__all" onClick={onShowAll}>{t("plans.all")}</button>
-        <button type="button" onClick={toggle} aria-label={isFullscreen ? t("gallery.exitFullscreen") : t("gallery.fullscreen")}>
-          {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-        </button>
-      </nav>
+        <h2>{apartmentTitle(t, { ...active, rooms: 0, floor: 0 })}</h2>
+        <p>
+          {[
+            active.rooms > 0 ? `${active.rooms} ${t("field.rooms")}` : "",
+            active.floor > 0 ? `${t("field.floor")} ${active.floor}` : "",
+            active.apartmentArea > 0 ? formatNumber(active.apartmentArea, t("unit.sqm")) : "",
+            active.balconyArea > 0 ? `${t("field.balcony")} ${formatNumber(active.balconyArea, t("unit.sqm"))}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          <StatusBadge status={active.status} />
+        </p>
+        {showPrices && !sold && <span className="gv-apt__price">{formatPrice(active.price, language)}</span>}
       </header>
-      <div className="gv-apt__picker" role="group" aria-label={t("plans.pick")}>
-        <span>{t("plans.pick")}:</span>
+      <div className="gv-apt__actions">
+        {onToggleSelection && onToggleCompare && (
+          <>
+            {!sold && (
+              <button type="button" aria-pressed={isSelected} onClick={() => onToggleSelection(active.id)}>
+                {isSelected ? t("apartment.unselect") : t("apartment.select")}
+              </button>
+            )}
+            <button type="button" aria-pressed={isCompared} disabled={compareFull} onClick={() => onToggleCompare(active.id)}>
+              {t("apartment.compare")}
+            </button>
+          </>
+        )}
+        <button type="button" onClick={toggle} aria-label={isFullscreen ? t("gallery.exitFullscreen") : t("gallery.fullscreen")}>
+          {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+        </button>
+      </div>
+      <ApartmentBoard key={active.id} apartment={active} project={project} general={general} />
+      <div ref={picker} className="gv-apt__picker" role="group" aria-label={t("plans.pick")}>
+        <span>{t("plans.pick")}</span>
         {apartments.map((apartment) => (
           <button key={apartment.id} type="button" aria-pressed={apartment.id === active.id} data-sold={apartment.status === "sold" || apartment.status === "unavailable" || undefined} onClick={() => setActiveId(apartment.id)}>
             {t("apartment.title", { n: apartment.number })}
           </button>
         ))}
+        <button type="button" className="gv-apt__all" onClick={onShowAll}>{t("plans.all")}</button>
       </div>
-      <ApartmentBoard key={active.id} apartment={active} project={project} general={general} />
     </section>
   );
 }

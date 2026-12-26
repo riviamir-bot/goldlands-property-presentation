@@ -411,27 +411,6 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 @media (max-width: 999px) { .gv--v3 .gv-plans__viewer { height: auto; } .gv--v3 .gv-plans__viewer .apt-media .gallery-frame { flex: none; height: min(62vh, 460px) !important; } }
 
 /* one apartment takes the whole window: a slim line of text, the pictures get everything else */
-/* the plans and renderings page: an ordinary page beside the menu, using all the space it has */
-.gv--v3 .gv-section-view--plans { display: flex; flex-direction: column; overflow: hidden; padding-bottom: var(--meeting-h); }
-.gv--v3 .gv-section-view--plans > .gv-section-body { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; }
-.gv-aptpage { display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 0; padding: 4px; box-sizing: border-box; background: #18181b; color: #f4ebd3; font-size: 13px; }
-@media (max-width: 999px) { .gv--v3 .gv-section-view--plans { padding-bottom: calc(var(--meeting-h) + 4px); } }
-.gv-apt__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; }
-.gv-apt__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.gv-aptpage .gv-apt__title h2 { margin: 0; font-size: 14px; font-weight: 600; color: #f4ebd3; }
-.gv-apt__title p { margin: 0; display: flex; align-items: center; gap: 8px; color: #d6cfbd; font-size: 12px; }
-.gv-apt__title .status-badge { font-size: 11px; padding-block: 0; min-height: 0; }
-.gv-apt__side, .gv-apt__side div, .gv-apt__nav { display: flex; align-items: center; gap: 8px; }
-.gv-apt__side b { font-size: 15px; font-weight: 600; }
-.gv-apt__side button { padding: 3px 8px; border: 1px solid rgba(244, 235, 211, 0.25); border-radius: 2px; background: none; color: #f4ebd3; font: inherit; font-size: 12px; cursor: pointer; }
-.gv-apt__side button[aria-pressed="true"] { border-color: #c9a24d; color: #e0c27a; }
-.gv-apt__side button:disabled { opacity: 0.5; }
-.gv-apt__nav button { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 0; background: none; color: #d6cfbd; font: inherit; font-size: 12px; cursor: pointer; }
-.gv-apt__nav button:disabled { display: none; }
-.gv-apt__nav .gv-apt__all { color: #e0c27a; }
-.gv-apt__tabs { display: flex; align-self: center; border: 1px solid #c9a24d; }
-.gv-apt__tabs button { padding: 3px 26px; border: 0; background: none; color: #e0c27a; font: inherit; cursor: pointer; }
-.gv-apt__tabs button[aria-pressed="true"] { background: #c9a24d; color: #18181b; font-weight: 600; }
 .gv-apt__stage { position: relative; flex: 1; min-height: 0; }
 .gv-apt__stage > * { position: absolute; inset: 0; }
 .gv-apt__plan .gv-apt__frame { position: absolute; inset: 0; overflow: hidden; background: #f7f4ec; }
@@ -455,7 +434,6 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 .gv-apt__rooms li button[aria-current="true"] { border-color: #c9a24d; }
 .gv-apt__rooms li img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (min-width: 1000px) {
-  .gv-apt__head { min-height: 26px; flex-wrap: nowrap; padding-inline: 4px; }
   .gv-apt__rooms { flex-direction: row; }
   .gv-apt__rooms ul { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: minmax(90px, 1fr); width: clamp(260px, 24vw, 380px); max-height: 100%; }
   .gv-apt__rooms li, .gv-apt__rooms li button { width: 100%; height: 100%; min-height: 0; }
@@ -463,7 +441,6 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
 .gv-apt__big span { inset-inline-start: auto; left: 50%; translate: -50% 0; white-space: nowrap; }
 /* wide screens only: filling a tall phone screen would cut most of the picture away */
 @media (min-aspect-ratio: 5 / 4) { .gv.gallery-fullscreen-dialog .gallery-slide--fill img[data-fill] { object-fit: cover; } }
-.gv--v3 .gv-section-view.gv-section-view--plans > .gv-section-body { padding: 0; }
 /* "תוכניות והדמיות" takes two lines in the menu instead of being cut off */
 .gv3-rail li button span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; text-align: center; }
 
@@ -476,10 +453,59 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
   .gv-apt__plan .gv-apt__rooms ul { display: flex; width: auto; max-height: none; }
   .gv-apt__plan .gv-apt__rooms li, .gv-apt__plan .gv-apt__rooms li button { width: 104px; height: 68px; }
 }
-/* choosing an apartment: large, clear buttons */
-.gv-apt__picker { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding-block: 2px; }
-.gv-apt__picker span { color: #e0c27a; font-size: 16px; font-weight: 600; }
-.gv-apt__picker button { min-width: 84px; padding: 6px 14px; border: 1px solid rgba(201, 162, 77, 0.6); border-radius: 2px; background: #26262a; color: #f4ebd3; font: inherit; font-size: 16px; cursor: pointer; }
-.gv-apt__picker button[aria-pressed="true"] { background: #c9a24d; color: #18181b; font-weight: 700; }
+
+/* plans and renderings: the title, tabs and apartment picker share the centre line of the large picture */
+.gv--v3 .gv-section-view--plans { display: flex; flex-direction: column; overflow: hidden; padding-bottom: var(--meeting-h); }
+.gv--v3 .gv-section-view.gv-section-view--plans > .gv-section-body { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; }
+.gv-aptpage { --side: 0px; position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 0; padding: 6px 8px 0; box-sizing: border-box; background: #18181b; color: #f4ebd3; font-family: var(--gv-sans); font-size: 14px; }
+.gv-apt__head, .gv-apt__tabs { padding-inline-end: var(--side); }
+.gv-apt__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 18px; }
+.gv-aptpage .gv-apt__head h2 { margin: 0; font-family: inherit; font-size: 26px; font-weight: 700; line-height: 1.2; color: #f4ebd3; }
+.gv-apt__head p { margin: 0; display: flex; align-items: center; gap: 10px; color: #b9b29f; font-size: 17px; }
+.gv-apt__head .status-badge { font-size: 12px; padding-block: 0; min-height: 0; }
+.gv-apt__price { font-family: inherit; font-size: 21px; font-weight: 600; color: #e0c27a; border-inline-start: 1px solid #5b5546; padding-inline-start: 18px; }
+.gv-apt__tabs { display: flex; justify-content: center; gap: 34px; }
+.gv-apt__tabs button { padding: 0 2px 5px; border: 0; border-bottom: 3px solid transparent; background: none; color: #b9b29f; font: inherit; font-size: 17px; cursor: pointer; }
+.gv-apt__tabs button[aria-pressed="true"] { border-bottom-color: #c9a24d; color: #e0c27a; font-weight: 600; }
+.gv-apt__actions { display: flex; justify-content: center; gap: 8px; }
+.gv-apt__actions button { display: inline-flex; align-items: center; padding: 5px 12px; border: 1px solid #5b5546; background: none; color: #f4ebd3; font: inherit; cursor: pointer; }
+.gv-apt__actions button[aria-pressed="true"] { border-color: #c9a24d; color: #e0c27a; }
+.gv-apt__actions button:disabled { opacity: 0.5; }
+.gv-apt__picker { display: flex; flex: none; align-items: center; gap: 8px; overflow-x: auto; padding-block: 8px; border-top: 1px solid #3a362c; }
+.gv-apt__picker > * { flex: none; }
+.gv-apt__picker > :first-child { margin-inline-start: auto; color: #a9a291; font-size: 16px; }
+.gv-apt__picker > :last-child { margin-inline-end: auto; }
+.gv-apt__picker button { padding: 6px 20px; border: 1px solid #4a4232; background: none; color: #f4ebd3; font: inherit; font-size: 16px; cursor: pointer; }
+.gv-apt__picker button[aria-pressed="true"] { border-color: #c9a24d; background: #c9a24d; color: #18181b; font-weight: 700; }
 .gv-apt__picker button[data-sold] { opacity: 0.55; }
-@media (max-width: 999px) { .gv-apt__picker { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; flex: none; } .gv-apt__picker > * { flex: none; } }
+.gv-apt__picker .gv-apt__all { border: 0; color: #e0c27a; font-size: 15px; padding-inline: 8px; }
+/* meeting tools: smaller on every screen */
+.gv--v3 .gv-meeting-bar { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); }
+.gv--v3 .gv-meeting-bar .gv-meeting-bar__button { min-height: 32px; padding-inline: 10px; border-radius: 8px; font-size: 0.8rem; }
+.gv--v3 .gv-meeting-bar__button svg { width: 15px; height: 15px; }
+.gv--v3 .gv-meeting-bar > :not(.gv-meeting-bar__button) button { min-height: 30px; font-size: 0.78rem; }
+@media (min-width: 1000px) {
+  .gv--v3 { --meeting-h: 58px; }
+  /* wide screens: thumbnails in a column of their own, the actions above them */
+  .gv-aptpage:has(.gv-apt__stage > .gv-apt__rooms) { --side: clamp(260px, 24vw, 420px); }
+  .gv-apt__actions { position: absolute; top: 24px; left: 8px; width: clamp(260px, 24vw, 420px); }
+  [dir="rtl"].gv-aptpage .gv-apt__actions { left: 8px; right: auto; }
+  [dir="ltr"].gv-aptpage .gv-apt__actions { right: 8px; left: auto; }
+  .gv-apt__stage > .gv-apt__rooms ul { width: calc(var(--side) - 4px); }
+  /* one bottom row: the apartment picker under the picture, the meeting tools under the thumbnails */
+  .gv--v3 .gv-section-view--plans { padding-bottom: 0; }
+  .gv-apt__picker { height: var(--meeting-h); box-sizing: border-box; margin-inline-end: clamp(260px, 24vw, 420px); }
+  .gv--v3.gv--plans .gv-meeting-bar { right: auto; left: 0; width: clamp(260px, 24vw, 420px); height: var(--meeting-h); box-sizing: border-box; justify-content: center; align-content: center; gap: 6px; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .gv--v3.gv--plans[dir="ltr"] .gv-meeting-bar { left: auto; right: 0; }
+}
+@media (min-width: 1000px) {
+  .gv-apt__stage > .gv-apt__rooms ul { grid-auto-rows: min-content; align-content: start; }
+  .gv-apt__stage > .gv-apt__rooms li, .gv-apt__stage > .gv-apt__rooms li button { height: auto; }
+  .gv-apt__stage > .gv-apt__rooms li button { aspect-ratio: 4 / 3; }
+}
+/* the apartments table has a card class of the same name, with a rule line and spacing that do not belong here */
+.gv-aptpage .gv-apt__actions { margin: 0; padding: 0; border: 0; }
+@media (min-width: 1000px) {
+  /* with "compare" and "summary" added, the meeting tools need a second row */
+  .gv--v3.gv--plans:has(.gv-meeting-bar > :nth-child(4)) { --meeting-h: 86px; }
+}
