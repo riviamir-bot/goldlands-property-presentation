@@ -37,4 +37,20 @@ export const PLAN_CAMERAS: PlanCameraSet[] = [
       { render: "c35e9f54-d55f-4be6-8d89-ebe0ad0614b7", label: "שירותי אורחים", x: 0.5865, y: 0.7111, angle: 78 },
     ],
   },
+  {
+    // Kaplinsky 12, apartment 25 (penthouse)
+    plan: "0569a540-ec22-411e-8860-a9578ddcace7",
+    cameras: [
+      { render: "5ca3ded6-7bc1-434c-b414-969dd9d76765", label: "סלון", x: 0.3063, y: 0.5276, angle: 0 },
+      { render: "8fa3464f-baef-41d5-813e-0c710b29b3bd", label: "סלון", x: 0.5582, y: 0.6323, angle: -142 },
+      { render: "f65d3925-f129-43ea-8baf-81a10e8f2192", label: "מרפסת", x: 0.5312, y: 0.397, angle: 31 },
+      { render: "2bca6203-d713-4db5-9590-f18bf0de14f3", label: "מרפסת", x: 0.917, y: 0.7152, angle: -153 },
+      { render: "8ae449e6-2057-4273-b070-c63c18be29b9", label: "חדר שינה הורים", x: 0.2781, y: 0.6608, angle: 180 },
+      { render: "8115f66f-531a-464b-a9bf-0a44e2af4ec4", label: "חדר שינה הורים", x: 0.1209, y: 0.7404, angle: -15 },
+      { render: "7af76190-5660-460c-9fd0-8208f01cd238", label: "חדר רחצה", x: 0.3152, y: 0.6943, angle: 14 },
+      { render: "422633a6-7c8d-45de-a06e-e278fe9bc23f", label: "חדר שינה", x: 0.2048, y: 0.397, angle: -12 },
+      { render: "1ac36451-297f-4110-abd4-8dae2a8432f0", label: "חדר שינה", x: 0.1008, y: 0.4556, angle: 180 },
+      { render: "65c06d1e-e1a9-4c55-b5e3-af59ac7edcbd", label: "חדר רחצה", x: 0.1576, y: 0.4447, angle: -90 },
+    ],
+  },
 ];
