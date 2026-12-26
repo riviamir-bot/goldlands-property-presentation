@@ -20,14 +20,15 @@ function Beam({ camera, width, height, reach }: { camera: PlanCamera; width: num
 }
 
 /** Camera buttons laid over an apartment plan; each opens the rendering taken from that point. */
-export function PlanCameras({ cameras, width, height, scale, onOpen, preview = true, onHover }: { onHover?: (camera: PlanCamera | null) => void; preview?: boolean; cameras: PlanCamera[]; width: number; height: number; scale: number; onOpen: (src: string) => void }) {
+export function PlanCameras({ cameras, width, height, scale, onOpen, preview = true, onHover, current }: { /** The rendering on show beside the plan: its camera stays lit. */ current?: string | null; onHover?: (camera: PlanCamera | null) => void; preview?: boolean; cameras: PlanCamera[]; width: number; height: number; scale: number; onOpen: (src: string) => void }) {
   const { t, language, dir } = useI18n();
   const [hot, setHot] = useState<PlanCamera | null>(null);
   const reach = width * 0.13;
+  const lit = hot ?? cameras.find((camera) => camera.src === current);
 
   return (
     <div className="plan-cams">
-      {hot && (
+      {lit && (
         <svg className="plan-cams__beam" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
           <defs>
             <radialGradient id="plan-cam-beam" gradientUnits="userSpaceOnUse" cx="0" cy="0" r={reach}>
@@ -35,7 +36,7 @@ export function PlanCameras({ cameras, width, height, scale, onOpen, preview = t
               <stop offset="1" stopColor="#c39a45" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <Beam camera={hot} width={width} height={height} reach={reach} />
+          <Beam camera={lit} width={width} height={height} reach={reach} />
         </svg>
       )}
       {cameras.map((camera) => {
@@ -52,7 +53,7 @@ export function PlanCameras({ cameras, width, height, scale, onOpen, preview = t
           <button
             key={camera.src}
             type="button"
-            className="plan-cam"
+            className={camera.src === current ? "plan-cam plan-cam--on" : "plan-cam"}
             style={{ left: `${camera.x * 100}%`, top: `${camera.y * 100}%`, transform: `translate(-50%, -50%) scale(${1 / scale})` }}
             aria-label={t("plan.openCamera", { name: label })}
             onPointerDown={keepFromPlan}

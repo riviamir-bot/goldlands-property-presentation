@@ -374,6 +374,9 @@ html[data-gv-nav="back"]::view-transition-new(root) { animation-name: gv3-in-dow
   .plan-cam:hover .plan-cam__glyph { stroke: #18181b; }
   .plan-cam:hover .plan-cam__tip { fill: #a67c2c; }
 }
+.plan-cam--on .plan-cam__disc { fill: #e3c27a; stroke: #a67c2c; }
+.plan-cam--on .plan-cam__glyph { stroke: #18181b; }
+.plan-cam--on .plan-cam__tip { fill: #a67c2c; }
 .plan-cam:focus-visible { outline: 2px solid #a67c2c; outline-offset: 1px; }
 .plan-cams__preview { position: absolute; z-index: 2; width: clamp(140px, 18cqw, 230px); border-radius: 6px; overflow: hidden; background: #18181b; color: var(--v3-cream, #f4ebd3); box-shadow: 0 14px 34px rgba(20, 18, 12, 0.34); pointer-events: none; }
 .plan-cams__preview--below { transform: translate(-50%, 0) scale(var(--unzoom)) translateY(30px); transform-origin: 50% 0; }

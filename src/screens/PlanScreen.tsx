@@ -109,7 +109,7 @@ function ApartmentBoard({ apartment, project, general }: { apartment: Apartment;
   };
   const fullName = (item: MediaItem) => translateCaption(item.caption, language) || t("gallery.projectRender");
   const overlay = plan?.cameras?.length
-    ? (picture: { width: number; height: number; scale: number }) => <PlanCameras cameras={plan.cameras!} {...picture} preview={false} onHover={(camera) => camera && setBeside(camera.src)} onOpen={setBeside} />
+    ? (picture: { width: number; height: number; scale: number }) => <PlanCameras cameras={plan.cameras!} {...picture} preview={false} current={beside ?? besidePlan[0]?.src} onHover={(camera) => camera && setBeside(camera.src)} onOpen={setBeside} />
     : undefined;
 
   const besidePlan = rooms.length ? rooms : whole ? [whole] : [];
