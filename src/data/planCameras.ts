@@ -26,11 +26,11 @@ export const PLAN_CAMERAS: PlanCameraSet[] = [
     // HaTavor 33, apartment 16 (penthouse)
     plan: "843d6d38-aa57-44d1-bd40-de2bb4ae5fb9",
     cameras: [
-      { render: "34aeb883-0e4c-467a-b861-89cb87ced0b4", label: "סלון", x: 0.2479, y: 0.6496, angle: -28 },
-      { render: "c4a6aa00-bd34-4ece-a7ec-d45d3f3a18fd", label: "מטבח", x: 0.3779, y: 0.3504, angle: 76 },
-      { render: "6b85b184-b551-44af-ae51-7dd03690b8f6", label: "פינת אוכל", x: 0.5139, y: 0.4376, angle: -81 },
-      { render: "5c52a93a-2938-46ff-8a51-4b251cb85e62", label: "מרפסת", x: 0.1542, y: 0.7051, angle: -47 },
-      { render: "6026ec6f-5a38-4184-b425-47fa90dd0cad", label: "מרפסת", x: 0.1935, y: 0.4701, angle: 3 },
+      { render: "4d7f5174-cedc-4658-b7f9-62af5acb14f0", label: "סלון", x: 0.2479, y: 0.6496, angle: -28 },
+      { render: "dd7cd06f-083d-44cc-b3fb-dd2809df54aa", label: "מטבח", x: 0.3779, y: 0.3504, angle: 76 },
+      { render: "2f652963-db7f-43c0-b417-8709f31c5ae2", label: "פינת אוכל", x: 0.5139, y: 0.4376, angle: -81 },
+      { render: "b90c785d-ab7e-4395-ad21-46807a2ddb31", label: "מרפסת", x: 0.1542, y: 0.7051, angle: -47 },
+      { render: "80c815db-7a5b-4c7a-b4af-c7f9b35b8cea", label: "מרפסת", x: 0.1935, y: 0.4701, angle: 3 },
       { render: "55d596b2-c90a-4dea-9a01-0fc391f7299e", label: "חדר שינה הורים", x: 0.6651, y: 0.4803, angle: -77 },
       { render: "1f3e7e4c-cda4-45be-9e8d-3727ff773da2", label: "חדר שינה", x: 0.7787, y: 0.4291, angle: -62 },
       { render: "a852bce4-9a79-4160-ae87-7e74b7f2f1ac", label: "חדר רחצה", x: 0.8416, y: 0.5333, angle: -13 },
