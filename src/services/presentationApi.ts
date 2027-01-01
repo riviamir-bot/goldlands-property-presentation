@@ -50,6 +50,7 @@ export interface ShareLinkInput {
   projectIds?: string[];
   leadId?: string;
   clientEmail?: string;
+  general?: boolean;
 }
 
 export interface ShareLead {

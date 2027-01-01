@@ -28,6 +28,7 @@ export function ShareDialog({ project, apartments, otherProjects, withToken, onC
   const [phone, setPhone] = useState("");
   const [state, setState] = useState<{ kind: "idle" | "creating" } | { kind: "ready"; url: string } | { kind: "error"; message: string }>({ kind: "idle" });
   const [copied, setCopied] = useState(false);
+  const [general, setGeneral] = useState(false);
   const [client, setClient] = useState<ShareClient>({ query: "", lead: null, email: "" });
 
   useEffect(() => {
@@ -52,13 +53,13 @@ export function ShareDialog({ project, apartments, otherProjects, withToken, onC
       return;
     }
     const lead = client.lead;
-    if (!lead) {
+    if (!general && !lead) {
       setState({ kind: "error", message: t("share.clientRequired") });
       return;
     }
     setState({ kind: "creating" });
     const result = await withToken((token) =>
-      createShareLink(token, { projectId: project.id, apartmentIds: apartments.map((a) => a.id), showPrices: true, language: shareLanguage, leadId: lead.leadId, clientEmail: client.email.trim() || undefined, ...scopeInput.input }),
+      createShareLink(token, { projectId: project.id, apartmentIds: apartments.map((a) => a.id), showPrices: true, language: shareLanguage, ...(general || !lead ? { general: true } : { leadId: lead.leadId, clientEmail: client.email.trim() || undefined }), ...scopeInput.input }),
     );
     if (result?.kind === "ok") setState({ kind: "ready", url: result.url });
     else setState({ kind: "error", message: (result?.kind === "error" && result.message) || t("share.error") });
@@ -85,7 +86,7 @@ export function ShareDialog({ project, apartments, otherProjects, withToken, onC
         </header>
 
         <div className="share-dialog__body">
-          <p className="share-dialog__intro">{projectOnly ? t("share.introProject") : t("share.intro")}</p>
+          <p className="share-dialog__intro">{general ? t("share.introGeneral") : projectOnly ? t("share.introProject") : t("share.intro")}</p>
 
           {!projectOnly && (
           <div>
@@ -102,6 +103,16 @@ export function ShareDialog({ project, apartments, otherProjects, withToken, onC
 
           {state.kind !== "ready" ? (
             <>
+              <fieldset className="share-dialog__scope">
+                <legend>{t("share.audience.label")}</legend>
+                {[false, true].map((choice) => (
+                  <label key={String(choice)} className="share-dialog__check">
+                    <input type="radio" name="share-audience" checked={general === choice} onChange={() => { setGeneral(choice); setState({ kind: "idle" }); }} />
+                    <span>{t(choice ? "share.audience.general" : "share.audience.client")}</span>
+                  </label>
+                ))}
+              </fieldset>
+
               <fieldset className="share-dialog__scope">
                 <legend>{t("share.scope.label")}</legend>
                 {(["project", "all", ...(otherProjects.length > 0 ? ["selected"] : [])] as ShareScopeChoice[]).map((choice) => (
@@ -133,19 +144,23 @@ export function ShareDialog({ project, apartments, otherProjects, withToken, onC
                 </select>
               </label>
 
-              <ShareClientPicker
-                value={client}
-                withToken={withToken}
-                onChange={(next) => {
-                  setClient(next);
-                  if (next.lead && next.lead !== client.lead && next.lead.phone) setPhone(next.lead.phone);
-                }}
-              />
+              {!general && (
+                <>
+                <ShareClientPicker
+                  value={client}
+                  withToken={withToken}
+                  onChange={(next) => {
+                    setClient(next);
+                    if (next.lead && next.lead !== client.lead && next.lead.phone) setPhone(next.lead.phone);
+                  }}
+                />
 
-              <label className="share-dialog__field">
-                <span>{t("share.phone")}</span>
-                <input type="tel" dir="ltr" inputMode="tel" autoComplete="off" value={phone} onChange={(event) => setPhone(event.currentTarget.value)} placeholder="050-000-0000" />
-              </label>
+                <label className="share-dialog__field">
+                  <span>{t("share.phone")}</span>
+                  <input type="tel" dir="ltr" inputMode="tel" autoComplete="off" value={phone} onChange={(event) => setPhone(event.currentTarget.value)} placeholder="050-000-0000" />
+                </label>
+                </>
+              )}
 
               {state.kind === "error" && <p role="alert" className="share-dialog__error">{state.message}</p>}
 
@@ -160,7 +175,7 @@ export function ShareDialog({ project, apartments, otherProjects, withToken, onC
                 {state.url}
               </div>
               <div className="action-row">
-                <a className="gold-button" href={whatsappUrl(phone, message)} target="_blank" rel="noreferrer">
+                <a className="gold-button" href={whatsappUrl(general ? "" : phone, message)} target="_blank" rel="noreferrer">
                   <MessageCircle size={17} />
                   {t("share.whatsapp")}
                 </a>
