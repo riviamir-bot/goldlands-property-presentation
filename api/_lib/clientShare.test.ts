@@ -115,6 +115,16 @@ describe("createShareLink", () => {
     expect(data.events).toEqual([{ projectId: PROJECT, userId: "u1", eventType: "share_link_created", shareLinkId: "link-1" }]);
   });
 
+  it("creates a general link with no client, and keeps no lead or email with it", async () => {
+    const data = fake();
+    const result = await createShareLink(data, "Bearer good", body({ general: true, leadId: undefined, clientEmail: "a@b.co" }), "https://app.example", now);
+    expect(result.status).toBe(201);
+    expect(data.links[0]).not.toHaveProperty("client_lead_id");
+    expect(data.links[0]).not.toHaveProperty("client_email");
+    expect((await createShareLink(fake(), "Bearer good", body({ general: "yes" }), "https://app.example", now)).status).toBe(400);
+    expect((await createShareLink(fake(), "Bearer good", body({ leadId: undefined, clientEmail: undefined }), "https://app.example", now)).status).toBe(400);
+  });
+
   it("creates a project link with no chosen apartments", async () => {
     const data = fake();
     const result = await createShareLink(data, "Bearer good", body({ apartmentIds: [], showPrices: true }), "https://app.example", now);

@@ -57,6 +57,8 @@ interface ShareRequest {
   /** The lead the marketer picked, and the client email to keep with the link. */
   leadId: string | null;
   clientEmail: string | null;
+  /** A link that is not sent to a particular client: no lead and no email are kept with it. */
+  general: boolean;
 }
 
 function parseShareRequest(value: unknown): ShareRequest | null {
@@ -78,13 +80,15 @@ function parseShareRequest(value: unknown): ShareRequest | null {
     scopeProjectIds = Array.from(new Set(projectIds as string[])).filter((id) => id !== projectId);
     if (scopeProjectIds.length === 0) return null;
   }
+  const general = input.general === undefined ? false : input.general;
+  if (typeof general !== "boolean") return null;
   const leadId = input.leadId === undefined || input.leadId === null ? null : input.leadId;
   if (leadId !== null && (typeof leadId !== "string" || !UUID.test(leadId))) return null;
   const rawEmail = input.clientEmail === undefined || input.clientEmail === null ? "" : input.clientEmail;
   if (typeof rawEmail !== "string") return null;
   const clientEmail = rawEmail.trim().toLowerCase() || null;
   if (clientEmail && (clientEmail.length > 254 || !EMAIL.test(clientEmail))) return null;
-  return { leadId, clientEmail, projectId, apartmentIds: Array.from(new Set(apartmentIds as string[])), showPrices: true, language: language as ShareLanguage, scope: scope as ShareScope, scopeProjectIds };
+  return { general, leadId: general ? null : leadId, clientEmail: general ? null : clientEmail, projectId, apartmentIds: Array.from(new Set(apartmentIds as string[])), showPrices: true, language: language as ShareLanguage, scope: scope as ShareScope, scopeProjectIds };
 }
 
 /** Creates a client summary link. Only the SHA-256 of the token is stored; the token itself appears once, in the URL. */
@@ -139,9 +143,9 @@ export async function createShareLink(
     const inProject = exact.filter((match) => match.projectId === request.projectId);
     lead = inProject.length === 1 ? inProject[0] : exact.length === 1 ? exact[0] : null;
   }
-  // Every link belongs to a client, so the share links report can say who it was sent to.
-  if (!lead) return fail(400, "יש לבחור לקוח מהמערכת כדי ליצור קישור.");
-  const clientEmail = request.clientEmail ?? (lead.email.trim().toLowerCase() || null);
+  // A link belongs to a client, so the report can say who got it, unless the marketer asked for a general link.
+  if (!lead && !request.general) return fail(400, "יש לבחור לקוח מהמערכת כדי ליצור קישור.");
+  const clientEmail = request.clientEmail ?? (lead?.email.trim().toLowerCase() || null);
 
   const token = newToken();
   const expiresAt = new Date(now.getTime() + SHARE_TTL_DAYS * 86_400_000).toISOString();
